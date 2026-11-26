@@ -96,7 +96,7 @@ impl Stock! {
 ```kursal
 // inventory/src/stock/audit.kur
 // Exposed within `stock` and its children, and nowhere else.
-exposed (package::stock) struct Record {
+exposed(package::stock) struct Record {
     entries: u32,
 }
 ```
@@ -149,7 +149,7 @@ There are two separate questions, and they have separate answers.
 
 - With no modifier, only the declaring module sees the shape.
 - With `exposed`, every module does.
-- With `exposed (path)`, the module `path` and everything below it do. The path has to be an enclosing module.
+- With `exposed(path)`, the module `path` and everything below it do. The path has to be an enclosing module.
 
 The type's name and its functions are usable wherever they are reachable, whatever the shape. `Stock!` has no modifier, so only the `stock` module can write `Stock!.{ .. }` or read `s.total`. A caller in another package has to go through the functions:
 
@@ -174,7 +174,7 @@ The same rule applies inside a package. Here `Gear` is exposed only under `engin
 
 ```kursal
 // engine/part.kur
-exposed (package::engine) struct Gear {
+exposed(package::engine) struct Gear {
     teeth: u32,
 }
 ```

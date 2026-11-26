@@ -96,7 +96,7 @@ Instances are program-wide and may not overlap.
 a field, destructuring and matching all need the shape.
 
 **Exposed (keyword).** `exposed` before a declaration makes its shape visible to every module, and
-`exposed (path)` to that module and the modules below it. Without it only the declaring module sees
+`exposed(path)` to that module and the modules below it. Without it only the declaring module sees
 the shape: elsewhere, `the shape of X is not exposed here`.
 
 **Exposed (premise).** `Exposed[T]` says that generic code may see `T`'s shape, which a `foreach`
