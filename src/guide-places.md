@@ -23,7 +23,7 @@ and every call site threads it through, `let (h, before) = tell_threaded(h);`. T
 Write `&` before a parameter name and the caller lends its own value for the duration of the call. What the caller lends has to be a `var`, since a `let` never changes once bound, which is why `main` below binds `h` with `var`:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 struct Handle! {
     id: u64,
@@ -46,24 +46,24 @@ fn tell_threaded(h: Handle!) -> (Handle!, u64) {
 }
 
 // With a place: `&h` lends the caller's handle for the call.
-fn tell(&h: Handle!) -> u64 {
+fn tell(&mut h: Handle!) -> u64 {
     h.pos
 }
 
 // The callee may take the value apart, as long as it puts one back.
-fn advance(&h: Handle!, n: u64) {
+fn advance(&mut h: Handle!, n: u64) {
     let { id, pos } = h;
     h = Handle!.{ id, pos: pos + n };
 }
 
 fn main() {
     let h = open(7);
-    var (h, before) = tell_threaded(h);
-    advance(&h, 5);
-    advance(&h, 2);
-    let after = tell(&h);
+    let mut (h, before) = tell_threaded(h);
+    advance(&mut h, 5);
+    advance(&mut h, 2);
+    let after = tell(&mut h);
     let last = close(h);
-    print(f"before {before}, after {after}, closed at {last}\n");
+    f"before {before}, after {after}, closed at {last}\n".write(stdout()).dispose();
 }
 ```
 

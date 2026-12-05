@@ -16,12 +16,12 @@ The imports and `Node` are as in step 4, plus `Shared!`:
 ```kursal
 // Any node of the read tree lets `walk` read; none lets it write.
 forall 'k, 'q.
-fn walk(&view: Shared!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
-    var here = at;
-    var sum = 0u64;
-    var i = 0u32;
+fn walk(&mut view: Shared!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
+    let mut here = at;
+    let mut sum = 0u64;
+    let mut i = 0u32;
     while i < steps {
-        let node = here.read(&view);
+        let node = here.read(&mut view);
         sum = sum + node.id;
         match node.next {
             Some(n) => { here = n; },
@@ -33,28 +33,28 @@ fn walk(&view: Shared!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &arena.alloc(&tag, Node.{ id: 1, next: Option::None });
-    let b = &arena.alloc(&tag, Node.{ id: 2, next: Option::Some.(a) });
-    a.set(&tag, Node.{ id: 1, next: Option::Some.(b) });
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, Node.{ id: 1, next: Option::None });
+    let b = &mut arena.alloc(&mut tag, Node.{ id: 2, next: Option::Some.(a) });
+    a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });
 
     // Share: the writer becomes the root of a read tree, split in two.
     let exists 'q. (root, resume) = tag.share();
-    var exists 'l, 'r. (left, right, join) = root.split();
-    let from_a = walk(&left, a, 3);
-    let from_b = walk(&right, b, 3);
+    let mut exists 'l, 'r. (left, right, join) = root.split();
+    let from_a = walk(&mut left, a, 3);
+    let from_b = walk(&mut right, b, 3);
 
     // Thaw: both halves go back through the receipts, then the writer is back.
-    var tag = resume.resume(join.join(left, right));
-    a.set(&tag, Node.{ id: 10, next: Option::Some.(b) });
-    let after = walk_once(&tag, a);
+    let mut tag = resume.resume(join.join(left, right));
+    a.set(&mut tag, Node.{ id: 10, next: Option::Some.(b) });
+    let after = walk_once(&mut tag, a);
     arena.destroy(tag);
-    print(f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n");
+    f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n".write(stdout()).dispose();
 }
 
 forall 'k.
-fn walk_once(&tag: Exclusive!['k], at: Ref[Node['k], 'k]) -> u64 {
-    at.copy(&tag).id
+fn walk_once(&mut tag: Exclusive!['k], at: Ref[Node['k], 'k]) -> u64 {
+    at.copy(&mut tag).id
 }
 ```
 

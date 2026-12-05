@@ -12,7 +12,7 @@ Linear types say a value is used once. Places say who may change it. Neither say
 ## A ticket for one counter
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::cap::{Brand, fresh};
 use std::str::Str;
 
@@ -36,7 +36,7 @@ fn open_counter() -> exists 'k. (Counter!['k], Ticket['k]) {
 
 // Accepts only a ticket of this counter's brand.
 forall 'k.
-fn punch(&c: Counter!['k], t: Ticket['k]) -> u32 {
+fn punch(&mut c: Counter!['k], t: Ticket['k]) -> u32 {
     c.n = c.n + 1;
     c.n
 }
@@ -53,12 +53,12 @@ fn greeting() -> Str['static] {
 }
 
 fn main() {
-    var exists 'a. (c, ticket) = open_counter();
-    punch(&c, ticket);
-    punch(&c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
+    let mut exists 'a. (c, ticket) = open_counter();
+    punch(&mut c, ticket);
+    punch(&mut c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
     let n = close(c);
     let g = greeting();
-    print(f"{n} {g.len()}\n");
+    f"{n} {g.len()}\n".write(stdout()).dispose();
 }
 ```
 
@@ -83,9 +83,9 @@ Each call of `open_counter` gives a counter and ticket under their own brand. A 
 
 ```kursal
 fn main() {
-    var exists 'a. (c1, t1) = open_counter();
-    var exists 'b. (c2, t2) = open_counter();
-    punch(&c1, t2);   // t2 is a ticket of c2's brand
+    let mut exists 'a. (c1, t1) = open_counter();
+    let mut exists 'b. (c2, t2) = open_counter();
+    punch(&mut c1, t2);   // t2 is a ticket of c2's brand
     let n = close(c1) + close(c2);
 }
 ```
@@ -111,7 +111,7 @@ A brand also cannot leave the place it was opened. If `open_counter` is called i
 A trait can take a brand like any other parameter. This one records a reading into a sink of the same brand:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::cap::{Brand, fresh};
 
 forall 'k.
@@ -130,29 +130,29 @@ exposed struct Reading {
 // same brand.
 forall S, 'k.
 trait Record {
-    fn record(&sink: S, r: Reading['k]) -> ();
+    fn record(&mut sink: S, r: Reading['k]) -> ();
 }
 
 forall 'k.
 instance Record[Meter!['k], 'k] {
-    fn record(&sink: Meter!['k], r: Reading['k]) -> () {
+    fn record(&mut sink: Meter!['k], r: Reading['k]) -> () {
         sink.total = sink.total + r.value;
     }
 }
 
 // Generic over any sink that records readings of brand 'k.
 forall S, 'k where Record[S, 'k].
-fn record_all(&sink: S, a: Reading['k], b: Reading['k]) -> () {
-    Record::record(&sink, a);
-    Record::record(&sink, b);
+fn record_all(&mut sink: S, a: Reading['k], b: Reading['k]) -> () {
+    Record::record(&mut sink, a);
+    Record::record(&mut sink, b);
 }
 
 fn main() {
     let exists 'k. b: Brand['k] = fresh();
-    var m = Meter!.{ total: 0, marker: b };
-    record_all(&m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
+    let mut m = Meter!.{ total: 0, marker: b };
+    record_all(&mut m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
     let { total, marker } = m;
-    print(f"{total}\n");
+    f"{total}\n".write(stdout()).dispose();
 }
 ```
 

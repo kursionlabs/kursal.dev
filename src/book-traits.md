@@ -12,7 +12,7 @@ permalink = "/book/traits/"
 A generic item starts with `forall`, which introduces its type parameters, then the item:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 forall T.
 struct Pair {
@@ -35,7 +35,7 @@ fn dup(x: T) -> Pair[T] {
 fn main() {
     let p = swap(Pair.{ first: 1u32, second: 2u32 });
     let d = dup(7u8);
-    print(f"{p.first} {p.second} {d.second}\n");
+    f"{p.first} {p.second} {d.second}\n".write(stdout()).dispose();
 }
 ```
 
@@ -154,12 +154,12 @@ You can always write the trait's name instead of a dot: `Measure::measure(Rope.{
 A method call through a trait works when the trait is visible where you call it. If the trait lives in another module, import it:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use package::geo::Square;
 
 fn main() {
     let s = Square.{ side: 3 };
-    print(f"{s.area()}\n");
+    f"{s.area()}\n".write(stdout()).dispose();
 }
 ```
 

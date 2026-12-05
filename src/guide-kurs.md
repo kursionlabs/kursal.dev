@@ -22,17 +22,17 @@ fn close(h: Handle!) -> u64 {
     pos
 }
 
-fn advance(&h: Handle!, n: u64) {
+fn advance(&mut h: Handle!, n: u64) {
     let { id, pos } = h;
     h = Handle!.{ id, pos: pos + n };
 }
 
 fn pick(h: Handle!, first: bool) -> u64 {
-    var h = h;
+    let mut h = h;
     if first {
         close(h)
     } else {
-        advance(&h, 1);
+        advance(&mut h, 1);
         close(h)
     }
 }

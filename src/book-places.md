@@ -16,7 +16,7 @@ The structs in this chapter are `exposed` (chapter 11) so that every example can
 ## The forms
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 exposed struct Counter {
     n: u32,
@@ -24,7 +24,7 @@ exposed struct Counter {
 
 impl Counter {
     // `&self`: the method changes the caller's counter in place.
-    fn tick(&self) -> u32 {
+    fn tick(&mut self) -> u32 {
         self.n = self.n + 1;
         self.n
     }
@@ -36,19 +36,19 @@ exposed struct Pair {
 }
 
 // A place parameter: the callee's changes to `c` are the caller's.
-fn bump_twice(&c: Counter) -> u32 {
-    &c.tick();
-    &c.tick()
+fn bump_twice(&mut c: Counter) -> u32 {
+    &mut c.tick();
+    &mut c.tick()
 }
 
 fn main() {
-    var a = Counter.{ n: 0 };
-    let one = &a.tick();          // lend `a` to a `&self` method
-    let three = bump_twice(&a);   // lend `a` to a place parameter
-    var p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
-    let l = &p.left.tick();       // lend a field of a var
-    let r = &p.right.tick();
-    print(f"{one} {three} {a.n} {l} {r}\n");
+    let mut a = Counter.{ n: 0 };
+    let one = &mut a.tick();          // lend `a` to a `&self` method
+    let three = bump_twice(&mut a);   // lend `a` to a place parameter
+    let mut p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
+    let l = &mut p.left.tick();       // lend a field of a var
+    let r = &mut p.right.tick();
+    f"{one} {three} {a.n} {l} {r}\n".write(stdout()).dispose();
 }
 ```
 
@@ -65,7 +65,7 @@ A lent place has to be a `var`, a place parameter, or the binder of a lent match
 ```kursal
 fn main() -> i32 {
     let a = Counter.{ n: 0 };
-    (&a.tick() as i32)
+    (&mut a.tick() as i32)
 }
 ```
 
@@ -83,8 +83,8 @@ A lend lasts for one call. It cannot be kept, returned or captured:
 
 ```kursal
 fn main() -> i32 {
-    var a = Counter.{ n: 0 };
-    let r = &a;
+    let mut a = Counter.{ n: 0 };
+    let r = &mut a;
     0
 }
 ```
@@ -101,8 +101,8 @@ A closure holds its own value of what it mentions, a copy or the value moved in 
 
 ```kursal
 fn main() -> i32 {
-    var a = Counter.{ n: 0 };
-    let next = || &a.tick();
+    let mut a = Counter.{ n: 0 };
+    let next = || &mut a.tick();
     (next() as i32)
 }
 ```
@@ -120,7 +120,7 @@ Assigning to a captured variable fails the same way, with `a is captured, and a 
 A callee may move a value out of a place parameter, as long as a value is back in it before the function returns:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 exposed struct Token! {
     id: u32,
@@ -133,7 +133,7 @@ exposed struct Slot! {
 
 // Takes the token out of the slot, hands back a new one, and returns the old
 // id. `s` is moved out whole and put back before the function returns.
-fn swap_token(&s: Slot!, fresh: Token!) -> u32 {
+fn swap_token(&mut s: Slot!, fresh: Token!) -> u32 {
     let { token, uses } = s;          // `s` is now moved out
     let { id } = token;
     s = Slot!.{ token: fresh, uses: uses + 1 };   // ... and restored
@@ -141,11 +141,11 @@ fn swap_token(&s: Slot!, fresh: Token!) -> u32 {
 }
 
 fn main() {
-    var slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
-    let old = swap_token(&slot, Token!.{ id: 2 });
+    let mut slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
+    let old = swap_token(&mut slot, Token!.{ id: 2 });
     let { token, uses } = slot;
     let { id } = token;
-    print(f"old {old}, new {id}, uses {uses}\n");
+    f"old {old}, new {id}, uses {uses}\n".write(stdout()).dispose();
 }
 ```
 
@@ -157,7 +157,7 @@ This is how a linear value can be looked at and changed without being handed ove
 
 ```kursal
 // Moves the slot out and never puts it back.
-fn take_token(&s: Slot!) -> Token! {
+fn take_token(&mut s: Slot!) -> Token! {
     let { token, uses } = s;
     token
 }
@@ -174,7 +174,7 @@ lib.kur:13:5: demo::take_token: lent value 's' must be restored before return
 Branches may each lend a place, and both sides of `&&` may too. A match can lend what it looks at, and the case's binder is then a place whose changes land in the original:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::option::Option;
 
 exposed struct Counter {
@@ -182,33 +182,33 @@ exposed struct Counter {
 }
 
 impl Counter {
-    fn tick(&self) -> u32 {
+    fn tick(&mut self) -> u32 {
         self.n = self.n + 1;
         self.n
     }
 
-    fn below(&self, limit: u32) -> bool {
+    fn below(&mut self, limit: u32) -> bool {
         self.n < limit
     }
 }
 
 fn main() {
-    var a = Counter.{ n: 0 };
+    let mut a = Counter.{ n: 0 };
     // Each branch of an `if` may lend `a`.
-    let x = if a.n == 0 { &a.tick() } else { &a.tick() + 100 };
+    let x = if a.n == 0 { &mut a.tick() } else { &mut a.tick() + 100 };
     // So may both sides of `&&`; the right side lends only when the left is true.
-    let both = &a.below(5) && &a.below(3);
+    let both = &mut a.below(5) && &mut a.below(3);
     // A match on a lent place: a case's binder is a place too.
-    var slot = Option::Some.(Counter.{ n: 7 });
-    let y = match &slot {
-        Some(c) => &c.tick(),
+    let mut slot = Option::Some.(Counter.{ n: 7 });
+    let y = match &mut slot {
+        Some(c) => &mut c.tick(),
         None => 0,
     };
     let z = match slot {
         Some(c) => c.n,
         None => 0,
     };
-    print(f"{x} {both} {y} {z} {a.n}\n");
+    f"{x} {both} {y} {z} {a.n}\n".write(stdout()).dispose();
 }
 ```
 
@@ -223,14 +223,14 @@ fn main() {
 `var` takes the same patterns as `let`, and every name it binds is a `var`. Two disjoint fields of one `var` can be lent in the same call. A closure that must change something takes it as a place parameter, written `closure[Env](&_: Counter) -> u32`, and the closure itself is written `|&k| &k.tick()`.
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 exposed struct Counter {
     n: u32,
 }
 
 impl Counter {
-    fn tick(&self) -> u32 {
+    fn tick(&mut self) -> u32 {
         self.n = self.n + 1;
         self.n
     }
@@ -241,29 +241,29 @@ exposed struct Pair {
     right: Counter,
 }
 
-fn add(&x: Counter, &y: Counter) -> u32 {
-    &x.tick() + &y.tick()
+fn add(&mut x: Counter, &mut y: Counter) -> u32 {
+    &mut x.tick() + &mut y.tick()
 }
 
 // A closure that changes something takes it as a place parameter.
 forall Env where Copy[Env].
-fn twice(&c: Counter, step: closure[Env](&_: Counter) -> u32) -> u32 {
-    step(&c) + step(&c)
+fn twice(&mut c: Counter, step: closure[Env](&mut _: Counter) -> u32) -> u32 {
+    step(&mut c) + step(&mut c)
 }
 
 fn main() {
     // `var` takes `let`'s patterns, and every name it binds is a var.
-    var (a, b) = (Counter.{ n: 0 }, Counter.{ n: 100 });
-    var [c, d] = [Counter.{ n: 5 }, Counter.{ n: 6 }];
-    &a.tick();
-    &b.tick();
-    &c.tick();
-    &d.tick();
+    let mut (a, b) = (Counter.{ n: 0 }, Counter.{ n: 100 });
+    let mut [c, d] = [Counter.{ n: 5 }, Counter.{ n: 6 }];
+    &mut a.tick();
+    &mut b.tick();
+    &mut c.tick();
+    &mut d.tick();
     // Two disjoint fields of one var may be lent in the same call.
-    var p = Pair.{ left: Counter.{ n: 1 }, right: Counter.{ n: 2 } };
-    let s = add(&p.left, &p.right);
-    let t = twice(&a, |&k| &k.tick());
-    print(f"{a.n} {b.n} {c.n} {d.n} {s} {t}\n");
+    let mut p = Pair.{ left: Counter.{ n: 1 }, right: Counter.{ n: 2 } };
+    let s = add(&mut p.left, &mut p.right);
+    let t = twice(&mut a, |&mut k| &mut k.tick());
+    f"{a.n} {b.n} {c.n} {d.n} {s} {t}\n".write(stdout()).dispose();
 }
 ```
 
@@ -278,13 +278,13 @@ fn main() {
 One call cannot lend the same place twice, or a place together with one of its own fields:
 
 ```kursal
-fn add(&x: Counter, &y: Counter) -> u32 {
-    &x.tick() + &y.tick()
+fn add(&mut x: Counter, &mut y: Counter) -> u32 {
+    &mut x.tick() + &mut y.tick()
 }
 
 fn main() -> i32 {
-    var a = Counter.{ n: 0 };
-    (add(&a, &a) as i32)
+    let mut a = Counter.{ n: 0 };
+    (add(&mut a, &mut a) as i32)
 }
 ```
 

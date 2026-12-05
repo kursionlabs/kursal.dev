@@ -73,15 +73,16 @@ The entry function has one of three results, each with or without a parameter `a
 - `fn main() -> Result[(), std::io::Error]` returns success or an error. On an error the program prints it to standard error and exits with status 1.
 
 ```kursal
-use std::io::{Error, print};
+use std::io::{Error, print, stdout};
+use std::fmt::Write;
 use std::fs::read;
 use std::option::Result;
 use std::str::StaticRead;
 
 fn main() -> Result[(), Error] {
-    var sr = StaticRead::new();      // a capability to read 'static byte slices
-    let contents = read(&sr, "/no/such/file")?;
-    print(contents)?;
+    let mut sr = StaticRead::new();      // a capability to read 'static byte slices
+    let contents = read(&mut sr, "/no/such/file")?;
+    stdout().put(contents).dispose()?;
     print("done\n")
 }
 ```
@@ -95,12 +96,12 @@ error: No such file or directory (error 2)
 `Args` works like this:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::process::Args;
 
 fn main(args: Args) -> i32 {
     let n = args.len();
-    print(f"{n} argument(s)\n");
+    f"{n} argument(s)\n".write(stdout()).dispose();
     0
 }
 ```
@@ -125,11 +126,12 @@ Every `.kur` file under the source root is a module, named by its path. `src/tex
 
 ```kursal
 //! The root module of the package.
-use std::io::print;
+use std::io::stdout;
+use std::fmt::Write;
 use package::text::shout::exclaim;  // the module src/text/shout.kur
 
 fn main() {
-    print(exclaim(3));
+    stdout().put(exclaim(3)).dispose();
 }
 ```
 
@@ -140,8 +142,8 @@ use std::fmt::Writer;
 
 /// A line of `n` exclamation marks.
 fn exclaim(n: usize) -> Buffer! {
-    var out = Buffer!::new();
-    var i = 0usize;
+    let mut out = Buffer!::new();
+    let mut i = 0usize;
     while i < n {
         out = out.write_byte(b'!');
         i = i + 1;

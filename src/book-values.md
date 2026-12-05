@@ -10,7 +10,7 @@ permalink = "/book/values/"
 ## Literals
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 fn main() {
     let a = 0xffu32;
@@ -23,8 +23,8 @@ fn main() {
     let byte = b'A';
     let nl = b'\n';
     let ok = true;
-    print(f"{a} {b} {c} {d} {e}\n");
-    print(f"{f} {g} {byte} {nl} {ok}\n");
+    f"{a} {b} {c} {d} {e}\n".write(stdout()).dispose();
+    f"{f} {g} {byte} {nl} {ok}\n".write(stdout()).dispose();
 }
 ```
 
@@ -40,24 +40,24 @@ A bare literal has no default type. `let n = 5;` on its own is an error, `an int
 ## Tuples and arrays
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 fn main() {
     let pair = (3u32, true);
     let triple: (u8, i64, bool) = (1, -2, false);
     let unit = ();
-    print(f"{pair.0} {pair.1} {triple.1}\n");
+    f"{pair.0} {pair.1} {triple.1}\n".write(stdout()).dispose();
     let nested = ((1u32, 2u32), 3u32);
     let inner = nested.0;
-    print(f"{inner.1} {nested.1}\n");
+    f"{inner.1} {nested.1}\n".write(stdout()).dispose();
     let xs = [10u32, 20, 30];
     let [first, second, third] = xs;
     let zeros: [u8; 4] = [0, ..];
     let mixed: [u32; 5] = [7, 8, ..];
     let [p, q, r, s, t] = mixed;
-    print(f"{first} {second} {third} {p} {q} {r} {s} {t}\n");
+    f"{first} {second} {third} {p} {q} {r} {s} {t}\n".write(stdout()).dispose();
     let (x, y) = pair;
-    print(f"{x} {y}\n");
+    f"{x} {y}\n".write(stdout()).dispose();
 }
 ```
 
@@ -75,12 +75,13 @@ An array `[T; N]` has a length that is part of its type, and at least one elemen
 ## Strings
 
 ```kursal
-use std::io::print;
+use std::io::{print, stdout};
+use std::fmt::Write;
 use std::str::Str;
 
 fn main() {
     let s: Str['static] = "tab:\there, quote:\" hex:\x41 backslash:\\\n";
-    print(s);
+    stdout().put(s).dispose();
     print("multi
 line\n");
 }
@@ -114,7 +115,7 @@ From loosest to tightest:
 Two things differ from C. The bitwise operators bind tighter than comparison, and comparisons do not chain.
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 fn main() {
     let flags = 0b0110u8;
@@ -124,7 +125,7 @@ fn main() {
     let mixed = 2u32 + 3 * 4;          // 14
     let both = 3u32 < 4 && !(2u32 > 5);
     let xor = 0xf0u8 ^ 0xffu8;
-    print(f"{has_bit} {shifted} {mixed} {both} {xor}\n");
+    f"{has_bit} {shifted} {mixed} {both} {xor}\n".write(stdout()).dispose();
 }
 ```
 
@@ -167,7 +168,7 @@ lib.kur:2:5: type mismatch: u64 and u32
 The same goes for the two sides of a shift. To mix widths, convert with `as`, which works between number types only:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 fn main() {
     let wide = 300u32;
@@ -176,7 +177,7 @@ fn main() {
     let f = 3.99f64 as i32;            // 3: toward zero
     let sat = 1e20f64 as i32;          // saturates
     let back = 7u8 as f64;
-    print(f"{narrow} {neg} {f} {sat} {back}\n");
+    f"{narrow} {neg} {f} {sat} {back}\n".write(stdout()).dispose();
 }
 ```
 

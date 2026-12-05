@@ -10,7 +10,7 @@ permalink = "/book/iteration/"
 ## for
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::iter::{Iterator, range};
 use std::option::Option;
 
@@ -18,7 +18,7 @@ use std::option::Option;
 struct Countdown { n: u32 }
 
 instance Iterator[Countdown -> u32] {
-    fn next(&it: Countdown) -> Option[u32] {
+    fn next(&mut it: Countdown) -> Option[u32] {
         if it.n == 0 {
             Option::None
         } else {
@@ -30,17 +30,17 @@ instance Iterator[Countdown -> u32] {
 }
 
 fn main() {
-    var c = Countdown.{ n: 3 };
-    for x in &c {
-        print(f"{x}...");
+    let mut c = Countdown.{ n: 3 };
+    for x in &mut c {
+        f"{x}...".write(stdout()).dispose();
     }
-    print(f"liftoff\n");
-    var total = 0usize;
-    var r = range(1, 5);
-    for i in &r {
+    f"liftoff\n".write(stdout()).dispose();
+    let mut total = 0usize;
+    let mut r = range(1, 5);
+    for i in &mut r {
         total = total + i;
     }
-    print(f"sum 1..5 = {total}\n");
+    f"sum 1..5 = {total}\n".write(stdout()).dispose();
 }
 ```
 
@@ -68,7 +68,8 @@ The `&it: Countdown` parameter in `next` is a **lent** parameter: the function m
 An f-string splices values into text:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
+use std::fmt::Write;
 use std::buffer::Buffer!;
 use std::fmt::{Format, Writer};
 
@@ -85,10 +86,10 @@ instance Format[Point, W] {
 
 fn main() {
     let p = Point.{ x: 3, y: -4 };
-    var name = Buffer!::new().put("Ada");   // a linear, owned string
+    let mut name = Buffer!::new().put("Ada");   // a linear, owned string
     let line = f"{&name} is at {p}; braces: {{}}\n";
     name.destroy();
-    print(line);
+    stdout().put(line).dispose();
 }
 ```
 

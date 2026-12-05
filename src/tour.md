@@ -75,8 +75,8 @@ fn main() -> Result[(), Error] {
     print("What's your name?\n")?;
     // `stdin` holds standard input until `finish` gives it back, with what
     // was read ahead past the line. The end of the input is an empty name.
-    var input = stdin()?;
-    let read = &input.read_line();
+    let mut input = stdin()?;
+    let read = &mut input.read_line();
     match input.finish() {
         Ok(ahead) => ahead.destroy(),
         Err(e) => (),
@@ -85,8 +85,8 @@ fn main() -> Result[(), Error] {
         Some(line) => line,
         None => Buffer!::new(),
     };
-    var name = capitalize(line);
-    let printed = print(f"Hello, {&name}!\n");
+    let mut name = capitalize(line);
+    let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
     name.destroy();
     printed
 }

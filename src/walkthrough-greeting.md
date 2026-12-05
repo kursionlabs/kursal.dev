@@ -12,8 +12,8 @@ The repository's greeting program reads a line from standard input. Its length i
 ## Read the input
 
 ```kursal
-var input = stdin()?;
-let read = &input.read_line();
+let mut input = stdin()?;
+let read = &mut input.read_line();
 match input.finish() {
     Ok(ahead) => ahead.destroy(),
     Err(e) => (),
@@ -31,8 +31,8 @@ An I/O error and end of input mean different things. The `?` returns an I/O erro
 ## Transfer, lend, release
 
 ```kursal
-var name = capitalize(line);
-let printed = print(f"Hello, {&name}!\n");
+let mut name = capitalize(line);
+let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
 name.destroy();
 printed
 ```

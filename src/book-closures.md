@@ -8,7 +8,7 @@ permalink = "/book/closures/"
 +++
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 fn double(x: u32) -> u32 { x * 2 }
 
@@ -40,7 +40,7 @@ fn main() {
         let y = x * 3;
         y + 1
     }, 2);
-    print(f"{a} {b} {c} {d} {e}\n");
+    f"{a} {b} {c} {d} {e}\n".write(stdout()).dispose();
 }
 ```
 
@@ -60,7 +60,7 @@ A closure holds its own value of what it captures, a copy or the value moved in,
 
 ```kursal
 fn main() {
-    var total = 0u32;
+    let mut total = 0u32;
     let add = |x: u32| { total = total + x; };
     add(1);
 }

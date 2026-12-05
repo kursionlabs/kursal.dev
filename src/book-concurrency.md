@@ -12,7 +12,7 @@ permalink = "/book/concurrency/"
 ## Moving ownership into a thread
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::process::trap;
 use std::thread;
 
@@ -37,7 +37,7 @@ fn main() {
         },
     };
     let total = t.join();
-    print(f"{total} {rate}\n");
+    f"{total} {rate}\n".write(stdout()).dispose();
 }
 ```
 
@@ -68,7 +68,7 @@ If `spawn` fails, it hands the closure back, unrun, so nothing captured is lost.
 Two threads reading one arena share it through the tree of readers from chapter 14. Each thread receives one `Shared!` leaf, reads, and hands the leaf back through `join`:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::arena::Arena!;
 use std::cap::Shared!;
 use std::mem::Ref;
@@ -82,8 +82,8 @@ use std::thread::Thread!;
 forall 'k, 'q.
 fn read_on_thread(node: Shared!['k, 'q], at: Ref[u32, 'k]) -> Thread![(u32, Shared!['k, 'q])] {
     match thread::spawn(|| -> (u32, Shared!['k, 'q]) {
-        var node = node;
-        let v = at.read(&node);
+        let mut node = node;
+        let v = at.read(&mut node);
         (v, node)
     }) {
         Ok(t) => t,
@@ -96,9 +96,9 @@ fn read_on_thread(node: Shared!['k, 'q], at: Ref[u32, 'k]) -> Thread![(u32, Shar
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &arena.alloc(&tag, 40u32);
-    let b = &arena.alloc(&tag, 2u32);
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, 40u32);
+    let b = &mut arena.alloc(&mut tag, 2u32);
     // The writer becomes a tree of two readers, one per thread.
     let exists 'q. (root, resume) = tag.share();
     let exists 'l, 'r. (left, right, join) = root.split();
@@ -110,7 +110,7 @@ fn main() {
     // come back.
     let tag = resume.resume(join.join(left, right));
     arena.destroy(tag);
-    print(f"{x + y}\n");
+    f"{x + y}\n".write(stdout()).dispose();
 }
 ```
 

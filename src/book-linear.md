@@ -32,7 +32,7 @@ Reading a Copy field, as in `t.seat`, does not consume `t`.
 ## On every path
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 // A ticket must be redeemed exactly once.
 struct Ticket! {
@@ -70,9 +70,9 @@ fn first_row_only(t: Ticket!) -> u32 {
 
 fn main() {
     // A loop that consumes `current` puts a fresh one back before it repeats.
-    var current = issue(1);
-    var total = 0u32;
-    var i = 0u32;
+    let mut current = issue(1);
+    let mut total = 0u32;
+    let mut i = 0u32;
     while i < 3 {
         total = total + redeem(current);
         current = issue(total + 1);
@@ -80,7 +80,7 @@ fn main() {
     }
     total = total + redeem_or_refund(current, false);
     total = total + first_row_only(issue(4)) + first_row_only(issue(40));
-    print(f"{total}\n");
+    f"{total}\n".write(stdout()).dispose();
 }
 ```
 
@@ -155,7 +155,7 @@ A loop that consumes the value on each trip and never replaces it fails because 
 ```kursal
 fn main() {
     let t = issue(1);
-    var i = 0u32;
+    let mut i = 0u32;
     while i < 3 {
         redeem(t);
         i = i + 1;

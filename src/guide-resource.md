@@ -43,27 +43,27 @@ impl CounterOwner!['r] {
 forall 'r.
 impl CounterView['r] {
     forall 'q.
-    fn read(self, &shared: Shared!['r, 'q]) -> u32 { /* ... unsafe *ptr */ }
-    fn write(self, &exclusive: Exclusive!['r], value: u32) -> () { /* ... */ }
+    fn read(self, &mut shared: Shared!['r, 'q]) -> u32 { /* ... unsafe *ptr */ }
+    fn write(self, &mut exclusive: Exclusive!['r], value: u32) -> () { /* ... */ }
 }
 ```
 
 And the application, which uses no `unsafe` at all:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use package::counter::new_counter;
 
 fn main() {
-    var exists 'r. (owner, view, exclusive) = new_counter(10);
-    view.write(&exclusive, 32);
+    let mut exists 'r. (owner, view, exclusive) = new_counter(10);
+    view.write(&mut exclusive, 32);
     let exists 'q. (root, resume) = exclusive.share();
-    var exists 'a, 'b. (left, right, join) = root.split();
-    let a = view.read(&left);
-    let b = view.read(&right);
+    let mut exists 'a, 'b. (left, right, join) = root.split();
+    let a = view.read(&mut left);
+    let b = view.read(&mut right);
     let exclusive = resume.resume(join.join(left, right));
     owner.close(exclusive);
-    print(f"{a} + {b}\n");
+    f"{a} + {b}\n".write(stdout()).dispose();
 }
 ```
 

@@ -22,27 +22,27 @@ Because the capability is linear and the handle is not, copying handles is free 
 `std::arena::Arena!::new(seed)` returns `exists 'k. (Exclusive!['k], Arena!['k])`. `alloc` stores a Copy value and returns a `Ref[T, 'k]`. `copy` and `set` need the writer, and `read` needs any reader. These four are library functions.
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::arena::Arena!;
 use std::process::hash_seed;
 
 fn main() {
     // An arena and the one Exclusive! capability of its fresh brand 'k.
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
     // A Ref is Copy and grants nothing; each access shows the capability.
-    let a = &arena.alloc(&tag, 10u32);
-    let b = &arena.alloc(&tag, 20u32);
-    a.set(&tag, a.copy(&tag) + 1);           // writing needs &Exclusive!
+    let a = &mut arena.alloc(&mut tag, 10u32);
+    let b = &mut arena.alloc(&mut tag, 20u32);
+    a.set(&mut tag, a.copy(&mut tag) + 1);           // writing needs &Exclusive!
 
     // Trade the writer for a tree of readers, and split it in two.
     let exists 'q. (root, resume) = tag.share();
-    var exists 'l, 'r. (left, right, join) = root.split();
-    let sum = a.read(&left) + b.read(&right); // either leaf may read
+    let mut exists 'l, 'r. (left, right, join) = root.split();
+    let sum = a.read(&mut left) + b.read(&mut right); // either leaf may read
 
     // Only the two leaves of this split rejoin, and only the root resumes.
     let tag = resume.resume(join.join(left, right));
     arena.destroy(tag);
-    print(f"{sum}\n");
+    f"{sum}\n".write(stdout()).dispose();
 }
 ```
 

@@ -12,7 +12,7 @@ Change the declaration to `struct Handle!`. The `!` is part of the name, so you 
 Using it up means moving it on (passing it to a function, returning it, or putting it into another value) or taking it apart. So `close` has to destructure the handle instead of reading a field:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 // The `!` is part of the name: a `Handle!` is used exactly once.
 struct Handle! {
@@ -20,14 +20,14 @@ struct Handle! {
 }
 
 fn open(id: u64) -> Handle! {
-    print(f"open {id}\n");
+    f"open {id}\n".write(stdout()).dispose();
     Handle!.{ id }
 }
 
 // Taking the handle apart is what uses it up.
 fn close(h: Handle!) {
     let { id } = h;
-    print(f"close {id}\n");
+    f"close {id}\n".write(stdout()).dispose();
 }
 
 fn main() {
@@ -39,8 +39,8 @@ fn main() {
     } else {
         close(b);
     }
-    var h = open(3);
-    var i = 0u32;
+    let mut h = open(3);
+    let mut i = 0u32;
     while i < 2 {
         close(h);
         h = open(4 + i as u64);

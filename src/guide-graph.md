@@ -22,7 +22,7 @@ kursal splits the pointer from the authority to use it.
 use std::arena::Arena!;
 use std::cap::Exclusive!;
 use std::mem::Ref;
-use std::io::print;
+use std::io::stdout;
 use std::option::Option;
 use std::process::hash_seed;
 
@@ -35,28 +35,28 @@ exposed struct Node {
 
 // Follows `steps` links from `at`. Reading needs the domain's capability.
 forall 'k.
-fn walk(&tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
-    var here = at;
-    var i = 0u32;
+fn walk(&mut tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
+    let mut here = at;
+    let mut i = 0u32;
     while i < steps {
-        let node = here.copy(&tag);
-        print(f"{node.id} ");
+        let node = here.copy(&mut tag);
+        f"{node.id} ".write(stdout()).dispose();
         match node.next {
             Some(n) => { here = n; },
             None => { i = steps; },
         };
         i = i + 1;
     }
-    print(f"\n");
+    f"\n".write(stdout()).dispose();
 }
 
 fn main() {
     // A fresh brand 'k, the one capability for it, and an arena in it.
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &arena.alloc(&tag, Node.{ id: 1, next: Option::None });
-    let b = &arena.alloc(&tag, Node.{ id: 2, next: Option::Some.(a) });
-    a.set(&tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle
-    walk(&tag, a, 5);
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, Node.{ id: 1, next: Option::None });
+    let b = &mut arena.alloc(&mut tag, Node.{ id: 2, next: Option::Some.(a) });
+    a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle
+    walk(&mut tag, a, 5);
     arena.destroy(tag);
 }
 ```

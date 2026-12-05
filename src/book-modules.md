@@ -82,7 +82,7 @@ impl Stock! {
         Stock!.{ total: total + item.qty, log: Record.{ entries: log.entries + 1 } }
     }
 
-    fn total(&self) -> u32 {
+    fn total(&mut self) -> u32 {
         self.total
     }
 
@@ -118,17 +118,17 @@ path = "../inventory"
 
 ```kursal
 // app/src/lib.kur
-use std::io::print;
+use std::io::stdout;
 use inventory::Item;
 use inventory::stock::Stock! as Store!;   // an alias of a linear type keeps the `!`
 
 fn main() {
-    var s = Store!::new();
+    let mut s = Store!::new();
     s = s.add(Item.{ id: 1, qty: 5 });
     s = s.add(Item.{ id: 2, qty: 7 });
-    let total = &s.total();
+    let total = &mut s.total();
     let entries = s.close();
-    print(f"{total} units in {entries} entries\n");
+    f"{total} units in {entries} entries\n".write(stdout()).dispose();
 }
 ```
 
@@ -210,7 +210,7 @@ path = "../kursal/lib/std"
 ```
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 extern "C" fn triple(x: u32) -> u32;
 extern "C" fn root(x: f64) -> f64;
@@ -219,7 +219,7 @@ fn main() {
     // A call of a foreign function is an unsafe operation.
     let t = unsafe triple(14);
     let r = unsafe root(2.25);
-    print(f"{t} {r}\n");
+    f"{t} {r}\n".write(stdout()).dispose();
 }
 ```
 

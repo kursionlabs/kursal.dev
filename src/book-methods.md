@@ -8,7 +8,7 @@ permalink = "/book/methods/"
 +++
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 
 struct Counter {
     count: u32,
@@ -32,18 +32,18 @@ impl Counter {
     }
 
     // `&self`: the caller's counter is changed in place.
-    fn tick(&self) {
+    fn tick(&mut self) {
         self.count = self.count + self.step;
     }
 }
 
 fn main() {
-    var a = Counter::new();
-    var b = Counter::with_step(5);
-    &a.tick();
-    &a.tick();
-    &b.tick();
-    print(f"{a.get()} {Counter::get(b)} {Counter::DEFAULT_STEP}\n");
+    let mut a = Counter::new();
+    let mut b = Counter::with_step(5);
+    &mut a.tick();
+    &mut a.tick();
+    &mut b.tick();
+    f"{a.get()} {Counter::get(b)} {Counter::DEFAULT_STEP}\n".write(stdout()).dispose();
 }
 ```
 

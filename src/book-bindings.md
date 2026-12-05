@@ -10,7 +10,7 @@ permalink = "/book/bindings/"
 ## A tour in one program
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::process::trap;
 
 const LIMIT: u32 = 100;
@@ -27,7 +27,7 @@ fn classify(n: u32) -> u32 {
 
 // The first divisor of n above 1, by an early return from a loop.
 fn smallest_factor(n: u32) -> u32 {
-    var d = 2u32;
+    let mut d = 2u32;
     while d * d <= n {
         if n % d == 0 {
             return d;
@@ -47,8 +47,8 @@ fn checked_half(n: u32) -> u32 {
 
 fn main() {
     const STEP: u32 = 7;
-    var total = 0u32;
-    var i = 0u32;
+    let mut total = 0u32;
+    let mut i = 0u32;
     while i < LIMIT {
         total = total + classify(i);
         i = i + STEP;
@@ -56,7 +56,7 @@ fn main() {
     let label = if total > 20 { "big" } else { "small" };
     let x = 5u32;
     let x = x * 3;      // shadows the first x
-    print(f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n");
+    f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n".write(stdout()).dispose();
 }
 ```
 
@@ -86,15 +86,15 @@ There is no `+=` or other compound assignment, so write `count = count + 1`. Fun
 Lending a `let` is an error, even when the call only reads:
 
 ```kursal
-use std::io::print;
+use std::io::stdout;
 use std::iter::range;
 
 fn main() {
     let r = range(1, 4);
-    for i in &r {
-        print(f"{i} ");
+    for i in &mut r {
+        f"{i} ".write(stdout()).dispose();
     }
-    print(f"\n");
+    f"\n".write(stdout()).dispose();
 }
 ```
 
@@ -137,12 +137,13 @@ The only loop keyword is `while`. There is no `loop`, `break` or `continue`, and
 The type `!`, also spelled `Never`, belongs to an expression that never produces a value. `trap()` stops the program, and so does `std::process::exit(status)`. Because such a call never comes back, it fits anywhere a value of any type is expected, including the `else` branch below:
 
 ```kursal
-use std::io::{eprint, print};
+use std::io::{stderr, stdout};
+use std::fmt::Write;
 use std::process::exit;
 use std::str::Str;
 
 fn die(msg: Str['static]) -> ! {
-    eprint(msg);
+    stderr().put(msg).dispose();
     exit(2)
 }
 
@@ -155,8 +156,8 @@ fn parse_digit(b: u8) -> u32 {
 }
 
 fn main() {
-    print(f"{parse_digit(b'7')}\n");
-    print(f"{parse_digit(b'x')}\n");
+    f"{parse_digit(b'7')}\n".write(stdout()).dispose();
+    f"{parse_digit(b'x')}\n".write(stdout()).dispose();
 }
 ```
 
