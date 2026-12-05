@@ -28,8 +28,8 @@ returns one, `exists 'k. Brand['k]`, and so does any constructor that makes a ne
 **Pack.** `pack 'k. value` builds an `exists 'k. T` from a value whose type mentions `'k`, hiding the
 brand.
 
-**Opening.** `let exists 'k. x = e;`, or `let mut exists 'k. x = e;` when what it binds will be lent `&mut`,
-names the brand of a package and binds its value. Each opening and each `exists` binder must be a
+**Opening.** `let exists 'k. x = e;`, or `let mut exists 'k. x = e;` when what it binds will be lent
+`&mut`, names the brand of a package and binds its value. Each opening and each `exists` binder must be a
 new name: not `'static`, not a brand parameter, not an earlier opening still in scope, not an
 enclosing binder. That is how messages can say where each brand was opened.
 
@@ -37,10 +37,17 @@ enclosing binder. That is how messages can say where each brand was opened.
 cannot mention it. A function generic over the brand can, which is how a thread body gets a branded
 capability.
 
-**Capability.** A linear value that grants access to what a brand covers. In the standard library,
-`Exclusive!['k]` grants reading and writing, and `Shared!['k, 'q]` is a node in a tree of readers
-that grants reading. They are a library pattern built from brands and linearity, not a runtime
+**Capability.** A linear value that grants access to what a brand covers. In the standard library it
+is one type, `Tag!['k, 'p]`, a node of a tree of tokens for domain `'k`. Every node grants reading.
+Only the root, `Tag!['k, 'k]`, written `Exclusive!['k]`, grants writing. `split` consumes a node and
+gives two children and a `Join!` receipt, and the receipt's `join` turns exactly those two back into
+their parent. Capabilities are a library pattern built from brands and linearity, not a runtime
 mechanism, and they take no space.
+
+**Read, Mutate.** The two ways std asks for a capability. Code that only reads a domain takes a
+context lent shared under `Read[C -> 'k]` (any token of the tree, a value holding one, or `()` for
+`'static` text). Code that writes takes one lent exclusively under `Mutate[C -> 'k, R]`, which only
+the root `Exclusive!['k]`, or a value holding it, satisfies. They pair the way `&` and `&mut` do.
 
 **Handle.** A `Copy` value that names something but grants nothing, such as `Ref[T, 'k]` into an
 arena. A handle is used together with a capability of the same brand.
@@ -52,6 +59,10 @@ so. A generic type such as `Option[T]` is linear exactly when its argument is.
 **Consume.** To use up a linear value: pass it by value, return it, move it into another value, or
 take it apart with a pattern. Reading a field of it does not consume it.
 
+**Dispose.** The trait that ends a value's life: `value.dispose()`, under `Dispose[T -> R]`, gives
+back what is left, `()` for most types and a `Result` for an ending that can fail, such as closing a
+file. It is in scope everywhere. Every `Copy` type disposes with nothing to do.
+
 **Copy.** A built-in premise, `Copy[T]`, that says a `T` may be duplicated and dropped. Every type
 without a linear part satisfies it. A type parameter does not, unless the function says
 `where Copy[T]`. No program writes an instance of it.
@@ -59,17 +70,20 @@ without a linear part satisfies it. A type parameter does not, unless the functi
 **Place.** A variable, a field of one, or a parameter: something that holds a value and can be lent
 or assigned.
 
-**Lend.** Hand a place to a call for the length of that call, so the callee can read and change it
-and the caller has it back afterwards. It is written `&` at the call: `f(&x)`, `&x.m()`, `match &x`,
-`for v in &it`, `{&x}` in an f-string. A lend is not a reference. It cannot be stored, returned or
+**Lend.** Hand a place to a call for the length of that call, so the callee can use it and the
+caller has it back afterwards. `&x` lends it shared: the callee only reads it, and any binding can be
+lent this way (`f(&x)`, `&x.m()`, `match &x`, `{&x}` in an f-string). `&mut x` lends it exclusively:
+the callee may also change it, and its root must be a `let mut` (`f(&mut x)`, `&mut x.m()`,
+`match &mut x`, `for v in &mut it`). A lend is not a reference. It cannot be stored, returned or
 captured.
 
-**Place parameter.** A parameter declared with `&` (read only) or `&mut` (may change), as in `fn f(&mut c: Counter)` or `&self`. Inside the
-function it is the caller's place. The function may move the value out, as long as a value is back
-before it returns.
+**Place parameter.** A parameter declared with `&` or `&mut`, as in `fn f(&c: Counter)`,
+`fn g(&mut c: Counter)`, `&self` or `&mut self`. Inside the function it is the caller's place. A
+shared one is only read. From an exclusive one the function may move the value out, as long as a
+value is back before it returns.
 
-**let mut.** A binding that can be assigned and lent `&mut`. Plain `let` bindings, by-value parameters (`self`
-included) and a `for` binder are not mutable. `let mut x = x;` makes one from any of them.
+**let mut.** A binding that can be assigned and lent `&mut`. A `let`, a parameter taken by value or
+by `&` (`self` included) and a `for` binder cannot be. `let mut x = x;` makes one from any of them.
 
 **Capture.** A local that a closure or `foreach` body mentions. A closure copies a `Copy` capture and
 moves a linear one in, which makes the closure linear. Neither body can assign or lend what it
@@ -91,6 +105,11 @@ signature alone. The body is never checked again per instantiation.
 
 **Instance.** `instance Trait[Type] { ... }`, the implementation of a trait at particular types.
 Instances are program-wide and may not overlap.
+
+**Write, Format, Parse, Iterate.** Std's protocols for text and loops. A writer implements `Write`;
+`Format[T, W, C]` writes a `T` into one, and an f-string calls it for each `{x}`. `Parse[T, S, C]`
+reads a `T` back from a source such as a `Cursor`, and `parse_all` reads a whole text; for every type
+with both, parsing what was formatted gives the value back. `Iterate` is what a `for` loop drives.
 
 **Shape.** A type's representation: its fields or variants. Building a value with a literal, reading
 a field, destructuring and matching all need the shape.

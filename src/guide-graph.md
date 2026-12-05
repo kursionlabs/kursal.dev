@@ -15,8 +15,8 @@ A graph node points at other nodes, possibly back at itself through a cycle. Tha
 kursal splits the pointer from the authority to use it.
 
 - `Ref[T, 'k]` names a place holding a `T` in a memory domain `'k`. It is copyable, and by itself it grants nothing.
-- `Exclusive!['k]` is the one linear right to read and write domain `'k`.
-- `var exists 'k.` opens a **brand**: a fresh `'k` that no other value has. It is `var` because `main` lends what it binds (`&arena`, `&tag`), and only a `var` can be lent. `let exists` opens one too when nothing it binds is lent.
+- `Exclusive!['k]` is the one linear right to write domain `'k`. It reads too. (It is short for `Tag!['k, 'k]`, the root of a tree of capabilities that the [next step](/guide/readers/) uses.)
+- `let mut exists 'k.` opens a **brand**: a fresh `'k` that no other value has. It is `let mut` because `main` lends what it binds exclusively (`&mut arena`, `&mut tag`), and only a `let mut` binding can be lent `&mut`. `let exists` opens one too when nothing it binds is lent `&mut`.
 
 ```kursal
 use std::arena::Arena!;
@@ -33,13 +33,13 @@ exposed struct Node {
     next: Option[Ref[Node['k], 'k]],
 }
 
-// Follows `steps` links from `at`. Reading needs the domain's capability.
+// Follows `steps` links from `at`. Reading needs the domain's capability, lent shared.
 forall 'k.
-fn walk(&mut tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
+fn walk(&tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
     let mut here = at;
     let mut i = 0u32;
     while i < steps {
-        let node = here.copy(&mut tag);
+        let node = here.copy(&tag);
         f"{node.id} ".write(stdout()).dispose();
         match node.next {
             Some(n) => { here = n; },
@@ -56,8 +56,8 @@ fn main() {
     let a = &mut arena.alloc(&mut tag, Node.{ id: 1, next: Option::None });
     let b = &mut arena.alloc(&mut tag, Node.{ id: 2, next: Option::Some.(a) });
     a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle
-    walk(&mut tag, a, 5);
-    arena.destroy(tag);
+    walk(&tag, a, 5);
+    arena.dispose(tag);
 }
 ```
 
@@ -71,21 +71,25 @@ Every access through a `Ref[_, 'k]` names a capability whose type has the same `
 
 ```
 lib.kur:8:13: brand mismatch: 'b and 'a; 'b was opened at 6:5, 'a at 5:5
+  8 |     let v = r.copy(&tb);
+    |             ^
 ```
 
-Linearity does the rest. Destroying the arena consumes its capability, so any read afterwards has no capability to lend:
+Linearity does the rest. Disposing of the arena consumes its capability, so any read afterwards has no capability to lend:
 
 ```
-lib.kur:8:13: s4a::main: value 'tag' has been moved and cannot be lent
+lib.kur:8:13: demo::main: value 'tag' has been moved and cannot be lent
+  8 |     let v = r.copy(&tag);
+    |             ^
 ```
 
-The repository has failing versions. `examples/bad/ref_after_remove_in.kur` reports `16:20: brand mismatch: 'b and 'a; 'b was opened at 14:5, 'a at 12:5`. `examples/bad/linear_in_arena.kur` reports `type argument must satisfy Copy`, since the arena holds copyable values. `examples/bad/function_value_at_two_brands.kur` reports `22:36: brand mismatch: Tag!['b] and Tag!['a]; 'b was opened at 20:5, 'a at 19:5`.
+The repository has failing versions. `examples/bad/ref_after_remove.kur` reports `16:20: brand mismatch: 'b and 'a; 'b was opened at 14:5, 'a at 12:5`. `examples/bad/linear_in_arena.kur` reports `type argument must satisfy Copy`, since the arena holds copyable values. `examples/bad/function_value_at_two_brands.kur` reports `22:36: brand mismatch: Tag!['b] and Tag!['a]; 'b was opened at 20:5, 'a at 19:5`.
 
 ## What it costs and what it doesn't
 
 - Brands and capabilities take no bytes. Their `sizeof` is 0 and they are erased in the generated C (see `examples/zero_size`). That is a statement about size, not a promise about speed.
-- The arena holds only copyable values, read and written whole, and nothing is freed before `destroy`.
-- A stale `Ref` can still exist after `destroy`. What is gone is any capability that could use it.
+- The arena holds only copyable values, read and written whole, and nothing is freed before `dispose`.
+- A stale `Ref` can still exist after `dispose`. What is gone is any capability that could use it.
 - A function value has no brand parameters of its own. Its brand is fixed where it is named.
 
 ## Check it in your head

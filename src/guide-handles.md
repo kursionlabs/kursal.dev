@@ -37,7 +37,7 @@ fn main() {
 
 It compiles, and it runs:
 
-```
+```text
 open 1
 open 2
 close 1

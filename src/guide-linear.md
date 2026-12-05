@@ -56,30 +56,36 @@ It prints `open 1`, `open 2`, `close 1`, `close 2`, `open 3`, `close 3`, `open 4
 
 If `close` keeps its old body, `let id = h.id;`, reading a field does not use the handle up:
 
-```
-lib.kur:16:1: step2bad::close: linear value 'h' is not consumed before return
+```text
+lib.kur:17:1: demo::close: linear value 'h' is not consumed before return
+  17 | }
+     | ^
 ```
 
-With `close` fixed, the double close in the first version is rejected:
+With `close` fixed, the `main` of the first version is rejected for its double close:
 
-```
-lib.kur:22:11: step2bad::main: value 'a' has been moved or is only partially available
+```text
+lib.kur:23:11: demo::main: value 'a' has been moved or is only partially available
+  23 |     close(a);  // closed twice
+     |           ^
 ```
 
 And once the second `close(a)` is deleted, the forgotten `b` is:
 
-```
-lib.kur:22:1: step2bad::main: linear value 'b' is not consumed before return
+```text
+lib.kur:23:1: demo::main: linear value 'b' is not consumed before return
+  23 | }              // b is never closed
+     | ^
 ```
 
-The repository has these as ready-made failing programs. `examples/bad/leaked_handle.kur` reports `linear value 'h' is not consumed before return`. `examples/bad/double_use_handle.kur` reports `value 'h' has been moved`. A branch that closes on one side only, as in `examples/bad/branch_inconsistent.kur`, reports `linear value 'h' remains live on some paths`. A loop that consumes without replacing, as in `examples/bad/while_consume_without_replacement.kur`, reports `linear value 'h' remains live where the loop at 25:5 starts, but not when it repeats`.
+The repository has these as ready-made failing programs. `examples/bad/leaked_handle.kur` reports `linear value 'h' is not consumed before return`. `examples/bad/double_use_handle.kur` reports `value 'h' has been moved`. A branch that closes on one side only, as in `examples/bad/branch_inconsistent.kur`, reports ``linear value 'h' remains live on some paths to the end of the `if` at 22:5``. A loop that consumes without replacing, as in `examples/bad/while_consume_without_replacement.kur`, reports `linear value 'h' is consumed in the loop at 25:5 and not given a new value before it repeats`.
 
 Linearity spreads to whatever holds a linear value. A struct with a `Handle!` field has to be declared with a `!` too, and the compiler says so: `struct Pair holds a linear type in its field left; declare it Pair!`.
 
 ## Some fine print
 
 - Destructuring or passing a value consumes it. Reading a field of a plain, copyable value does not.
-- Every early `return` has to dispose of every linear value that is live at that point.
+- Every early `return` has to consume every linear value that is live at that point.
 - In generic code, a type parameter `T` may be linear unless the function says `Copy[T]`. So inside generic code, linearity is not visible at the use.
 
 Linear types are not a new idea here. [Austral](https://austral-lang.org/) showed how far this one idea goes on its own, and that is the spark kursal started from.

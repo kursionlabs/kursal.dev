@@ -55,12 +55,13 @@ The comments are part of the idea. Each `unsafe` marks one operation, and the se
 
 That the marker is there. Without it:
 
-```
+```text
 lib.kur:17:16: calling an unsafe function needs unsafe
-lib.kur:17:16: reading through a raw pointer needs unsafe
+  17 |     let read = read_u32(p);
+     |                ^
 ```
 
-The first is for calling `read_u32(p)` bare, and the second for dereferencing `*p` bare. Each names the operation that needs the marker. Calling `free(raw)` without `unsafe` gets the first message again. The repository's `examples/bad/close_by_number.kur`, `write_by_number.kur` and `safe_adopt.kur` all report `calling an unsafe function needs unsafe`.
+That is for calling `read_u32(p)` bare. Reading `*p` bare in its place gets `reading through a raw pointer needs unsafe` instead, at the same column. Each message names the operation that needs the marker. Calling `free(raw)` without `unsafe` gets the first message again. A store without the marker gets a message showing how it is written, `unsafe *p = v;`, and a pointer cast without it is told that a safe `as` converts only between number types and from a `NonNull` to its pointer. The repository's `examples/bad/close_by_number.kur`, `write_by_number.kur` and `safe_adopt.kur` all report `calling an unsafe function needs unsafe`.
 
 ## What it does not
 
@@ -68,12 +69,12 @@ Nothing checks that a contract is kept. [`lib/std/CONTRACTS.md`](https://github.
 
 - `unsafe` marks one operation. There are no `unsafe { }` blocks.
 - Inside an `unsafe fn`, each unsafe operation still carries its own `unsafe`. The `unsafe fn` only says that callers take on an obligation.
-- Numeric `as` is safe. Pointer casts are not.
+- `as` between number types is safe, and so is `as` from a `NonNull` to its pointer. Every other cast reinterprets bits and needs `unsafe`.
 - kursal is not memory safe by default. It is a language in which you can *build* a safe abstraction over this, which is the next step.
 
 ## Check it in your head
 
-Every operation that can break memory carries `unsafe` at its own site, or sits in an `unsafe fn`: a raw read or write, a pointer cast, an extern call, an unsafe function call, atomics, volatile access, alloca. That list of sites is what a reviewer audits, and it is a list you can read off the page.
+Every operation that can break memory carries `unsafe` at its own site, inside an `unsafe fn` too: a raw read or write, any cast but the two safe kinds, a call of an extern function or an `unsafe fn`, an atomic or volatile access, `alloca`, a fence, a lend of a raw pointer's target (`f(unsafe &mut *p)`). That list of sites is what a reviewer audits, and it is a list you can read off the page.
 
 ## What this leaves open
 
