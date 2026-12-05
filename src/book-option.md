@@ -97,7 +97,7 @@ fn checked(n: u32) -> Result[u32, u8] {
 
 ```text
 lib.kur:6:13: ? needs the operand and the function result to be the same Option or Result of core::option
-  6 |     let h = half(n)?;
+  6 |     let h = half(n)?;      // half returns an Option
     |             ^
 ```
 

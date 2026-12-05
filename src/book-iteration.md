@@ -100,15 +100,15 @@ Ada is at (3, -4); braces: {}
 - An f-string produces a `Buffer!`, an owned byte buffer. It is linear, so it has to be used: print it, pass it on, or `.dispose()` it.
 - Each `{expr}` calls `Format` for the type of the expression, and the expression can be any expression, a call included. `{{` and `}}` are literal braces. There are no width or precision specifiers.
 - A placeholder of type `Str['static]` (a string literal) is written directly as text, without `Format`. The library gives `Format` instances for all the integers, `f32`, `f64`, `bool`, `std::io::Error`, and `Buffer!` (written `{&b}`). A branded `Str['k]` formats only inside `f"...".write(&cx, out)`, where `cx` can read it.
-- A linear value has to be written `{&name}`, which lends it to the formatter and leaves it for you to consume afterwards. A plain `&` is a shared lend, so it works on any binding. Splicing it in without the `&` would use it up, and the compiler rejects that: `{name} in an f-string drops a linear value; lend it with {&name}`. A linear value that is not a variable or a field, such as a call's result, gets `a value in an f-string is formatted and dropped, and this one is linear; bind it to a name and lend that`.
-- `f"...".write(out)` writes into any `Write` instead of making a new buffer. That is how a `Format` instance for your own type writes its text into whichever writer it is given, as above. A form `f"...".write(&cx, out)` also lends the capability `cx` shared for the duration of the f-string, so a placeholder can read branded bytes. Using `cx` inside a placeholder is an error: `cx is lent to this f-string; it cannot be used inside it`.
+- A linear value has to be written `{&name}`, which lends it to the formatter and leaves it for you to consume afterwards. A plain `&` is a shared lend, so it works on any binding. Splicing it in without the `&` would use it up, and the compiler rejects that: `{name} in an f-string drops a linear value; lend it with {&name}`. A linear value that is not a variable or a field, such as a call's result, gets `a value in an f-string is formatted and dropped, and this one is linear; bind it to a let and lend that`.
+- `f"...".write(out)` writes into any `Write` instead of making a new buffer. That is how a `Format` instance for your own type writes its text into whichever writer it is given, as above. A form `f"...".write(&cx, out)` also lends the capability `cx` shared for the duration of the f-string, so a placeholder can read branded bytes. `cx` is lent to each placeholder's `format` call, so a placeholder may use `cx` but not consume it.
 
 If a type has no `Format` instance you get the error you would expect:
 
 ```text
-lib.kur:5:14: no instance of Format[Point, Buffer!]
-  5 |     print(f"{p}\n");
-    |              ^
+lib.kur:5:8: no instance of Format[Point, Output!, ()]
+  5 |     f"{p}\n".write(stdout()).dispose();
+    |        ^
 ```
 
 ## Check by hand

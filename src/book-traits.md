@@ -165,9 +165,9 @@ fn main() {
 ```
 
 ```text
-lib.kur:6:14: Square has no method area; the trait Area provides it, import it
-  6 |     print(f"{s.area()}\n");
-    |              ^
+lib.kur:6:8: Square has no method area; the trait Area provides it, import it
+  6 |     f"{s.area()}\n".write(stdout()).dispose();
+    |        ^
 ```
 
 `Area` is declared next to `Square` in `geo`, but it was not imported here. Write `use package::geo::{Square, Area};` and the call works. Calling it by its full path, `package::geo::Area::area(s)`, also works without the import. The point is that you can decide what `s.area()` means by reading the imports of the file in front of you.

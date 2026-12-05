@@ -107,7 +107,9 @@ fn main() {
 `fn(..)` and `unsafe fn(..)` are different types, and neither converts into the other. Passing `halve` where a safe `fn(u32) -> u32` is expected is rejected:
 
 ```text
-lib.kur:10:6: type mismatch: unsafe fn(u32) -> u32 and fn(u32) -> u32
+lib.kur:13:13: type mismatch: unsafe fn(u32) -> u32 and fn(u32) -> u32
+  13 |     let a = apply(halve, 10);
+     |             ^
 ```
 
 and so is passing a safe function where an `unsafe fn` type is expected.
