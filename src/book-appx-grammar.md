@@ -43,9 +43,9 @@ file        = { item } ;
 item        = { attribute }
               ( ( "use" | "export" ) use_tree ";"
               | const
-              | [ forall ] item_body ) ;
+              | [ forall ] item_body ) ;   (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance" (later) *)
 attribute   = "#[" NAME [ "(" NAME { "," NAME } ")" ] "]" ;
-              (* only #[inline(never)] and #[inline(always)], and only before a function with a body *)       (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance" (later) *)
+              (* only #[inline(never)] and #[inline(always)], and only before a function with a body *)
 forall      = "forall" fparam { "," fparam } [ "->" fparam { "," fparam } ]
               [ "where" premise { "," premise } ] "." ;
 fparam      = NAME | BRAND ;
@@ -211,6 +211,7 @@ Each case below was built, and each is rejected after parsing with the message s
 | `[u8; LIMIT as usize]` | `an array length cannot use arithmetic on usize or isize` |
 | `enum E {}` | `enum E has no variant; an enum has at least one` |
 | `let r = &a;` | ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` `` |
+| `let r = &mut a;` | ``&mut lends a place only as a call argument `f(&mut x)`, a receiver `&mut x.m()` or a match scrutinee `match &mut x` `` |
 | `let t = &(a + 1u32);` | ``a temporary `&(e)` is lent only as a call argument`` |
 | `bump(&mut (a + 1u32))` | `a temporary is lent shared only: &(e)` |
 | `bump(&mut a)` with `let a = ...` | ``a is not mutable; a place lent &mut must be a `let mut` `` |

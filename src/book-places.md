@@ -117,7 +117,7 @@ fn main() {
 ```
 
 ```text
-lib.kur:3:5: c is not mutable
+lib.kur:3:5: c is lent shared (&) and cannot be assigned; take it `&mut c` to change it
   3 |     c.n = 0;
     |     ^
 ```

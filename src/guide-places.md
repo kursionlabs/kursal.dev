@@ -107,7 +107,7 @@ lib.kur:38:18: h is not mutable; a place lent &mut must be a `let mut`
      |                  ^
 ```
 
-A shared lend stays read only inside the callee. A `tell` that assigned `h` is rejected with `h is not mutable`. And the mode at the call has to match: `tell(&mut h)` is refused with ``an & parameter takes `&place` ``.
+A shared lend stays read only inside the callee. A `tell` that assigned `h` is rejected with `h is lent shared (&) and cannot be assigned; take it `&mut h` to change it`. And the mode at the call has to match: `tell(&mut h)` is refused with ``an & parameter takes `&place` ``.
 
 Lending a value that was already moved away fails as you would expect. `examples/bad/push_after_finish.kur` reports `value 'builder' has been moved and cannot be lent`.
 

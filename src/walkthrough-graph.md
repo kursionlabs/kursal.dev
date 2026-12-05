@@ -50,12 +50,12 @@ A traversal reads edges, and a traversal that could also edit them might change 
 
 ```kursal
 let { tag, arena } = mem;
-let mut exists 'q, 'p. (view, other, receipt) = tag.split();
-let from_zero = reachable(&mut view, n0, 5usize);
-let from_three = reachable(&mut other, n3, 5usize);
+let exists 'q, 'p. (view, other, receipt) = tag.split();
+let from_zero = reachable(&view, n0, 5usize);
+let from_three = reachable(&other, n3, 5usize);
 ```
 
-The first line takes the context apart. The second consumes the exclusive token and returns two readers and a receipt. The new names `'q` and `'p` identify the readers in the type system. Each walk is lent one reader, and neither receives the arena or the writer. The node references didn't change. What changed is the set of operations available to the walk, and you can see that from the signature of `reachable` before you read its algorithm.
+The first line takes the context apart. The second consumes the exclusive token and returns two readers and a receipt. The new names `'q` and `'p` identify the readers in the type system. Each walk is lent one reader, shared, and neither receives the arena or the writer. The node references didn't change. What changed is the set of operations available to the walk, and you can see that from the signature of `reachable` before you read its algorithm.
 
 The walk still updates its own stack and visited marks. Those belong to the walk, so it can change them without any permission to change the graph.
 
