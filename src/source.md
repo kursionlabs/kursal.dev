@@ -21,7 +21,7 @@ The [kursal repository](https://github.com/kursionlabs/kursal) is the authority 
 | [`lib/std/`](https://github.com/kursionlabs/kursal/tree/main/lib/std) | Host-facing I/O, files, processes, text, and other standard APIs. |
 | [`editors/`](https://github.com/kursionlabs/kursal/tree/main/editors) | Tree-sitter grammars and queries for `.kur` and readable `.kurs`. |
 
-The library also includes `libc`, `thread`, and `toml` packages. The [thread library notes](https://github.com/kursionlabs/kursal/blob/main/lib/thread/README.md) explain ownership transfer into threads, and the [raw-pointer contracts](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) state the obligations behind safe standard-library APIs.
+The library also includes the `alloc`, `libc` and `toml` packages, and threads are the module `std::thread`. The [raw-pointer contracts](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) state the obligations behind safe standard-library APIs.
 
 ## Examples
 

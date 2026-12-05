@@ -32,6 +32,7 @@ BYTE        = "b'" ( char | escape ) "'" ;
 STRING      = '"' { char | escape } '"' ;                    (* escape: \n \t \r \0 \\ \' \" \xHH *)
 FSTRING     = 'f"' { char | escape | "{{" | "}}" | "{" expr "}" } '"' ;
 TUPLE_INDEX = "." digits ;
+(* "#[" is one token, which starts an attribute *)
 (* Comments: "//" to the end of the line, and "/* ... */", which does not nest. *)
 ```
 
@@ -39,9 +40,12 @@ TUPLE_INDEX = "." digits ;
 
 ```ebnf
 file        = { item } ;
-item        = ( "use" | "export" ) use_tree ";"
-            | const
-            | [ forall ] item_body ;       (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance" (later) *)
+item        = { attribute }
+              ( ( "use" | "export" ) use_tree ";"
+              | const
+              | [ forall ] item_body ) ;
+attribute   = "#[" NAME [ "(" NAME { "," NAME } ")" ] "]" ;
+              (* only #[inline(never)] and #[inline(always)], and only before a function with a body *)       (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance" (later) *)
 forall      = "forall" fparam { "," fparam } [ "->" fparam { "," fparam } ]
               [ "where" premise { "," premise } ] "." ;
 fparam      = NAME | BRAND ;
@@ -49,11 +53,12 @@ premise     = path "[" type_args "]" ;
 
 item_body   = aggregate
             | "type" NAME "=" type ";"                    (* a type alias; the rules are in chapter 4 *)
-            | [ "unsafe" ] fn_decl
+            | fn_decl
             | extern
-            | "impl" type "{" { [ forall ] ( const | fn_decl ) } "}"
-            | "trait" NAME "{" { fn_decl } "}"              (* each method is a signature ending in ";": a body is (later) *)
-            | "instance" type "{" { fn_decl } "}"
+            | "impl" type "{" { { attribute } [ forall ] ( const | fn_decl ) } "}"
+            | "trait" NAME "{" { { attribute } [ forall ] fn_decl } "}"
+              (* a method's own forall takes only Copy premises; a body, or an attribute, is (later) *)
+            | "instance" type "{" { { attribute } [ forall ] fn_decl } "}"
             ;
             (* "module": a reserved keyword. "unsafe instance": "`unsafe` marks a function, not an instance" *)
 
@@ -164,13 +169,17 @@ shift_expr  = add_expr { ( "<<" | ">>" ) add_expr } ;
 add_expr    = mul_expr { ( "+" | "-" ) mul_expr } ;
 mul_expr    = cast_expr { ( "*" | "/" | "%" ) cast_expr } ;
 cast_expr   = unary { "as" type } ;
-unary       = ( "-" | "!" | "*" | "&" | "unsafe" ) unary    (* "&" outside a lend position, and
-                                                               "(&x).m()": (later) *)
+unary       = ( "-" | "!" | "*" | "&" [ "mut" ] | "unsafe" ) unary
+              (* "&" outside a lend position, "(&x).m()", and "&(e)" other than as a call
+                 argument: (later) *)
             | postfix ;
 postfix     = atom { "." NAME | TUPLE_INDEX | "(" list(expr) ")" | "?" } ;
               (* a TUPLE_INDEX never follows another directly *)
 atom        = INT | FLOAT | BYTE | STRING | FSTRING | "true" | "false"
             | "(" ")" | "(" expr ")" | "(" expr "," list(expr) ")"
+            | "(" "foreach" [ "*" ] NAME "of" type "=>" type ")"
+              ( ".{" [ field_init { "," field_init } [ "," ] ] "}" | ".(" list(expr) ")" )
+              (* a foreach value; no "..rest". Inside "(", foreach always starts this form *)
             | "[" [ expr { "," expr } [ "," ".." ] [ "," ] ] "]"           (* [a, b] or [a, ..] *)
             | expr_path [ ".{" [ ".." NAME | field_init { "," field_init } [ "," ".." NAME ] [ "," ] ] "}"
                         | ".(" list(expr) ")" ] ;
@@ -201,8 +210,16 @@ Each case below was built, and each is rejected after parsing with the message s
 | `const ORIGIN: Point = Point.{ x: 0 };` | `not a constant expression` |
 | `[u8; LIMIT as usize]` | `an array length cannot use arithmetic on usize or isize` |
 | `enum E {}` | `enum E has no variant; an enum has at least one` |
-| `let r = &a;` | ``& lends a place only as a call argument `f(&x)`, ...`` |
-| `(&a).tick()`, `(unsafe &*c).tick()` | `a lend in parentheses is no receiver: ...` |
+| `let r = &a;` | ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` `` |
+| `let t = &(a + 1u32);` | ``a temporary `&(e)` is lent only as a call argument`` |
+| `bump(&mut (a + 1u32))` | `a temporary is lent shared only: &(e)` |
+| `bump(&mut a)` with `let a = ...` | ``a is not mutable; a place lent &mut must be a `let mut` `` |
+| `#[inline(never)]` before a struct, or before a trait method | ``` `#[inline(never)]` goes before a function with a body ``` |
+| `#[cold]` | ``` unknown attribute `cold` ``` |
+| `#[inline(sometimes)]` | ``` the attribute `inline` is written `#[inline(never)]` or `#[inline(always)]` ``` |
+| `#[inline(never)] #[inline(always)]` | ``` the attribute `inline` is written twice ``` |
+| `forall T where Pick[T].` on a trait method | `method pick may take its own parameters, but no premise but Copy on them` |
+| `(&mut a).tick()`, `(unsafe &*c).tick()` | `a lend in parentheses is no receiver: ...` |
 | `f.(1)` with `f` a function | ``` `f` is not a tuple or an enum variant; write `f(...)` ``` |
 | `Option::Some(x)` as a call | ``` `Option::Some` is a constructor; write `Option::Some.(...)` ``` |
 | `exists 'k, 'k. ...`, a binder that shadows, an unused binder | `an exists type repeats a binder`, `exists binder 'k shadows a brand in scope`, `type formation: existential brand binder is unused` |

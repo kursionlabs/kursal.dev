@@ -31,7 +31,7 @@ type
 - A keyword never takes the `!` of a linear type's name. `return!x` reads as `return !x`.
 - These are ordinary names, not keywords: `package` (the root of the current package in a path),
   `Self` (a conventional trait parameter name), the primitive type names, and `Copy`, `Exposed`,
-  `Sized` and `Never`, which are always in scope. `let package = 1u32;` compiles.
+  `Sized` and `Never`, which are always in scope, and the trait `Dispose`, which is in every module unless the module binds the name. `let package = 1u32;` compiles.
 - The brand `'static` is predefined. It cannot be a brand parameter: `forall 'static.` is rejected
   with `type formation: static is not a parameter name`.
 
@@ -41,7 +41,7 @@ type
 |---|---|---|---|
 | 1 | `Path.{ ... }` struct literal, `Path.( ... )` construction | none | `Point.{ x: 1, ..rest }`, `Option::Some.(x)` |
 | 2 | postfix: `.name` field or method, `.N` tuple element, `( ... )` call, `?` | left to right | `half(n)? + 1` is `(half(n)?) + 1`. A `.N` cannot follow another `.N`: write `(p.0).1`, since `p.0.1` is a syntax error |
-| 3 | prefix: `-` negate, `!` not, `*` raw read, `&` lend, `unsafe` | right to left (nest) | `-p.x` is `-(p.x)`. `&a.tick()` lends `a` as the receiver of `tick`. `unsafe` covers its operand only: `unsafe f(x)` covers the call |
+| 3 | prefix: `-` negate, `!` not, `*` raw read, `&` shared lend, `&mut` exclusive lend, `unsafe` | right to left (nest) | `-p.x` is `-(p.x)`. `&a.tick()` lends `a` as the receiver of `tick`. `unsafe` covers its operand only: `unsafe f(x)` covers the call |
 | 4 | `as` Type | left to right | `!0u8 as u32` is `(!0u8) as u32`, which is 255. `x as u8 as u32` is `(x as u8) as u32` |
 | 5 | `*` `/` `%` | left | `100 / 10 / 5` is 2 |
 | 6 | `+` `-` | left | `10 - 3 - 2` is 5 |
@@ -63,11 +63,11 @@ expression. These are block-likes (`{ }`, `if`, `match`, `while`, `for`, `foreac
 is a syntax error, and `1u32 + (if c { 1 } else { 2 })` is fine. A closure body, a `return` value
 and a `pack` value extend as far right as they can: `|x: u32| x + 1 * 2` is `|x| (x + (1 * 2))`.
 
-**`&` lends.** The prefix `&` is accepted only as a call argument (`f(&x)`), on a method call's
+**`&` and `&mut` lend.** The prefix `&` (a shared lend) and `&mut` (an exclusive lend) are accepted only as a call argument (`f(&x)`), on a method call's
 receiver (`&x.m()`), as a match scrutinee (`match &x`), after `for x in`, and as an f-string's `{&x}`.
-Anywhere else, the compiler gives ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` ``.
+The root of a `&mut` lend must be a `let mut`, otherwise ``a is not mutable; a place lent &mut must be a `let mut` ``. An argument to an `&` parameter may also be a temporary Copy value: `&7u32`, `&"text"`, `&(a + 1u32)`. Anywhere else a temporary gets ``a temporary `&(e)` is lent only as a call argument``. Elsewhere, the compiler gives ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` ``.
 A lend in parentheses is no receiver: `(&x).m()` and `(unsafe &*p).m()` are rejected. Write
-`&x.m()` and `T::m(unsafe &*p)`.
+`&x.m()` (or `&mut x.m()`) and `T::m(unsafe &*p)`.
 
 **`unsafe` scope.** Because `unsafe` is a prefix operator, `unsafe p as usize` authorizes only `p`,
 and the cast is rejected with ``a safe `as` converts only between number types and from a NonNull to
@@ -82,7 +82,8 @@ A store through a pointer is the statement `unsafe *p = v;`. `*p = v;` without i
 | `..=` | an inclusive range in a match case only: `b'0'..=b'9' =>` |
 | `=` | assignment, a statement: `x = e;`, `p.f = e;`, `(t.0).1 = e;`, `unsafe *p = e;` |
 | `=>` | a match arm, and the body of a `foreach` type: `foreach F of S => B` |
-| `->` | a result type; the determined parameters in `forall Self -> Out.` and in `Iterator[I -> u32]` |
+| `->` | a result type; the determined parameters in `forall Self -> Out.` and in `Iterate[I -> u32]` |
+| `#[` | starts an attribute: `#[inline(never)]` or `#[inline(always)]`, before a function with a body |
 | `::` | a path: `std::io::print`, `Counter::new()`, `Option[u32]::None` |
 | `\|` in patterns | the alternatives of a match case: `b'a'..=b'z' \| b'A'..=b'Z' =>` |
 | `\|...\|`, `\|\|` | a closure's parameters |

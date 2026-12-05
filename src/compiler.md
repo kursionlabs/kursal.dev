@@ -18,7 +18,7 @@ kursal has two implementations of the same pipeline: a [Python reference compile
 | Signatures and inference | Declaration types, expression types, call targets, and captures. |
 | Lower | Control flow, places, and operations in KURS. |
 | Check | A verdict on the core program's types, uses, and place contracts. |
-| C backend | GNU C, a file per module (or one file with `--single-c`), then a native build by your C compiler. |
+| C backend | GNU C, a file per module linked with ThinLTO (`--full-lto` for Clang's full LTO, or one file with `--single-c`), then a native build by your C compiler. |
 
 The [compiler module map](https://github.com/kursionlabs/kursal/blob/main/compiler/README.md) names the modules behind each stage. The [reference compiler's package section](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/README.md#packages) gives the accepted `kur.toml` shape.
 
@@ -34,9 +34,9 @@ Because each block's contract is complete, blocks can be checked independently. 
 
 <h2 id="testing">How we know the two agree</h2>
 
-The test suite compares the two implementations' verdicts, diagnostics, lowered KURS, and C output on the examples and on the compiler's own inputs. The self-hosted compiler also reaches a bootstrap fixpoint: stage 1 and stage 2 emit byte-identical C. The test suite also runs the self-build under valgrind.
+The test suite compares the two implementations' verdicts, diagnostics, lowered KURS, and C output on the examples and on the compiler's own inputs. The self-hosted compiler also reaches a bootstrap fixpoint: stage 1 and stage 2 emit byte-identical C. With `KURSAL_SELFHOST=1` the suite also runs the self-build under valgrind; by default it runs `examples/lisp` under it.
 
-A fuzzer then generates and mutates programs to look for disagreements, crashes, and miscompiled C. Run against the front end and the checker together, it turned up cases where the front end accepted something the checker rejected, among them an aliasing hole in `f(&x, &x)`. All are fixed and kept as regression tests. The [fuzzing notes](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/README.md#fuzzing) say how to run a campaign.
+A fuzzer then generates and mutates programs to look for disagreements, crashes, and miscompiled C. Run against the front end and the checker together, it turned up cases where the front end accepted something the checker rejected, among them an aliasing hole in `f(&mut x, &mut x)`. All are fixed and kept as regression tests. The [fuzzing notes](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/README.md#fuzzing) say how to run a campaign.
 
 None of this is a proof. A successful check says the program obeys KURS's rules. Unsafe operations and backend assumptions still rest on their stated contracts, which the standard library writes down in [CONTRACTS.md](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md).
 
@@ -54,7 +54,7 @@ From the repository root, `scripts/bootstrap.sh` has the Python compiler build t
 
 <h2 id="memory">The compiler's own storage</h2>
 
-The self-hosted compiler is the largest program written in kursal, and it eats its own cooking. It uses one arena per group of phases: front end, core checking, and backend. Each arena gets its own brand and capability. The core program is copied between groups so the earlier arena can be destroyed, and short-lived worklists and maps use owned collections that are freed after each walk. The [storage chapter](https://github.com/kursionlabs/kursal/blob/main/compiler/README.md#storage) documents the design.
+The self-hosted compiler is the largest program written in kursal, and it eats its own cooking. It uses two arenas: the front end, and the core (checking, name mangling and C emission). Each arena gets its own brand and capability. The core program is copied between them so the front-end arena can be disposed of, and short-lived worklists and maps use owned collections that are freed after each walk. The [storage chapter](https://github.com/kursionlabs/kursal/blob/main/compiler/README.md#storage) documents the design.
 
 <h2 id="status">Where it stands</h2>
 

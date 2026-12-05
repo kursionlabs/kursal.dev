@@ -12,7 +12,7 @@ kursal is pre-1.0 and builds on **Linux** only. Expect rough edges and breaking 
 ## What you need
 
 - [uv](https://docs.astral.sh/uv/), which supplies Python 3.12. The first bootstrap stage runs the Python reference compiler.
-- Clang, or another C compiler named in `KURSAL_CC`. kursal emits C, and your C compiler does the code generation.
+- Clang, or another C compiler named in `KURSAL_CC`. kursal emits C, and your C compiler does the code generation. The build uses link-time optimization, which needs a linker that supports it (with GNU ld, LLVM's gold plugin `LLVMgold.so`).
 - The [kursal repository](https://github.com/kursionlabs/kursal). Run everything below from its root.
 
 ## Build the compiler

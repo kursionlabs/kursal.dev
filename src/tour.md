@@ -10,7 +10,7 @@ permalink = "/tour/"
 
 This is a reading guide, not a grammar. Every snippet is from, or reduced directly from, a program in the [examples directory](https://github.com/kursionlabs/kursal/tree/main/examples), so you can open the whole file. For why the resource rules look the way they do, read [the ideas](/ideas/).
 
-If you know C, Rust, or an ML-family language, most of this will look familiar. The unfamiliar parts are `!` on linear types, `&` on lent parameters, and `'k` brands. They're called out as they come up.
+If you know C, Rust, or an ML-family language, most of this will look familiar. The unfamiliar parts are `!` on linear types, `&` and `&mut` on lent parameters, and `'k` brands. They're called out as they come up.
 
 <h2 id="functions-and-expressions">Functions and expressions</h2>
 
@@ -103,6 +103,6 @@ Closures capture the values they mention. Capturing a linear value moves it into
 
 <h2 id="whats-missing">What's not there yet</h2>
 
-There's no item-level privacy, so internal helpers appear in API docs. Trait methods can't have their own `forall`, and there are no superclass traits. Instances can't overlap: a generic instance such as `forall T. instance Describe[T]` rules out every more specific instance of that trait. Closures can't name a locally opened brand. Allocation failure aborts when a collection grows, though fallible constructors such as `try_new` (`Owned!::try_new`, for one) exist. The [status list](/compiler/#status) has the rest.
+There's no item-level privacy, so internal helpers appear in API docs. A trait method may have its own `forall`, with only `Copy` premises, and there are no superclass traits. Instances can't overlap: a generic instance such as `forall T. instance Describe[T]` rules out every more specific instance of that trait, except that an instance with a `Copy` premise does not overlap one on a type declared linear (`!`), as core's `forall T where Copy[T]. instance Dispose[T -> ()]` shows. Closures can't name a locally opened brand. Allocation failure aborts when a collection grows, though fallible constructors such as `try_new` (`Owned!::try_new`, for one) exist. The [status list](/compiler/#status) has the rest.
 
 Once you can read the source, the [compiler page](/compiler/) shows what happens to it next.
