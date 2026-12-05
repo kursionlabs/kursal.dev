@@ -12,14 +12,14 @@ Most of this chapter is the standard library, and not the language. It shows wha
 ## The pattern
 
 1. A **Copy handle** names something and grants nothing. In std's arena it is `Ref[T, 'k]`, which can be copied freely, stored in other values and put into cycles.
-2. A **linear capability** grants access. `Exclusive!['k]` lets its holder read and write what brand `'k` covers. `Shared!['k, 'q]` is a node of a tree of readers.
+2. A **linear capability** grants access. It is one type, `Tag!['k, 'p]`: a node `'p` of the tree of tokens for domain `'k`. The root, `Tag!['k, 'k]`, is written `Exclusive!['k]`: it is the only one that writes. Every node, the root included, reads.
 3. A **brand** `'k` ties the two. A `Ref[T, 'k]` can only be used with a capability for `'k`.
 
 Because the capability is linear and the handle is not, copying handles is free and the question "who may touch this memory right now?" has one answer in the program text: whoever holds the capability.
 
 ## One arena, one writer, a tree of readers
 
-`std::arena::Arena!::new(seed)` returns `exists 'k. (Exclusive!['k], Arena!['k])`. `alloc` stores a Copy value and returns a `Ref[T, 'k]`. `copy` and `set` need the writer, and `read` needs any reader. These four are library functions.
+`std::arena::Arena!::new(seed)` returns `exists 'k. (Exclusive!['k], Arena!['k])`. `alloc` stores a value and returns a `Ref[T, 'k]`. `copy` reads through any reader, lent shared, and `set` writes through the writer, lent exclusively. These are library functions.
 
 ```kursal
 use std::io::stdout;
@@ -32,16 +32,15 @@ fn main() {
     // A Ref is Copy and grants nothing; each access shows the capability.
     let a = &mut arena.alloc(&mut tag, 10u32);
     let b = &mut arena.alloc(&mut tag, 20u32);
-    a.set(&mut tag, a.copy(&mut tag) + 1);           // writing needs &Exclusive!
+    a.set(&mut tag, a.copy(&tag) + 1u32);   // read with `&tag`, write with `&mut tag`
 
-    // Trade the writer for a tree of readers, and split it in two.
-    let exists 'q. (root, resume) = tag.share();
-    let mut exists 'l, 'r. (left, right, join) = root.split();
-    let sum = a.read(&mut left) + b.read(&mut right); // either leaf may read
+    // Split the writer into two readers.
+    let exists 'l, 'r. (left, right, join) = tag.split();
+    let sum = a.copy(&left) + b.copy(&right);  // either reader may read
 
-    // Only the two leaves of this split rejoin, and only the root resumes.
-    let tag = resume.resume(join.join(left, right));
-    arena.destroy(tag);
+    // Only the two readers of this split join, and that gives the writer back.
+    let tag = join.join(left, right);
+    arena.dispose(tag);
     f"{sum}\n".write(stdout()).dispose();
 }
 ```
@@ -52,37 +51,114 @@ fn main() {
 
 Read it as a protocol.
 
-- `a.set(&tag, ..)` lends the writer to one call. Without it there is no way to write.
-- `tag.share()` **consumes** the writer and gives back the root of a read tree, `root`, and a `resume` token for getting the writer back.
-- `root.split()` consumes the root and gives two leaves and a `join`. Either leaf may read. Neither may write.
-- `join.join(left, right)` takes the two leaves back, and `resume.resume(..)` turns the root back into the writer. Only then can `arena.destroy(tag)` run.
+- `a.copy(&tag)` lends the writer shared, for reading. `a.set(&mut tag, ..)` lends it exclusively, to one call. Without it there is no way to write.
+- `tag.split()` **consumes** the writer and gives back two readers, `left` and `right`, and a receipt, `join`. Either reader may read. Neither may write.
+- `join.join(left, right)` takes the two readers back and gives the writer again. Only then can `arena.dispose(tag)` run.
 
 While readers are out there is no writer, because the writer was consumed. The checker never reasons about data races. It sees a linear value that was handed over.
 
-Writing with a leaf fails because a reader has no write access. `set` takes any context that lends the writer, which std expresses with its `Access` trait (`core::cap`), and a `Shared!` leaf is not such a context.
+Writing needs a context that lends the writer, `Mutate[C -> 'k, R]` in `core::cap`, and only the root `Tag!['k, 'k]` has an instance. A reader's node brand was minted fresh by the `split` that made it, so it is never `'k`, and writing with one finds no instance:
 
-Resuming from the wrong thing is an ordinary brand mismatch:
-
+<!-- kursal-prelude
+use std::arena::Arena!;
+use std::process::hash_seed;
+-->
 ```kursal
-let tag = resume.resume(left);
+fn main() {
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, 10u32);
+    let mut exists 'l, 'r. (left, right, join) = tag.split();
+    a.set(&mut left, 1u32);
+    arena.dispose(join.join(left, right));
+}
 ```
 
 ```text
-lib.kur:19:15: brand mismatch: Shared!['k, 'l] and Shared!['k, 'q]; 'l was opened at 15:5, 'q at 14:5
-  19 |     let tag = resume.resume(left);
-     |               ^
+lib.kur:7:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
+  7 |     a.set(&mut left, 1u32);
+    |     ^
 ```
 
-There is no special rule for it. `resume` wants the root's brand `'q`, and `left` is a leaf of brand `'l`.
+Joining anything but the pair that split made is an ordinary brand mismatch. The receipt names both of its readers, so even swapping them is caught:
+
+<!-- kursal-prelude
+use std::arena::Arena!;
+use std::process::hash_seed;
+-->
+```kursal
+fn main() {
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let exists 'l, 'r. (left, right, join) = tag.split();
+    arena.dispose(join.join(right, left));
+}
+```
+
+```text
+lib.kur:6:19: brand mismatch: Tag!['k, 'r] and Tag!['k, 'l]; 'r was opened at 5:5, 'l at 5:5
+  6 |     arena.dispose(join.join(right, left));
+    |                   ^
+```
+
+There is no special rule for either: `set` asks for an instance that only the root has, and `join` asks for the brands its own split minted.
+
+## Code that only reads
+
+A function that only reads a domain asks for any reader of it: `where Read[C -> 'k]`, with the context lent shared. The writer, either reader and an arena holding its capability all qualify, so one function serves every stage of the protocol:
+
+```kursal
+use std::io::stdout;
+use std::arena::Arena!;
+use std::cap::Read;
+use std::mem::Ref;
+use std::process::hash_seed;
+
+// Reads through any capability of 'k: the writer or a reader.
+forall C, 'k where Read[C -> 'k].
+fn total(&cx: C, a: Ref[u32, 'k], b: Ref[u32, 'k]) -> u32 {
+    a.copy(&cx) + b.copy(&cx)
+}
+
+fn main() {
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, 1u32);
+    let b = &mut arena.alloc(&mut tag, 2u32);
+    let before = total(&tag, a, b);
+    let exists 'l, 'r. (left, right, join) = tag.split();
+    let during = total(&left, a, b) + total(&right, a, b);
+    arena.dispose(join.join(left, right));
+    f"{before} {during}\n".write(stdout()).dispose();
+}
+```
+
+```text
+3 6
+```
+
+`Read` is how the standard library's read-only functions are written: text, hashing, comparing and formatting all take their context `&cx` under it, and `()` reads `'static` text, such as a literal.
 
 ## A capability cannot be forged
 
 The capability types hide their shape. Only the module that declares them can build one, and the only safe way to get one comes with a fresh brand. Building one from a brand read off a `Ref` fails:
 
+<!-- kursal-prelude
+use std::arena::Arena!;
+use std::cap::Tag!;
+use std::process::hash_seed;
+-->
+```kursal
+fn main() {
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let a = &mut arena.alloc(&mut tag, 10u32);
+    let brand = a.into_parts().1;
+    arena.dispose(Tag!.{ marker: brand, node: brand });
+    tag.dispose();
+}
+```
+
 ```text
-lib.kur:21:19: the shape of core::cap::Exclusive! is not exposed here
-  21 |     arena.destroy(Exclusive!.{ marker: a.into_parts().1 });
-     |                   ^
+lib.kur:8:19: the shape of core::cap::Tag! is not exposed here
+  8 |     arena.dispose(Tag!.{ marker: brand, node: brand });
+    |                   ^
 ```
 
 That is the encapsulation of chapter 11 doing the work of a capability system. A brand witness plus a hidden shape is all it takes.
@@ -97,7 +173,6 @@ from node 3: 1 node
 from node 0, once 3 -> 4 is added: 5 nodes
 ```
 
-Its wrapper type takes its capability and arena apart inside a `&self` method, uses them, and puts them back (`self = Mem!.{ tag, arena };`), which is the "move out and restore" of chapter 12.
 [`examples/generic_capabilities`](https://github.com/kursionlabs/kursal/tree/main/examples/generic_capabilities) shows a user-written resource over a raw heap pointer, gated by the same capabilities.
 
 ## What the language does not do
@@ -108,6 +183,6 @@ Capabilities are not a runtime mechanism either. They take no space, and nothing
 
 ## Check by hand
 
-For a library author: every function that touches the protected memory takes the capability of the right brand, and no function turns a `Brand['k]` into a capability. For a user: read what each call needs, and where the capability goes between uses.
+For a library author: every function that touches the protected memory takes the capability of the right brand, reading under `Read` and writing under `Mutate`, and no function turns a `Brand['k]` into a capability. For a user: read what each call needs, and where the capability goes between uses.
 
 Next: [Unsafe and raw pointers →](/book/unsafe/)
