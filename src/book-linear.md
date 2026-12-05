@@ -101,6 +101,11 @@ Each of these follows the same three declarations, written one per line: `struct
 
 A value that is never consumed:
 
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
 ```kursal
 fn main() {
     let t = issue(3);
@@ -117,6 +122,11 @@ With no `return` written, the compiler points at the closing brace, where `t` wo
 
 A value consumed twice:
 
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
 ```kursal
 fn main() {
     let t = issue(3);
@@ -152,6 +162,11 @@ The compiler points at the `return` that leaves `t` behind, the one inside the `
 
 A loop that consumes the value on each trip and never replaces it fails because the second trip would have nothing to consume:
 
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
 ```kursal
 fn main() {
     let t = issue(1);
@@ -164,7 +179,7 @@ fn main() {
 ```
 
 ```text
-lib.kur:7:5: demo::main: linear value 't' remains live where the loop at 7:5 starts, but not when it repeats
+lib.kur:7:5: demo::main: linear value 't' is consumed in the loop at 7:5 and not given a new value before it repeats
   7 |     while i < 3 {
     |     ^
 ```
@@ -175,7 +190,7 @@ Some quieter ways to leak a value are also caught:
 
 - `let _ = issue(1);` is rejected: a pattern cannot discard a linear value. Bind it and consume it.
 - `issue(1);` as a statement is rejected: cannot discard a linear expression result; bind or consume it.
-- `t = issue(2);` over a `var t` that still holds a ticket is rejected: `cannot overwrite live linear value 't'`.
+- `t = issue(2);` over a `let mut t` that still holds a ticket is rejected: `cannot overwrite live linear value 't'`.
 - A struct pattern that leaves out a linear field is rejected for the same reason as `let _`.
 
 ## Linear values spread

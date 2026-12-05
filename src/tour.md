@@ -49,7 +49,7 @@ A linear type's declaration and every use of its name end in `!`, as in `Buffer!
 
 <h2 id="places-and-capabilities">Lending places</h2>
 
-An `&` parameter receives the caller's place for the duration of a call. The [counter example](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/examples/counter/lib.kur) updates a caller's `Counter` through `&counter` and returns a value from it. Larger programs use a branded capability as the place parameter. The compiler lends `&cx` to every function working in one arena.
+An `&` or `&mut` parameter receives the caller's place for the duration of a call, to read or to change. The [counter example](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/examples/counter/lib.kur) updates a caller's `Counter` through `&mut counter` and returns a value from it. Larger programs use a branded capability as the place parameter. The compiler lends `&mut cx` to every function that changes one arena, and `&cx` to those that only read it.
 
 `Ref[T, 'k]` is a copyable description of storage in domain `'k`, and the matching capability authorizes access. The [graph example](https://github.com/kursionlabs/kursal/tree/main/examples/graph) keeps cyclic nodes and edges as arena references, then switches from exclusive building to shared reading. The [graph walkthrough](/walkthroughs/graph/) goes through it step by step.
 
@@ -70,24 +70,25 @@ A bound such as `Copy[T]` lets the code use `x` more than once. Without it, `T` 
 
 `Option` and `Result` are ordinary enums used throughout the library. `?` returns an error from any function whose result type can carry it. In [`examples/greet`](https://github.com/kursionlabs/kursal/blob/main/examples/greet/lib.kur), `main` returns `Result[(), Error]` (trimmed):
 
+<!-- kursal-skip -->
 ```kursal
 fn main() -> Result[(), Error] {
     print("What's your name?\n")?;
-    // `stdin` holds standard input until `finish` gives it back, with what
-    // was read ahead past the line. The end of the input is an empty name.
-    let mut input = stdin()?;
+    // `stdin` reads through the C library's buffer; `finish` ends the
+    // reader. The end of the input is an empty name.
+    let mut input = stdin();
     let read = &mut input.read_line();
     match input.finish() {
-        Ok(ahead) => ahead.destroy(),
+        Ok(ahead) => ahead.dispose(),
         Err(e) => (),
     }
     let line = match read? {
         Some(line) => line,
         None => Buffer!::new(),
     };
-    let mut name = capitalize(line);
+    let name = capitalize(line);
     let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
-    name.destroy();
+    name.dispose();
     printed
 }
 ```

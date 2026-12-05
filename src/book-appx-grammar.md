@@ -68,7 +68,7 @@ variant     = NAME [ "(" type { "," type } [ "," ] ")" ] ;
 
 fn_decl     = [ "unsafe" ] "fn" NAME "(" params ")" [ "->" type ] ( ";" | block ) ;                 (* ";" only in a trait, or in an extern: elsewhere "a function needs a body" (later) *)
 params      = [ param { "," param } [ "," ] ] ;             (* "self" only as the first *)
-param       = [ "&" ] ( "self" [ ":" type ] | NAME ":" ptype ) ;
+param       = [ "&" | "&mut" ] ( "self" [ ":" type ] | NAME ":" ptype ) ;
               (* a trait's or instance's method writes "self: T": "parameter self needs a type" (later) *)
 
 extern      = "extern" STRING "fn" NAME "(" params ")" [ "->" type ] ";" ;
@@ -93,7 +93,7 @@ type        = path [ "[" type_args "]" ]                    (* Counter!['k], Opt
                                                                without written pointers: (later) *)
 ptype       = type
             | "closure" "(" list(slot) ")" "->" type ;      (* environment left unnamed: parameters only *)
-slot        = "&" ( NAME | "_" ) ":" type                   (* a place slot *)
+slot        = ( "&" | "&mut" ) ( NAME | "_" ) ":" type                   (* a place slot *)
             | ptype ;
 type_args   = targ { "," targ } [ "->" targ { "," targ } ] [ "," ] ;
 targ        = BRAND | "_" | type ;                          (* "_" outside an expression's path: (later) *)
@@ -105,7 +105,7 @@ path        = NAME { "::" NAME } ;
 
 ```ebnf
 block       = "{" { statement } [ expr ] "}" ;              (* the bare expression last is the value *)
-statement   = ( "let" | "var" ) [ "exists" brands ] pattern [ ":" type ] "=" expr ";"
+statement   = "let" [ "mut" ] [ "exists" brands ] pattern [ ":" type ] "=" expr ";"
             | const
             | block_like [ ";" ]          (* without ";" right before "}", it is the tail, except while and for *)
             | "unsafe" "*" unary "=" expr ";"               (* a store through a raw pointer *)
@@ -120,7 +120,7 @@ place       = ( NAME | "self" ) { "." NAME | TUPLE_INDEX } ; (* other left sides
 
 ```ebnf
 pattern     = NAME
-            | "self"                                        (* var self = self; *)
+            | "self"                                        (* let mut self = self; *)
             | "_"
             | "(" ")"
             | "(" pattern "," list(pattern) ")"             (* a one-element tuple is (p,) *)
@@ -152,7 +152,7 @@ case        = lit [ "..=" lit ]
 lit         = [ "-" ] ( INT | BYTE ) ;
 
 closure     = ( "||" | "|" [ cparam { "," cparam } [ "," ] ] "|" ) ( "->" type block | expr ) ;
-cparam      = [ "&" ] NAME [ ":" ptype ] ;
+cparam      = [ "&" | "&mut" ] NAME [ ":" ptype ] ;
 
 or_expr     = and_expr { "||" and_expr } ;
 and_expr    = cmp_expr { "&&" cmp_expr } ;

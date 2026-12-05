@@ -50,6 +50,7 @@ impl CounterView['r] {
 
 And the application, which uses no `unsafe` at all:
 
+<!-- kursal-skip -->
 ```kursal
 use std::io::stdout;
 use package::counter::new_counter;

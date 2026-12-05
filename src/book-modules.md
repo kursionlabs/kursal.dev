@@ -116,6 +116,7 @@ path = "../kursal/lib/std"
 path = "../inventory"
 ```
 
+<!-- kursal-skip -->
 ```kursal
 // app/src/lib.kur
 use std::io::stdout;
@@ -153,6 +154,7 @@ There are two separate questions, and they have separate answers.
 
 The type's name and its functions are usable wherever they are reachable, whatever the shape. `Stock!` has no modifier, so only the `stock` module can write `Stock!.{ .. }` or read `s.total`. A caller in another package has to go through the functions:
 
+<!-- kursal-skip -->
 ```kursal
 use inventory::stock::Stock!;
 fn main() {
@@ -209,6 +211,7 @@ link_flags = ["-lm"]
 path = "../kursal/lib/std"
 ```
 
+<!-- kursal-skip -->
 ```kursal
 use std::io::stdout;
 

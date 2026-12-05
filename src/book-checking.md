@@ -11,7 +11,7 @@ The earlier chapters each ended with a short check by hand. This chapter says wh
 
 ## Local checking
 
-A function is checked from its own body and the **signatures** of what it calls, never their bodies. A call to `swap_token(&slot, t)` is checked against `(&s: Slot!, fresh: Token!) -> u32`: `slot` has to be a var and full, `t` is consumed, and `slot` is full again afterwards. Whatever `swap_token` does inside was checked once, when `swap_token` itself was checked.
+A function is checked from its own body and the **signatures** of what it calls, never their bodies. A call to `swap_token(&mut slot, t)` is checked against `(&mut s: Slot!, fresh: Token!) -> u32`: `slot` has to be a `let mut` and full, `t` is consumed, and `slot` is full again afterwards. Whatever `swap_token` does inside was checked once, when `swap_token` itself was checked.
 
 That is what lets you read code the way the checker does. Changing a function's body can never break a caller, and changing its signature is the only thing that can.
 

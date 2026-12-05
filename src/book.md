@@ -23,7 +23,7 @@ kursal has not had a 1.0 yet. Where a feature is likely to change, the chapter s
 
 1. [Getting started](/book/start/): packages, `kursal build`, the shape of `main`, files as modules.
 2. [Values and operators](/book/values/): numbers, bytes, strings, tuples, arrays, precedence and `as`.
-3. [Bindings and control flow](/book/bindings/): `let` and `var`, functions, `if`, `while`, `return`, `const`, `!`.
+3. [Bindings and control flow](/book/bindings/): `let` and `let mut`, functions, `if`, `while`, `return`, `const`, `!`.
 4. [Structs, enums and match](/book/shapes/): declaring data, building it, taking it apart.
 5. [Methods](/book/methods/): `impl`, `self` and `&self`, associated functions and constants.
 6. [Linear types](/book/linear/): used exactly once, on every path.

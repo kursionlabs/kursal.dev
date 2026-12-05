@@ -16,7 +16,7 @@ type.
 use      export   module   struct   tuple    enum     fn       extern   impl
 trait    instance const    forall   where    as       exposed  unsafe   closure
 exists   foreach  of       in       for      while    if       else     match
-let      var      return   pack     true     false    self     _
+let      mut      return   pack     true     false    self     _
 type
 ```
 
@@ -24,7 +24,7 @@ type
   ``lib.kur:1:1: `module` is a reserved keyword``, and as a name (`let module = 1u32;`) it is a
   syntax error.
 - `self` is a keyword, not a name. It can only be a method's first parameter (`self`, `&self`,
-  `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `var self = self;`.
+  `&mut self`, `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `let mut self = self;`.
 - `_` is the wildcard. It can be a pattern (`let _ = ...`), the last match arm (`_ =>`), a binder in
   a case (`Rect(w, _)`), an inferred type argument in an expression (`first[_, u8](7u32, 1)`; not in a
   type annotation), or an unnamed place slot in a function type (`&_: C`).

@@ -72,16 +72,16 @@ The entry function has one of three results, each with or without a parameter `a
 - `fn main() -> i32` returns the exit status.
 - `fn main() -> Result[(), std::io::Error]` returns success or an error. On an error the program prints it to standard error and exits with status 1.
 
+<!-- kursal-skip -->
 ```kursal
 use std::io::{Error, print, stdout};
 use std::fmt::Write;
 use std::fs::read;
 use std::option::Result;
-use std::str::StaticRead;
 
 fn main() -> Result[(), Error] {
-    let mut sr = StaticRead::new();      // a capability to read 'static byte slices
-    let contents = read(&mut sr, "/no/such/file")?;
+    // `&()` is the context that can read 'static text, such as this literal.
+    let contents = read(&(), "/no/such/file")?;
     stdout().put(contents).dispose()?;
     print("done\n")
 }
@@ -91,7 +91,7 @@ fn main() -> Result[(), Error] {
 error: No such file or directory (error 2)
 ```
 
-`?` ends the function early with the error, and chapter 8 covers it. The `&sr` hands the file reader a capability without giving it away. That is the subject of Part 2, and for now it is only a pattern to recognise.
+`?` ends the function early with the error, and chapter 8 covers it. The `&()` lends the file reader a context that is allowed to read the path, without giving it away. Contexts are the subject of Part 2, and for now this is only a pattern to recognise.
 
 `Args` works like this:
 
@@ -117,13 +117,14 @@ fn main() -> u32 {
 ```
 
 ```text
-backend: the entry badentry::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
+backend: the entry demo::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
 ```
 
 ## Files are modules
 
 Every `.kur` file under the source root is a module, named by its path. `src/text/shout.kur` is the module `text::shout`. A directory can have a `lib.kur`, which is the module for the directory itself: `src/text/lib.kur` is `text`. The package's own root is `src/lib.kur`. You refer to modules in the current package with the prefix `package::`:
 
+<!-- kursal-skip -->
 ```kursal
 //! The root module of the package.
 use std::io::stdout;

@@ -153,6 +153,7 @@ You can always write the trait's name instead of a dot: `Measure::measure(Rope.{
 
 A method call through a trait works when the trait is visible where you call it. If the trait lives in another module, import it:
 
+<!-- kursal-skip -->
 ```kursal
 use std::io::stdout;
 use package::geo::Square;

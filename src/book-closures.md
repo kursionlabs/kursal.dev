@@ -56,7 +56,7 @@ fn main() {
 
 A closure captures the local variables it mentions. A value that is Copy is captured by copy, and a linear value is **moved in**. Moving a linear value into a closure makes the closure itself linear, and it then has to be called, or handed on, exactly once.
 
-A closure holds its own value of what it captures, a copy or the value moved in, so it cannot change the original. Assigning to a captured name, or lending it, is rejected, even when the name is a `var`:
+A closure holds its own value of what it captures, a copy or the value moved in, so it cannot change the original. Assigning to a captured name, or lending it, is rejected, even when the name is a `let mut`:
 
 ```kursal
 fn main() {
@@ -97,6 +97,11 @@ Call it twice and the second call fails:
 
 (after the three one-line `Ticket!` declarations from chapter 6)
 
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
 ```kursal
 fn main() {
     let t = issue(4);

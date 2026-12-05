@@ -28,7 +28,7 @@ returns one, `exists 'k. Brand['k]`, and so does any constructor that makes a ne
 **Pack.** `pack 'k. value` builds an `exists 'k. T` from a value whose type mentions `'k`, hiding the
 brand.
 
-**Opening.** `let exists 'k. x = e;`, or `var exists 'k. x = e;` when what it binds will be lent,
+**Opening.** `let exists 'k. x = e;`, or `let mut exists 'k. x = e;` when what it binds will be lent `&mut`,
 names the brand of a package and binds its value. Each opening and each `exists` binder must be a
 new name: not `'static`, not a brand parameter, not an earlier opening still in scope, not an
 enclosing binder. That is how messages can say where each brand was opened.
@@ -64,12 +64,12 @@ and the caller has it back afterwards. It is written `&` at the call: `f(&x)`, `
 `for v in &it`, `{&x}` in an f-string. A lend is not a reference. It cannot be stored, returned or
 captured.
 
-**Place parameter.** A parameter declared with `&`, as in `fn f(&c: Counter)` or `&self`. Inside the
+**Place parameter.** A parameter declared with `&` (read only) or `&mut` (may change), as in `fn f(&mut c: Counter)` or `&self`. Inside the
 function it is the caller's place. The function may move the value out, as long as a value is back
 before it returns.
 
-**var.** A binding that can be assigned and lent. `let` bindings, by-value parameters (`self`
-included) and a `for` binder are not vars. `var x = x;` makes one from any of them.
+**let mut.** A binding that can be assigned and lent `&mut`. Plain `let` bindings, by-value parameters (`self`
+included) and a `for` binder are not mutable. `let mut x = x;` makes one from any of them.
 
 **Capture.** A local that a closure or `foreach` body mentions. A closure copies a `Copy` capture and
 moves a linear one in, which makes the closure linear. Neither body can assign or lend what it

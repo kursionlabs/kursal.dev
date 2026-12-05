@@ -32,6 +32,7 @@ uint32_t scale_add(uint32_t x, uint32_t k) { return x * k + 1; }
 uint32_t apply_twice(uint32_t (*f)(uint32_t), uint32_t x) { return f(f(x)); }
 ```
 
+<!-- kursal-skip -->
 ```kursal
 use std::io::stdout;
 
