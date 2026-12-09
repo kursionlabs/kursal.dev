@@ -33,7 +33,7 @@ The ideas aren't a menu. Each one is there because the one before it leaves a ga
 
 **Linear types make places worth having.** Without lending, looking at a linear value means handing it in and getting it back with the answer. `&` lets a function inspect a resource and `&mut` lets it update one, and either way the caller still has it afterwards, so linear values stay practical.
 
-**Linear types are what make capabilities mean something.** The right to write a memory domain, `Exclusive!`, is itself linear. Splitting it into readers consumes it, and the only way to get it back is to join every reader through the receipts the splits handed out. If it were an ordinary copyable value, anyone could keep a spare and the rest of the scheme would fall apart.
+**Linear types are what make capabilities mean something.** The right to write a memory domain, `Exclusive!`, is itself linear. Splitting it into readers consumes it, and the only way to get it back is to discharge each split's receipt with its two readers. If it were an ordinary copyable value, anyone could keep a spare and the rest of the scheme would fall apart.
 
 **Brands make copying safe.** A `Ref` can be copied freely because it carries a brand and grants nothing. The brand ties it to a capability for the same domain. When a container hands itself back under a new brand, every old `Ref` stops type-checking, which is how a stale pointer becomes a compile error.
 

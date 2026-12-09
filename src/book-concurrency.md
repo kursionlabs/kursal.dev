@@ -99,14 +99,14 @@ fn main() {
     let a = &mut arena.alloc(&mut tag, 40u32);
     let b = &mut arena.alloc(&mut tag, 2u32);
     // The writer splits into two readers, one per thread.
-    let exists 'l, 'r. (left, right, join) = tag.split();
+    let exists 'l, 'r. (left, right, split) = tag.split();
     let tl = read_on_thread(left, a);
     let tr = read_on_thread(right, b);
     let (x, left) = tl.join();
     let (y, right) = tr.join();
     // Only with both readers back can the writer, and so the arena's end,
     // come back.
-    arena.dispose(join.join(left, right));
+    arena.dispose(split.discharge((left, right)));
     f"{x + y}\n".write(stdout()).dispose();
 }
 ```
@@ -133,11 +133,76 @@ The repository's [`examples/shared_readers`](https://github.com/kursionlabs/kurs
 
 The writer comes back only after both readers have been joined. While they are out on their threads there is no writer anywhere in the program, because `split` consumed it.
 
+## A lock is a capability too
+
+`std::sync` has a `Mutex` and a `Condvar` built from the same pieces, and no new rule of the language. A `Mutex['m, V]` is a copyable handle that owns a value `V` and has its own domain `'m`. Any token of `'m`'s tree can take the lock, so threads share one lock by splitting `'m`, as in the last section. `lock` returns the value and a linear `Held!['m, V]`, and `held.discharge(value)` gives the value back and unlocks. Forgetting to unlock is a linearity error, not a deadlock.
+
+Here the protected value is the capability for an arena, so a thread can write the total only between `lock` and `discharge`:
+
+```kursal
+use std::arena::Arena!;
+use std::cap::{Exclusive!, Tag!};
+use std::fmt::Write;
+use std::io::stdout;
+use std::mem::Ref;
+use std::option::Result;
+use std::process::{hash_seed, trap};
+use std::sync::Mutex;
+use std::thread::{spawn, Thread!};
+
+forall 'm, 'p, 'k.
+fn count(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k], times: u32) -> Tag!['m, 'p] {
+    let mut i = 0u32;
+    while i < times {
+        let (taken, held) = lock.lock(&node);
+        let mut tag = taken;
+        total.set(&mut tag, total.copy(&tag) + 1u64);
+        held.discharge(tag);
+        i = i + 1u32;
+    }
+    node
+}
+
+forall 'm, 'p, 'k.
+fn start(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k]) -> Thread![Tag!['m, 'p]] {
+    match spawn(|| -> Tag!['m, 'p] { count(lock, node, total, 1000u32) }) {
+        Err(failed) => trap(),
+        Ok(t) => t,
+    }
+}
+
+forall 'm, 'k.
+fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], total: Ref[u64, 'k]) -> (u64, Exclusive!['k]) {
+    let exists 'l, 'r. (left, right, top) = owner.split();
+    let ta = start(lock, left, total);
+    let tb = start(lock, right, total);
+    let owner = top.discharge((ta.join(), tb.join()));
+    let seen = lock.update(&owner, |&mut tag| -> u64 { total.copy(&tag) });
+    let (tag, held) = lock.lock(&owner);
+    (seen, lock.dispose(owner, tag, held))
+}
+
+fn main() {
+    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let total = &mut arena.alloc(&mut tag, 0u64);
+    let exists 'm. (lock, owner) = Mutex::new(tag);
+    let (seen, tag) = run(lock, owner, total);
+    arena.dispose(tag);
+    let printed = f"total: {seen}\n".write(stdout()).dispose();
+}
+```
+
+```text
+total: 2000
+```
+
+Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`lock.dispose`) can happen only after both threads are done. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
+
 ## What this says, and what it does not
 
 For safe code, the claim is this: a thread receives values by move or capabilities by move, and safe code has no shared mutable access without a capability. What the project does not claim is freedom from data races for programs that use raw pointers or atomics across threads. Those are unsafe obligations, as in chapter 15, and the [`examples/atomics`](https://github.com/kursionlabs/kursal/tree/main/examples/atomics) program shows how one is written down. The Lean proof mentioned in the guide covers a single-threaded core. Atomics are outside it.
 
-There is no thread pool, no channel and no mutex in the language. Those would be libraries built from the same pieces.
+The language itself has no thread pool, channel or mutex. `std::sync` has a `Mutex` and a `Condvar`, built from the same pieces. There is no thread pool or channel yet.
 
 ## Check by hand
 

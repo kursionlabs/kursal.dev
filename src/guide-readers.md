@@ -9,7 +9,7 @@ permalink = "/guide/readers/"
 
 Reading a graph does not need exclusive rights. Many readers at once is fine, as long as nobody writes while they do. kursal expresses that with a **tree of tokens**.
 
-Every capability for domain `'k` has one type, `Tag!['k, 'p]`: the token at node `'p` of the domain's tree. The writer, `Exclusive!['k]`, is the root, `Tag!['k, 'k]`. Any node can be split into two children, each of which can read, and each split hands back a **receipt** for putting the children back together. Only the root writes. Joining the root's two children gives the writer back.
+Every capability for domain `'k` has one type, `Tag!['k, 'p]`: the token at node `'p` of the domain's tree. The writer, `Exclusive!['k]`, is the root, `Tag!['k, 'k]`. Any node can be split into two children, each of which can read, and each split hands back a **receipt** for putting the children back together. Only the root writes. Discharging the root's receipt with its two children gives the writer back.
 
 The imports and `Node` are as in step 4, plus `Tag!`:
 
@@ -48,12 +48,12 @@ fn main() {
     a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });
 
     // Split: the writer is consumed, and two readers and a receipt come back.
-    let exists 'l, 'r. (left, right, join) = tag.split();
+    let exists 'l, 'r. (left, right, split) = tag.split();
     let from_a = walk(&left, a, 3);
     let from_b = walk(&right, b, 3);
 
     // Join: both readers go back through the receipt, and the writer is back.
-    let mut tag = join.join(left, right);
+    let mut tag = split.discharge((left, right));
     a.set(&mut tag, Node.{ id: 10, next: Option::Some.(b) });
     let after = walk(&tag, a, 1);
     arena.dispose(tag);
@@ -63,7 +63,7 @@ fn main() {
 
 It prints `from a: 4, from b: 5, a after the write: 10`.
 
-The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads through it after the join.
+The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads through it after the discharge.
 
 ## What the checker refuses
 
@@ -77,7 +77,7 @@ lib.kur:35:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
 
 In plain words: writing needs a context that lends the domain's `Exclusive!['k]`; that is what the trait `Mutate` describes, and only the root `Tag!['k, 'k]` has an instance. A reader's node brand `'l` was minted fresh by the `split`, so it is never `'k`, and the call cannot type-check.
 
-Getting the writer back from only one reader is also rejected, because the root's brand and the reader's are different. Disposing of the arena with `left` right after the walks, instead of joining:
+Getting the writer back from only one reader is also rejected, because the root's brand and the reader's are different. Disposing of the arena with `left` right after the walks, instead of discharging the split:
 
 ```
 lib.kur:37:5: brand mismatch: Tag!['k, 'l] and Tag!['k, 'k]; 'l was opened at 33:5, 'k at 27:5
@@ -85,16 +85,16 @@ lib.kur:37:5: brand mismatch: Tag!['k, 'l] and Tag!['k, 'k]; 'l was opened at 33
      |     ^
 ```
 
-Joining the wrong pair fails the same way: the receipt names both readers of its own split, so even `join.join(right, left)` is a brand mismatch.
+Discharging with the wrong pair fails the same way: the receipt names both readers of its own split, so even `split.discharge((right, left))` is a brand mismatch.
 
 ## Fine print
 
 - A tree of tokens is a type-level permission. It is not a lock, and nothing about it happens at run time. A reader can be moved into a thread like any other value, and the [concurrency chapter](/book/concurrency/) does exactly that, but it is the tree that makes this safe, not a rule about threads.
-- There is no scoped "with readers" form. The protocol is flat: split, read, join.
+- There is no scoped "with readers" form. The protocol is flat: split, read, discharge.
 
 ## Check it in your head
 
-Every `split` consumes its node and returns a `join` receipt that names the parent and both children, and only the root, whose node brand is `'k`, can write. So the writer can come back only after every reader has been joined, and you can see that by following the receipts.
+Every `split` consumes its node and returns a `Split!` receipt that names the parent and both children, and only the root, whose node brand is `'k`, can write. So the writer can come back only after every reader has been handed back, and you can see that by following the receipts.
 
 ## What this leaves open
 
@@ -102,4 +102,4 @@ All of this so far is library code. The arena, the capabilities and the tree of 
 
 Next: [`unsafe`, as a stated contract →](/guide/unsafe/)
 
-Examples: [`examples/mem_shared_view`](https://github.com/kursionlabs/kursal/tree/main/examples/mem_shared_view), [`examples/generic_capabilities`](https://github.com/kursionlabs/kursal/tree/main/examples/generic_capabilities) and [`examples/graph`](https://github.com/kursionlabs/kursal/tree/main/examples/graph). The doc comments in [`lib/core/cap.kur`](https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur) explain the two brands of a token and the join receipts.
+Examples: [`examples/mem_shared_view`](https://github.com/kursionlabs/kursal/tree/main/examples/mem_shared_view), [`examples/generic_capabilities`](https://github.com/kursionlabs/kursal/tree/main/examples/generic_capabilities) and [`examples/graph`](https://github.com/kursionlabs/kursal/tree/main/examples/graph). The doc comments in [`lib/core/cap.kur`](https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur) explain the two brands of a token and the split receipts.

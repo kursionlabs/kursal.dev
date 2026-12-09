@@ -43,7 +43,7 @@ file        = { item } ;
 item        = { attribute }
               ( ( "use" | "export" ) use_tree ";"
               | const
-              | [ forall ] item_body ) ;   (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance" (later) *)
+              | [ forall ] item_body ) ;   (* forall before use or const: "`forall` comes before a struct, tuple, enum, type alias, premise, function, impl, trait or instance" (later) *)
 attribute   = "#[" NAME [ "(" NAME { "," NAME } ")" ] "]" ;
               (* only #[inline(never)] and #[inline(always)], and only before a function with a body *)
 forall      = "forall" fparam { "," fparam } [ "->" fparam { "," fparam } ]
@@ -52,6 +52,7 @@ fparam      = NAME | BRAND ;
 premise     = path "[" type_args "]" ;
 
 item_body   = aggregate
+            | "premise" NAME "=" premise { "," premise } ";"   (* a named premise; its forall lists only parameters *)
             | "type" NAME "=" type ";"                    (* a type alias; the rules are in chapter 4 *)
             | fn_decl
             | extern
@@ -202,7 +203,7 @@ Each case below was built, and each is rejected after parsing with the message s
 | an extern's place, zero-size or safe-fn parameter, or its checked-only, enum or zero-size linear result | the rule's message, at the parameter or result |
 | `fn f() -> i32;` outside a trait or extern | `a function needs a body; only a trait method or an extern is a signature` |
 | `trait Show { fn show(self) -> i32 { 0 } }` | `a trait method is a signature; its body belongs in each instance` |
-| `forall T. const X: i32 = 0;` | ``` `forall` comes before a struct, tuple, enum, type alias, function, impl, trait or instance ``` |
+| `forall T. const X: i32 = 0;` | ``` `forall` comes before a struct, tuple, enum, type alias, premise, function, impl, trait or instance ``` |
 | `impl A { forall T. const C: i32 = 0; }` | ``` in an impl, `forall` comes before a method ``` |
 | `let x: Option[_] = ...` | `_ stands for a type argument only in an expression, where inference fills it in` |
 | `*p = 1u8;` | ``a store through a raw pointer is written `unsafe *p = v;` `` |
@@ -219,6 +220,7 @@ Each case below was built, and each is rejected after parsing with the message s
 | `#[cold]` | ``` unknown attribute `cold` ``` |
 | `#[inline(sometimes)]` | ``` the attribute `inline` is written `#[inline(never)]` or `#[inline(always)]` ``` |
 | `#[inline(never)] #[inline(always)]` | ``` the attribute `inline` is written twice ``` |
+| `forall R, T where Clock[R, T].` with `forall Self -> T. trait Clock` | `trait Clock takes 1 argument after ->, got 0` |
 | `forall T where Pick[T].` on a trait method | `method pick may take its own parameters, but no premise but Copy on them` |
 | `(&mut a).tick()`, `(unsafe &*c).tick()` | `a lend in parentheses is no receiver: ...` |
 | `f.(1)` with `f` a function | ``` `f` is not a tuple or an enum variant; write `f(...)` ``` |

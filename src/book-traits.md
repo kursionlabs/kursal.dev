@@ -134,6 +134,55 @@ instance Measure[Jug -> u64] {
 
 `Rope.{ cm: 150 }.measure()` is a `u32` and `Jug.{ ml: 2000 }.measure()` is a `u64`. This is how a trait can say "the item type of this iterator", which chapter 10 uses.
 
+### Naming a list of premises
+
+When several functions need the same bundle of traits, a **named premise** writes the bundle once. It is declared with `premise`, after a `forall` that lists only parameters (outputs go after `->`, as for a trait), and it is used wherever a trait premise can be:
+
+```kursal
+use std::io::stdout;
+
+forall Self -> T.
+trait Clock {
+    fn now(self: Self) -> T;
+}
+
+forall Self.
+trait Measure {
+    fn ticks(self: Self) -> u32;
+}
+
+// A clock whose readings can be measured. `R` determines `T`.
+forall R -> T.
+premise Timed = Clock[R -> T], Measure[T];
+
+struct Fast { id: u32 }
+
+instance Clock[Fast -> u32] {
+    fn now(self: Fast) -> u32 { self.id + 1u32 }
+}
+
+instance Measure[u32] {
+    fn ticks(self: u32) -> u32 { self * 2u32 }
+}
+
+forall R, T where Timed[R -> T].
+fn reading(r: R) -> u32 {
+    r.now().ticks()
+}
+
+fn main() {
+    let printed = f"{reading(Fast.{ id: 3u32 })}\n".write(stdout()).dispose();
+}
+```
+
+```text
+8
+```
+
+A named premise is only a name. The compiler puts its premises where it was written, so what is checked is exactly what a written-out `where` would say. It cannot be implemented (you implement each of its traits), and it may use other named premises and built-in ones such as `Copy[R]`. A premise on a trait with outputs must write them after the arrow: `forall R, T where Clock[R, T].` is an error, and `Clock[R -> T]` is right.
+
+Inside generic code, `x.m()` on a type parameter looks first among the traits that its own premises name, as `T::m(x)` does, so the bound's trait needs no import. Two premises with a method of the same name make the call ambiguous: `T has several methods named go`.
+
 ### Methods for every type that qualifies
 
 An `impl` can itself be generic. This adds `doubled` to every type that measures in `u32`:

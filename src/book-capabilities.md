@@ -35,11 +35,11 @@ fn main() {
     a.set(&mut tag, a.copy(&tag) + 1u32);   // read with `&tag`, write with `&mut tag`
 
     // Split the writer into two readers.
-    let exists 'l, 'r. (left, right, join) = tag.split();
+    let exists 'l, 'r. (left, right, split) = tag.split();
     let sum = a.copy(&left) + b.copy(&right);  // either reader may read
 
-    // Only the two readers of this split join, and that gives the writer back.
-    let tag = join.join(left, right);
+    // Only the two readers of this split discharge it, and that gives the writer back.
+    let tag = split.discharge((left, right));
     arena.dispose(tag);
     f"{sum}\n".write(stdout()).dispose();
 }
@@ -52,8 +52,8 @@ fn main() {
 Read it as a protocol.
 
 - `a.copy(&tag)` lends the writer shared, for reading. `a.set(&mut tag, ..)` lends it exclusively, to one call. Without it there is no way to write.
-- `tag.split()` **consumes** the writer and gives back two readers, `left` and `right`, and a receipt, `join`. Either reader may read. Neither may write.
-- `join.join(left, right)` takes the two readers back and gives the writer again. Only then can `arena.dispose(tag)` run.
+- `tag.split()` **consumes** the writer and gives back two readers, `left` and `right`, and a receipt, `split`. A receipt names what is outstanding, and `receipt.discharge(owed)` pays it back; it is the one way past a receipt. Either reader may read. Neither may write.
+- `split.discharge((left, right))` takes the two readers back and gives the writer again. Only then can `arena.dispose(tag)` run.
 
 While readers are out there is no writer, because the writer was consumed. The checker never reasons about data races. It sees a linear value that was handed over.
 
@@ -67,9 +67,9 @@ use std::process::hash_seed;
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = &mut arena.alloc(&mut tag, 10u32);
-    let mut exists 'l, 'r. (left, right, join) = tag.split();
+    let mut exists 'l, 'r. (left, right, split) = tag.split();
     a.set(&mut left, 1u32);
-    arena.dispose(join.join(left, right));
+    arena.dispose(split.discharge((left, right)));
 }
 ```
 
@@ -79,7 +79,7 @@ lib.kur:7:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
     |     ^
 ```
 
-Joining anything but the pair that split made is an ordinary brand mismatch. The receipt names both of its readers, so even swapping them is caught:
+Discharging with anything but the pair that split made is an ordinary brand mismatch. The receipt names both of its readers, so even swapping them is caught:
 
 <!-- kursal-prelude
 use std::arena::Arena!;
@@ -88,18 +88,18 @@ use std::process::hash_seed;
 ```kursal
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let exists 'l, 'r. (left, right, join) = tag.split();
-    arena.dispose(join.join(right, left));
+    let exists 'l, 'r. (left, right, split) = tag.split();
+    arena.dispose(split.discharge((right, left)));
 }
 ```
 
 ```text
-lib.kur:6:19: brand mismatch: Tag!['k, 'r] and Tag!['k, 'l]; 'r was opened at 5:5, 'l at 5:5
-  6 |     arena.dispose(join.join(right, left));
+lib.kur:6:19: brand mismatch: (Tag!['k, 'l], Tag!['k, 'r]) and (Tag!['k, 'r], Tag!['k, 'l]); 'l was opened at 5:5, 'r at 5:5
+  6 |     arena.dispose(split.discharge((right, left)));
     |                   ^
 ```
 
-There is no special rule for either: `set` asks for an instance that only the root has, and `join` asks for the brands its own split minted.
+There is no special rule for either: `set` asks for an instance that only the root has, and `discharge` asks for the brands its own split minted.
 
 ## Code that only reads
 
@@ -123,9 +123,9 @@ fn main() {
     let a = &mut arena.alloc(&mut tag, 1u32);
     let b = &mut arena.alloc(&mut tag, 2u32);
     let before = total(&tag, a, b);
-    let exists 'l, 'r. (left, right, join) = tag.split();
+    let exists 'l, 'r. (left, right, split) = tag.split();
     let during = total(&left, a, b) + total(&right, a, b);
-    arena.dispose(join.join(left, right));
+    arena.dispose(split.discharge((left, right)));
     f"{before} {during}\n".write(stdout()).dispose();
 }
 ```

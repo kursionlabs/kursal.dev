@@ -58,10 +58,10 @@ use package::counter::new_counter;
 fn main() {
     let mut exists 'r. (owner, view, exclusive) = new_counter(10);
     view.write(&mut exclusive, 32);
-    let exists 'a, 'b. (left, right, join) = exclusive.split();
+    let exists 'a, 'b. (left, right, split) = exclusive.split();
     let a = view.read(&left);
     let b = view.read(&right);
-    let exclusive = join.join(left, right);
+    let exclusive = split.discharge((left, right));
     owner.close(exclusive);
     f"{a} + {b}\n".write(stdout()).dispose();
 }
@@ -90,7 +90,7 @@ app.kur:8:18: the shape of core::cap::Tag! is not exposed here
 ```
  The same refusal is how `std::io::File!` is protected; `examples/bad/forged_file.kur` reports `the shape of std::io::File! is not exposed here`.
 
-Closing the counter while readers are still out is rejected, because `split` consumed the capability and only `join` gives it back. Without the `join` line:
+Closing the counter while readers are still out is rejected, because `split` consumed the capability and only discharging the split gives it back. Without the `discharge` line:
 
 ```
 app.kur:10:17: step7c::app::main: value 'exclusive' has been moved or is only partially available
@@ -106,13 +106,13 @@ The same pattern, in the standard library, is `Owned!`, then `open`, which gives
 
 - Privacy covers struct shapes and modules. There is no item-level privacy. A module's internal raw-pointer helpers are guarded by being `unsafe fn`, not by being hidden.
 - Capabilities prove how access tokens are used. They do not prove that a pointer or an OS object was uniquely owned when it was branded. The resource module's unsafe constructor still has to establish that, which is the contract from the last step.
-- `Tag!::fresh` is the only way to mint a token. `split` and `join` only rearrange the tree of one that exists.
+- `Tag!::fresh` is the only way to mint a token. `split` and `discharge` only rearrange the tree of one that exists.
 
 So this does not make a resource correct. It makes **one small place** responsible for it, and makes the rest of the program unable to get it wrong in the ways this page lists.
 
 ## Check it in your head
 
-From the signatures alone: `new_counter`'s brand is fresh, because it is sealed in `exists`. `close` needs `Exclusive!['r]`. And `split` consumes that capability, and only `join`, given both readers, returns it, so it is unavailable while any reader lives. You do not need to read the unsafe bodies to know what a caller can and cannot do.
+From the signatures alone: `new_counter`'s brand is fresh, because it is sealed in `exists`. `close` needs `Exclusive!['r]`. And `split` consumes that capability, and only `discharge`, given both readers, returns it, so it is unavailable while any reader lives. You do not need to read the unsafe bodies to know what a caller can and cannot do.
 
 ## What this leaves open
 

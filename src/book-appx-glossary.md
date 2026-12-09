@@ -40,7 +40,7 @@ capability.
 **Capability.** A linear value that grants access to what a brand covers. In the standard library it
 is one type, `Tag!['k, 'p]`, a node of a tree of tokens for domain `'k`. Every node grants reading.
 Only the root, `Tag!['k, 'k]`, written `Exclusive!['k]`, grants writing. `split` consumes a node and
-gives two children and a `Join!` receipt, and the receipt's `join` turns exactly those two back into
+gives two children and a `Split!` receipt, and the receipt's `discharge` turns exactly those two back into
 their parent. Capabilities are a library pattern built from brands and linearity, not a runtime
 mechanism, and they take no space.
 
@@ -62,6 +62,8 @@ take it apart with a pattern. Reading a field of it does not consume it.
 **Dispose.** The trait that ends a value's life: `value.dispose()`, under `Dispose[T -> R]`, gives
 back what is left, `()` for most types and a `Result` for an ending that can fail, such as closing a
 file. It is in scope everywhere. Every `Copy` type disposes with nothing to do.
+
+**Discharge.** The trait that pays back a receipt: `receipt.discharge(owed)`, under `Discharge[Self -> O, R]`. A `Split!` receipt takes its two children as a tuple and gives back their parent; an `OpenBuffer!` takes the token and gives back the buffer. It is in scope everywhere, like `Dispose`.
 
 **Copy.** A built-in premise, `Copy[T]`, that says a `T` may be duplicated and dropped. Every type
 without a linear part satisfies it. A type parameter does not, unless the function says
@@ -98,7 +100,7 @@ It carries no environment. The two types do not convert into each other.
 
 **Premise.** A requirement in a `forall ... where` clause, such as `Copy[T]`, `Sized[T]`,
 `Exposed[*T]` or `Area[S]`. The body may rely on it, and each call is checked to satisfy it from the
-signature alone. The body is never checked again per instantiation.
+signature alone. The body is never checked again per instantiation. A **named premise**, declared with `premise`, writes a list of premises once: `forall R -> T. premise Timed = Clock[R -> T], Measure[T];`.
 
 **Trait.** A named interface, declared with `trait` after a `forall` that names its parameters. A
 `forall Self -> Out.` makes `Out` determined by `Self`.

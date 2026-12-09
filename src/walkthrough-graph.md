@@ -64,10 +64,10 @@ Why give each reader its own identity when the graph already has a brand? Becaus
 ## Getting the writer back
 
 ```kursal
-let mut mem = Mem!.{ tag: receipt.join(view, other), arena };
+let mut mem = Mem!.{ tag: receipt.discharge((view, other)), arena };
 ```
 
-Handing both readers back to their receipt gives the writer again and rebuilds the context. The program then adds one more edge, 3 → 4, and walks from node 0 again. This time the walk reaches 5 nodes instead of 4. The old readers were consumed by `join`, so that third walk asks for new ones with another `tag.split()`. After it, `join` gives back the exclusive tag, and `arena.dispose(tag)` releases nodes and edges together.
+Handing both readers back to their receipt gives the writer again and rebuilds the context. The program then adds one more edge, 3 → 4, and walks from node 0 again. This time the walk reaches 5 nodes instead of 4. The old readers were consumed by `discharge`, so that third walk asks for new ones with another `tag.split()`. After it, `discharge` gives back the exclusive tag, and `arena.dispose(tag)` releases nodes and edges together.
 
 The transitions are all explicit. The payoff is that a reviewer can see what any function is allowed to do to the graph from its signature alone.
 
