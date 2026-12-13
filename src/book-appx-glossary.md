@@ -59,9 +59,9 @@ so. A generic type such as `Option[T]` is linear exactly when its argument is.
 **Consume.** To use up a linear value: pass it by value, return it, move it into another value, or
 take it apart with a pattern. Reading a field of it does not consume it.
 
-**Parked.** A linear value stored where nothing reaches it again, for example by giving up a domain's root while the storage it guards is still owed. A parked value is never consumed, and the frame that held it last never returns, so parking counts as divergence, like `trap`. Nothing it owns is freed and nothing is reached without its capability.
+**Parked.** A linear value stored where nothing reaches it again, for example one stored in a heap block whose owner is never ended because the program calls `exit` first. A parked value is never consumed, and the frame that held it last never returns, so parking counts as divergence, like `trap`. Nothing it owns is freed and nothing is reached without its capability.
 
-**Ownership and Obligation markers.** The zero-size `Copy` values `Ownership[T]` and `Obligation[T]` in `core::marker`. A library type that owns or owes a `T` behind a pointer carries one. A type that reaches itself through an `Obligation` is rejected (`... cannot be stored inside ...; break the cycle`), and one that reaches itself through `Ownership` alone is a tree. `Owned!`, `Array!`, `OwnedVec!` and `OwnedMap!` own. `Allocation!`, `Guarded!` and `HashMap!` owe.
+**Ownership and Obligation markers.** The zero-size `Copy` values `Ownership[T]` and `Obligation[T]` in `core::marker`. A library type that owns or owes a `T` behind a pointer must carry one: a missing marker is a cycle the check cannot see. A type that reaches itself through an `Obligation` is rejected (`... cannot be stored inside ...; break the cycle`), and one that reaches itself through `Ownership` alone is a tree. `Owned!`, `Array!`, `OwnedVec!`, `OwnedMap!`, `Drain!` and `Thread!` own, and are called fused owners: they carry `Ownership` where their parts would carry `Obligation`, which is why a tree may hold them. `Allocation!`, `Guarded!` and `HashMap!` owe, and so does `Vec!` through its `Allocation!`.
 
 **Dispose.** The trait that ends a value's life: `value.dispose()`, under `Dispose[T -> R]`, gives
 back what is left, `()` for most types and a `Result` for an ending that can fail, such as closing a
