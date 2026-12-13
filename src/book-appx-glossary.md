@@ -59,6 +59,10 @@ so. A generic type such as `Option[T]` is linear exactly when its argument is.
 **Consume.** To use up a linear value: pass it by value, return it, move it into another value, or
 take it apart with a pattern. Reading a field of it does not consume it.
 
+**Parked.** A linear value stored where nothing reaches it again, for example by giving up a domain's root while the storage it guards is still owed. A parked value is never consumed, and the frame that held it last never returns, so parking counts as divergence, like `trap`. Nothing it owns is freed and nothing is reached without its capability.
+
+**Ownership and Obligation markers.** The zero-size `Copy` values `Ownership[T]` and `Obligation[T]` in `core::marker`. A library type that owns or owes a `T` behind a pointer carries one. A type that reaches itself through an `Obligation` is rejected (`... cannot be stored inside ...; break the cycle`), and one that reaches itself through `Ownership` alone is a tree. `Owned!`, `Array!`, `OwnedVec!` and `OwnedMap!` own. `Allocation!`, `Guarded!` and `HashMap!` owe.
+
 **Dispose.** The trait that ends a value's life: `value.dispose()`, under `Dispose[T -> R]`, gives
 back what is left, `()` for most types and a `Result` for an ending that can fail, such as closing a
 file. It is in scope everywhere. Every `Copy` type disposes with nothing to do.
@@ -130,7 +134,7 @@ read, write or `alloca` at `T`.
 **Zero-size type.** A type that takes no bytes: `()`, an empty struct, a brand witness, a capability, and an array of any of those, such as `[(); 3]`.
 It has no memory form, so it cannot be read through a pointer or passed to C.
 
-**Never.** The type `!`, of an expression that does not finish, such as a call of `trap()`. A
+**Never.** The type `!`, of an expression that does not finish, such as a call of `trap()`, a `break` or a `continue`. A
 function returning `!` can stand in any expression position.
 
 **foreach.** A compile-time expansion over a shape, not a loop. `foreach x of v { ... }` runs the

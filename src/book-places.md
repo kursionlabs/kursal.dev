@@ -334,6 +334,8 @@ fn main() {
 
 `match &mut slot` lends `slot`, so `&mut c.tick()` inside the case changed the counter stored in `slot`, and the later by-value match reads 8.
 
+The arms of a shared `match &x` only read `x`, as a function reads an `&` parameter. An arm may not move a linear value out of `x` or its payload (binders and closure captures included), assign `x`, or lend it `&mut`. Each is an error, for example `'e' is lent shared (&) by the match at 4:5 and cannot be assigned`, and `'e' is lent shared (&) by the match at 5:5 and cannot be lent &mut`. A Copy payload is read as before.
+
 ## Patterns, disjoint parts, closures
 
 `let mut` takes the same patterns as `let`, and every name it binds may change. Disjoint parts of one place can be lent in the same call, any number of them. A closure that must change something takes it as a place parameter, written `closure[Env](&mut _: Counter) -> u32`, and the closure itself is written `|&mut k| &mut k.tick()`.

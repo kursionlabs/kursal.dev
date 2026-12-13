@@ -92,7 +92,7 @@ Linear types are not a new idea here. [Austral](https://austral-lang.org/) showe
 
 ## Check it in your head
 
-For each name whose type ends in `!`, follow every path from where it is bound to each exit. It has to be used exactly once. A loop body has to leave it as it found it. All you need is the function and the `!` on type names.
+For each name whose type ends in `!`, follow every path from where it is bound to each exit. It has to be used exactly once. A loop body has to leave it as it found it, on every `continue` as at the end of the body, and a `break` has to leave it as the loop's exit expects. All you need is the function and the `!` on type names.
 
 ## What this leaves open
 

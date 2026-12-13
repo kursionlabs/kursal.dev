@@ -87,6 +87,12 @@ Every program is re-checked in the core language by a checker independent of the
 
 What kursal gives you is tools for building abstractions that are resource-safe, linearity, places, brands and capabilities, and rules local enough that you can apply them by hand. There is no whole-program analysis and no inference across function boundaries.
 
+## What linearity promises
+
+Linearity promises that nothing is used twice and nothing is dropped where the code stands. It does not promise that every resource is eventually ended. The library states the stronger claim, and the conditions it needs, in [`CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md): in a program that ends normally, every block has ended, and every linear value it held has been consumed. A program that parks a value, for instance by giving up a domain's root while its storage is still owed, never returns from the frame that held it last, as with `trap`, `exit` and a loop that never ends. That is a claim about how a program that ends normally ends, not that it ends: a program that parks nothing can still diverge. Parking is a leak, never an early release. Nothing a parked value owns is freed, and nothing is reached without the capability it needs.
+
+To keep this true, the compiler rejects a type that stores an obligation inside what it is owed for, with `Allocation![Leak!, 'r] cannot be stored inside Leak!; break the cycle`. Recursive data goes through an owner such as `Owned!` or `OwnedVec!`, which a tree may hold.
+
 ## Check by hand
 
 Nothing extra. The point of the chapter is the locality test: from one function and the signatures it calls, a reader can tell whether it passes.

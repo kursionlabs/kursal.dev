@@ -125,7 +125,52 @@ Every parameter type and the return type are written out. Local bindings and clo
 let label = if total > 20 { "big" } else { "small" };
 ```
 
-The only loop keyword is `while`. There is no `loop`, `break` or `continue`, and you leave a loop early with `return` (as `smallest_factor` does). Chapter 10 adds `for`, which is built on a trait, and Part 2 adds `foreach` for walking a data structure. A `while` always has the type `()`, even one that never ends.
+Two keywords leave a loop early. `break` jumps to the loop's exit and `continue` starts its next pass, so the loop's condition is checked again. Both have type `!`, take no label and no value, and apply to the innermost `while` or `for` of the same function. Like `return`, each is written with a `;` when it ends a block, and as the body of a match arm it needs its comma.
+
+```kursal
+use std::io::stdout;
+
+// The sum of the odd numbers up to `limit`, stopping at the first multiple of 7 above 10.
+fn odd_sum(limit: u32) -> u32 {
+    let mut total = 0u32;
+    let mut i = 0u32;
+    while i < limit {
+        i = i + 1;
+        if i % 2 == 0 {
+            continue;
+        }
+        if i > 10 && i % 7 == 0 {
+            break;
+        }
+        total = total + i;
+    }
+    total
+}
+
+fn main() {
+    let printed = f"{odd_sum(100)}\n".write(stdout()).dispose();
+}
+```
+
+```text
+100
+```
+
+A loop's condition is outside its body, so a `break` written in a condition leaves the enclosing loop. A closure's loops and a `foreach` body's loops are their own: a `break` inside one cannot leave a loop around it. A `break` or `continue` with no loop of its function around it is an error:
+
+```kursal
+fn main() {
+    break;
+}
+```
+
+```text
+lib.kur:2:5: a `break` is outside the body of any loop of its function
+  2 |     break;
+    |     ^
+```
+
+There is no `loop` keyword. You can also leave a loop early with `return`, as `smallest_factor` does. Chapter 10 adds `for`, which is built on a trait, and Part 2 adds `foreach` for walking a data structure. A `while` always has the type `()`, even one that never ends.
 
 ## const
 

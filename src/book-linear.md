@@ -186,6 +186,35 @@ lib.kur:7:5: demo::main: linear value 't' is consumed in the loop at 7:5 and not
 
 The fix is the one `main` used above, a fresh value put back before the loop repeats.
 
+The paths out of a loop meet after it, so a linear value has to be in the same state on each. Here the `break` path consumes `b`, but the path that leaves through the loop's condition does not, so the two disagree and the loop is rejected. A `continue` is held to the same rule as the end of the body: the value has to be given its new value first.
+
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
+```kursal
+fn main() {
+    let mut b = issue(0);
+    let mut i = 0u32;
+    while i < 3 {
+        if i == 1 {
+            let n = redeem(b);
+            break;
+        }
+        let n = redeem(b);
+        b = issue(i);
+        i = i + 1;
+    }
+}
+```
+
+```text
+lib.kur:7:5: demo::main: linear value 'b' remains live on some paths out of the loop at 7:5
+  7 |     while i < 3 {
+    |     ^
+```
+
 Some quieter ways to leak a value are also caught:
 
 - `let _ = issue(1);` is rejected: a pattern cannot discard a linear value. Bind it and consume it.
@@ -233,6 +262,6 @@ fn check(ready: bool, t: Ticket!) -> bool {
 
 ## Check by hand
 
-For each local that has a `!` type, follow every path from where it is bound to every exit: each arm of an `if` or `match`, each trip of a loop, each `return`. It must be consumed exactly once. The signatures tell you which calls consume (a parameter taken by value) and which only lend (a parameter marked `&`).
+For each local that has a `!` type, follow every path from where it is bound to every exit: each arm of an `if` or `match`, each trip of a loop, each `break` and `continue`, each `return`. It must be consumed exactly once. The signatures tell you which calls consume (a parameter taken by value) and which only lend (a parameter marked `&`).
 
 Next: [Generics and traits →](/book/traits/)

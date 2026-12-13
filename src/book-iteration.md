@@ -59,7 +59,7 @@ lib.kur:4:5: a for loop lends its iterator: `for x in &mut it`
     |     ^
 ```
 
-The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `&mut` in the body, write `let mut i = i;` first. Leave early with `return`, since there is no `break`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
+The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `&mut` in the body, write `let mut i = i;` first. Leave early with `break`, start the next pass with `continue`, or leave the function with `return`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
 
 The `&mut it: Countdown` parameter in `next` is a **lent** parameter: the function may change `it` and the caller gets the change back. Part 2 covers lending in full.
 

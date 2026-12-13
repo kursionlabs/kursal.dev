@@ -118,8 +118,8 @@ statement   = "let" [ "mut" ] [ "exists" brands ] pattern [ ":" type ] "=" expr 
             | place "=" expr ";"
             | expr ";" ;
 place       = ( NAME | "self" ) { "." NAME | TUPLE_INDEX } ; (* other left sides: a syntax error *)
-            (* "return e" last in a block needs its ";":
-               "a `return` at the end of a block ends with `;`" *)
+            (* "return e", "break" or "continue" last in a block needs its ";":
+               "a `return` at the end of a block ends with `;`", and the same for `break` and `continue` *)
 ```
 
 ### Patterns
@@ -142,6 +142,8 @@ field_pat   = NAME [ ":" pattern ] ;
 expr        = block_like
             | closure
             | "return" [ expr ]
+            | "break"
+            | "continue"
             | "pack" brands expr
             | or_expr ;
 
@@ -152,7 +154,7 @@ block_like  = block
             | "for" NAME "in" or_expr block
             | "foreach" NAME [ ":" NAME ] "of" or_expr block ;
 arm         = case { "|" case } "=>" expr [ "," ] ;
-              (* the "," may be left out after a block-like body, or before "}" unless the body is a return *)
+              (* the "," may be left out after a block-like body, or before "}" unless the body is a return, break or continue *)
 case        = lit [ "..=" lit ]
             | expr_path [ "(" list( NAME | "_" ) ")" ] ;    (* Option::Some(x), or the label alone: Some(x) *)
 lit         = [ "-" ] ( INT | BYTE ) ;

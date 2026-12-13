@@ -61,7 +61,7 @@ lib.kur:7:9: hits is captured, and a body cannot assign what it captures; assign
     |         ^
 ```
 
-If `spawn` fails, it hands the closure back, unrun, so nothing captured is lost. The program decides what to do. Both examples here call it and `trap()`. There is no `detach`: every thread's result has to reach a `join`, so a linear result cannot be stranded. `join` cannot fail for a thread that `spawn` started and that is joined once, so it returns the result directly. If it ever did fail, it would trap rather than lose the result.
+If `spawn` fails, it hands the closure back, unrun, so nothing captured is lost. The program decides what to do. Both examples here call it and `trap()`. There is no `detach`: a thread's result reaches a `join` unless the program parks its `Thread!`, which counts as divergence (see [How checking works](/book/checking/)), so a linear result cannot be stranded in a program that ends normally. `join` cannot fail for a thread that `spawn` started and that is joined once, so it returns the result directly. If it ever did fail, it would trap rather than lose the result.
 
 ## Sharing goes through capabilities
 
@@ -147,7 +147,7 @@ use std::io::stdout;
 use std::mem::Ref;
 use std::option::Result;
 use std::process::{hash_seed, trap};
-use std::sync::Mutex;
+use std::sync::{Guarded!, Mutex};
 use std::thread::{spawn, Thread!};
 
 forall 'm, 'p, 'k.
@@ -172,21 +172,21 @@ fn start(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k
 }
 
 forall 'm, 'k.
-fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], total: Ref[u64, 'k]) -> (u64, Exclusive!['k]) {
+fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!['m, Exclusive!['k]], total: Ref[u64, 'k]) -> (u64, Exclusive!['k]) {
     let exists 'l, 'r. (left, right, top) = owner.split();
     let ta = start(lock, left, total);
     let tb = start(lock, right, total);
     let owner = top.discharge((ta.join(), tb.join()));
     let seen = lock.update(&owner, |&mut tag| -> u64 { total.copy(&tag) });
     let (tag, held) = lock.lock(&owner);
-    (seen, lock.dispose(owner, tag, held))
+    (seen, guarded.dispose(owner, tag, held))
 }
 
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let total = &mut arena.alloc(&mut tag, 0u64);
-    let exists 'm. (lock, owner) = Mutex::new(tag);
-    let (seen, tag) = run(lock, owner, total);
+    let exists 'm. (lock, owner, guarded) = Mutex::new(tag);
+    let (seen, tag) = run(lock, owner, guarded, total);
     arena.dispose(tag);
     let printed = f"total: {seen}\n".write(stdout()).dispose();
 }
@@ -196,7 +196,7 @@ fn main() {
 total: 2000
 ```
 
-Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`lock.dispose`) can happen only after both threads are done. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
+Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`guarded.dispose`) can happen only after both threads are done. `Mutex::new` also returns a linear `Guarded!` that only its `dispose` consumes, so a value put in a lock comes back out unless the program parks it, which counts as divergence. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
 
 ## What this says, and what it does not
 

@@ -137,6 +137,8 @@ fn main() {
 12 units in 2 entries
 ```
 
+Dependencies may form a cycle: two packages may depend on each other. A build reads the manifests it reaches from the package it is given, each directory once, and compiles every package it reaches into one program, so a call from one package of a cycle to another is an ordinary direct call. Each package keeps its own namespace: it sees another's items only through that package's exports, and a module the other keeps private stays private. Rules that cross packages apply as they do within one: two structs that hold each other by value are an infinite layout, and constants that refer to each other are rejected.
+
 ## Who can see what
 
 There are two separate questions, and they have separate answers.

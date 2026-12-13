@@ -29,7 +29,7 @@ The [walkthroughs](/walkthroughs/) cover the examples worth reading first. The [
 
 ## API documentation
 
-`kursal doc` generates a [Krayon](https://github.com/kursionlabs/krayon) site from public modules and `//!` and `///` documentation comments. It is a source-derived API reference, separate from the conceptual pages here. The [documentation guide](https://github.com/kursionlabs/kursal/blob/main/docs/README.md) shows how to generate and build it. There is no item-level privacy yet, so internal helpers appear in the output.
+`kursal doc` generates a [Krayon](https://github.com/kursionlabs/krayon) site from public modules and `//!` and `///` documentation comments (`///` may stand above a declaration's attributes). An item exported from a module that no package exposes is documented where it is exported, and named premises get pages like traits. It is a source-derived API reference, separate from the conceptual pages here. The [documentation guide](https://github.com/kursionlabs/kursal/blob/main/docs/README.md) shows how to generate and build it. There is no item-level privacy yet, so internal helpers appear in the output.
 
 ## Tests
 

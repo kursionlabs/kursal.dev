@@ -15,7 +15,8 @@ type.
 ```
 use      export   module   struct   tuple    enum     fn       extern   impl
 trait    instance const    forall   where    as       exposed  unsafe   closure
-exists   foreach  of       in       for      while    if       else     match
+exists   foreach  of       in       for      while    break    continue if
+else     match
 let      mut      return   pack     true     false    self     _
 type     premise
 ```
@@ -59,7 +60,7 @@ and `a | b == 3` means `(a | b) == 3`.
 **Whole-expression forms** are looser than every operator, and they appear only where a whole
 expression is expected: an argument, an initializer, a block's tail, a match arm, a parenthesized
 expression. These are block-likes (`{ }`, `if`, `match`, `while`, `for`, `foreach`), closures,
-`return` and `pack`. As an operand of an operator, one needs parentheses: `1u32 + if c { 1 } else { 2 }`
+`return`, `break`, `continue` and `pack`. As an operand of an operator, one needs parentheses: `1u32 + if c { 1 } else { 2 }`
 is a syntax error, and `1u32 + (if c { 1 } else { 2 })` is fine. A closure body, a `return` value
 and a `pack` value extend as far right as they can: `|x: u32| x + 1 * 2` is `|x| (x + (1 * 2))`.
 

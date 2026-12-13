@@ -136,7 +136,7 @@ digit letter space other
 
 ### What a case cannot do
 
-A case binds names or `_`, and nothing more. There are no nested patterns, so `Some(Some(x))` is a syntax error, and no guards. To look inside a payload, match again inside the arm, as chapter 8 does. Writing a lent match, `match &s { ... }`, lets you look at a value without consuming it. Like every lend, it needs `s` to be a `var`. Places in chapter 12 cover it.
+A case binds names or `_`, and nothing more. There are no nested patterns, so `Some(Some(x))` is a syntax error, and no guards. To look inside a payload, match again inside the arm, as chapter 8 does. Writing a lent match, `match &s { ... }`, lets you look at a value without consuming it. A plain `&` lend works on any binding. The arms only read `s`: they cannot move a linear value out of it, assign it, or lend it `&mut`. Places in chapter 12 cover it.
 
 ## Type aliases
 
