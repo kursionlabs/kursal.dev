@@ -100,7 +100,7 @@ app.kur:10:17: step7c::app::main: value 'exclusive' has been moved or is only pa
 
 The repository has more such programs: `examples/bad/implicit_package_open.kur` (`pattern does not match exists '1. (Tag!['1], u32)`), `unbound_result_brand.kur` (`brand '1 is not in scope`) and `release_linear.kur`.
 
-The same pattern, in the standard library, is `Owned!`, then `open`, which gives an `Allocation!`, the `Exclusive!` of a fresh brand and a `Ref` to the value, then the `Allocation!`'s `close(tag)`, which gives back the `Owned!`, and `into_value`.
+The same pattern, in the standard library, is `Owned!`, then `open`, which gives an `Allocation!`, the `Exclusive!` of a fresh brand and a `Ref` to the value, then the `Allocation!`'s `discharge(tag)`, which gives back the `Owned!`, and `into_value`.
 
 ## What it is not
 
