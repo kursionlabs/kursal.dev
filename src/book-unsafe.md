@@ -211,7 +211,7 @@ Everything else about a cast is up to you: it reinterprets bytes, and you promis
 
 ## Atomics, fences and volatile
 
-Atomic operations are methods on `*T`, each one an unsafe operation. The ordering is written as a literal `Ordering::` variant. It cannot be passed in a variable:
+Atomic operations are methods on `*T`, each one an unsafe operation. (For shared counters, [`AtomicRef`](/book/concurrency/) does the same without `unsafe`.) The ordering is written as a literal `Ordering::` variant. It cannot be passed in a variable:
 
 ```kursal
 use std::io::stdout;
@@ -240,6 +240,49 @@ fn main() {
 ```
 
 This program runs on one thread on purpose, to show the operations. The repository's [`examples/atomics`](https://github.com/kursionlabs/kursal/tree/main/examples/atomics) is the two-thread program, with its reasoning. An ordering has to fit the operation: a load rejects `Release`, with `atomic load does not support ordering release`. Volatile is for memory the C compiler must not remove or merge accesses to, and not a way to share data between threads.
+
+## A value in the frame, without `alloca`
+
+When all you want is a value that lives for one call, `alloca` plus a raw reference is more than you need. `FrameAllocator::with` puts the value in its own stack frame and lends your closure the root `@` and a `Ref` to it. When the closure returns, it moves the value out and ends the root. The caller mints the brand, and the value may be linear. It needs no allocator and no `unsafe`:
+
+```kursal
+use std::cap::Tag!;
+use std::fmt::Write;
+use std::frame::FrameAllocator;
+use std::io::stdout;
+
+fn main() {
+    let exists 'k. (brand, owner) = Tag!::fresh();
+    let (total, steps) = FrameAllocator::with(0u32, brand, owner, @|@tag, at| -> u32 {
+        var n = 1u32;
+        while n <= 10u32 {
+            at.set(@tag, at.copy(&tag) + n);
+            n = n + 1u32;
+        }
+        n - 1u32
+    });
+    f"{total} {steps}\n".write(stdout()).dispose().ignore();
+}
+```
+
+```text
+55 10
+```
+
+`total` is the value taken back out of the frame, and `steps` is what the closure returned.
+
+## Memory has types
+
+Memory is typed, as in C. An access through a `*T` has to address an object of type `T`, or a field of exactly that type inside one. You do not read a `u64` through an `*f64`. The C backend relies on it, because it compiles with C's type-based alias analysis, so a mismatched access can read a stale value or lose a write. Heap memory follows the same rule: once part of a block holds a `T`, it is accessed as a `T`, or as bytes, until the block is freed.
+
+Bytes are the exception. A `*u8` or `*i8` may read or write any byte of any live object, as a C character type may, and with these obligations:
+
+- Bytes written into an object have to form a valid value of its type before it is next read as that type. For a type that is not `Copy`, they have to do so before its storage is freed.
+- Reading the bytes of an object that holds a linear value moves the value out. Those bytes must be written exactly once into a vacant object of the same type, since copying them twice duplicates the value and dropping them loses it.
+
+No new check enforces this. It is part of what you promise at an `unsafe` operation, and the [contract](#the-contract) below lists the rest.
+
+Two smaller things belong here. `unsafe p.offset(n)` is C's `p + n`, and the result has to stay inside the block or one past its end. And `f64::sqrt` and `f32::sqrt` are correctly rounded and need no `extern`.
 
 ## The contract
 

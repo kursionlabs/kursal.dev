@@ -121,6 +121,10 @@ fn main() -> u32 {
 backend: the entry demo::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error!]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
 ```
 
+## Standard output
+
+All output through `stdout()` goes into one buffer that the runtime keeps for the whole program, shared by every thread, so bytes appear in the order they were written. On a terminal the buffer is flushed at every newline, and before the program reads standard input, so a prompt shows before the program waits. Redirected to a file or a pipe it is flushed when full and at the end. `stderr()` is not buffered at all.
+
 ## Files are modules
 
 Every `.kur` file under the source root is a module, named by its path. `src/text/shout.kur` is the module `text::shout`. A directory can have a `lib.kur`, which is the module for the directory itself: `src/text/lib.kur` is `text`. The package's own root is `src/lib.kur`. You refer to modules in the current package with the prefix `package::`:

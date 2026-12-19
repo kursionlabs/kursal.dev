@@ -199,7 +199,7 @@ Every integer operation is defined for every pair of operands. No input is undef
 - `-x` means `0 - x`, so negating the smallest value of a signed type gives that same value back.
 - `/` rounds toward zero, so `-7i32 / 2i32` is `-3`. The smallest signed value divided by `-1` wraps to the smallest value.
 - `%` is `x - (x / y) * y`, so it takes the sign of `x`: `-7i32 % 2i32` is `-1`. The smallest signed value `% -1` is `0`.
-- `/` or `%` by zero **traps**: the program stops. It does not produce an error value. The trap happens wherever the operation is evaluated, even when its result is not used.
+- `/` or `%` by zero **traps**: the program stops. It does not produce an error value. The trap happens wherever the operation is evaluated, even when its result is not used. In a program built with `kursal build`, a trap flushes standard output, writes `trap in` and the path of the kursal source that trapped to standard error, and exits with status 132.
 - In `<<` and `>>`, the shift amount is taken modulo N, as a two's-complement value. An amount of N or more, or a negative one, shifts by its low bits: `1u64 << 65u64` is `2` and `1i8 << -1i8` is `-128`.
 - `>>` on a signed type is arithmetic: `-128i8 >> 1i8` is `-64`.
 

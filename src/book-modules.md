@@ -26,6 +26,8 @@ use inventory::stock::Stock! as Store!;    // fine
 use inventory::stock::Stock! as Store;     // the alias Store of Stock! must end with !
 ```
 
+A name that two globs bring in, naming different things, is an error where it is used, not a silent choice of the first: `f is ambiguous: the globs at 1:5 and 2:5 both bring one in; import the one meant by name`. Import the one you mean by name and the clash is gone. Two packages in one build cannot share a name either, and a package may not take the name of the toolchain's own `core`.
+
 ## Packages
 
 A manifest is checked when it is read, before its sources or dependencies are. A `[dependencies.NAME]` table has exactly one key, `path`: the dependency's directory, or its `kur.toml`, relative to the manifest. An executable needs an `entry`, and a library may not have one. Any other key is rejected:

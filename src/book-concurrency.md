@@ -198,6 +198,97 @@ total: 2000
 
 Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`guarded.dispose`) can happen only after both threads are done. `mutex(value)` is a function, not a method of the type, and it also returns a linear `Guarded!` that only its `dispose` consumes, so a value put in a lock comes back out unless the program parks it, which counts as divergence. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
 
+## Atomics without `unsafe`
+
+A counter that threads bump needs no lock if the hardware can do it in one step. `AtomicRef[T, 'k]` is a value that lives in a domain's arena, and any token of that domain may change it atomically, so one shared lend of the domain is enough. There is no raw pointer and no `unsafe`:
+
+```kursal
+use std::arena::Domain!;
+use std::atomic::{AtomicRef, ACQUIRE, RELAXED, RELEASE};
+use std::fmt::Write;
+use std::io::stdout;
+use std::process::hash_seed;
+
+fn main() {
+    var exists 'k. cx = Domain!::new(hash_seed());
+    let count = AtomicRef::new(@cx, 0u32);
+    let before = count.fetch_add(&cx, 5u32, RELAXED);
+    count.store(&cx, count.load(&cx, ACQUIRE) + 1u32, RELEASE);
+    let now = count.load(&cx, ACQUIRE);
+    cx.dispose();
+    f"{before} {now}\n".write(stdout()).dispose().ignore();
+}
+```
+
+```text
+0 6
+```
+
+The methods are `new`, `load`, `store`, `swap`, `compare_exchange`, which returns the value it saw and whether it won, and `fetch_add`, `fetch_sub`, `fetch_and`, `fetch_or` and `fetch_xor`. The memory orderings are ordinary values: `RELAXED`, `ACQUIRE`, `RELEASE`, `ACQ_REL` and `SEQ_CST`. An ordering that C11 does not allow for the operation does not compile. A load cannot release, and the compiler says so as a missing instance:
+
+<!-- kursal-prelude
+use std::arena::Domain!;
+use std::atomic::{AtomicRef, RELEASE};
+use std::process::hash_seed;
+-->
+```kursal
+fn main() {
+    var exists 'k. cx = Domain!::new(hash_seed());
+    let count = AtomicRef::new(@cx, 0u32);
+    let now = count.load(&cx, RELEASE);
+    cx.dispose();
+}
+```
+
+```text
+lib.kur:7:15: no instance of LoadOrder[u32, Release]
+  7 |     let now = count.load(&cx, RELEASE);
+    |               ^
+```
+
+The older, raw form, with `unsafe` methods on `*T`, is in [the unsafe chapter](/book/unsafe/).
+
+## Sharing a node by a count
+
+Splitting a capability needs to know, when the code is written, how many readers there will be. When the number is only known at run time, share the node by a count instead. `std::sync::shared(node)` puts the root in a counted cell, and `share.&share()` makes another share. A share only reads, and it is a read context, so `r.copy(&share)` works through it. Each share is linear and has to be released:
+
+```kursal
+use std::arena::Arena!;
+use std::fmt::Write;
+use std::io::stdout;
+use std::process::{hash_seed, trap};
+use std::sync::shared;
+
+fn main() {
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    let r = arena.@alloc(@tag, 7u32);
+    let first = shared(tag);
+    let second = first.&share();
+    let a = r.copy(&first);
+    let b = r.copy(&second);
+    // Only the last release gives the root back, with the cell's block.
+    match first.release() {
+        Some(back) => trap(),
+        None => {},
+    }
+    match second.release() {
+        Some(back) => {
+            let (tag, block) = back;
+            block.dispose();
+            arena.dispose(tag);
+        }
+        None => trap(),
+    }
+    f"{a + b}\n".write(stdout()).dispose().ignore();
+}
+```
+
+```text
+14
+```
+
+`release()` returns `Some` only for the last share, and then it hands back the node, so the owner can still end it. `try_unique()` takes the node back early when no other share is left. An owner that holds a share of its own cell is rejected as a cycle. Together with a lock, a share gives what a reference-counted, locked cell gives elsewhere: many holders, one value, and an end that is checked.
+
 ## What this says, and what it does not
 
 For safe code, the claim is this: a thread receives values by move or capabilities by move, and safe code has no shared mutable access without a capability. What the project does not claim is freedom from data races for programs that use raw pointers or atomics across threads. Those are unsafe obligations, as in chapter 15, and the [`examples/atomics`](https://github.com/kursionlabs/kursal/tree/main/examples/atomics) program shows how one is written down. The Lean proof mentioned in the guide covers a single-threaded core. Atomics are outside it.

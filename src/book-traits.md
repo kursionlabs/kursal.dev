@@ -247,6 +247,62 @@ lib.kur:11:1: overlapping instances of Describe: (u32) and (T)
      | ^
 ```
 
+## Instances are chosen by their inputs
+
+A trait's inputs, the parameters before `->`, choose its instance. Its outputs, the parameters after `->`, follow from them. That is what makes overlap simple to judge: two instances overlap when their inputs can match, whatever their outputs are.
+
+When one input really has several answers, make the parameter an input too, with no arrow, and name it at the call. Keep `->` for an output the inputs determine:
+
+```kursal
+use std::fmt::Write;
+use std::io::stdout;
+
+// Both parameters are inputs: the result type helps choose.
+forall T, O.
+trait Conv {
+    fn conv(x: T) -> O;
+}
+instance Conv[u32, u64] { fn conv(x: u32) -> u64 { x as u64 } }
+instance Conv[u32, u8] { fn conv(x: u32) -> u8 { x as u8 } }
+
+// An output determined by the input: one instance per input.
+forall T -> O.
+trait Widen {
+    fn widen(x: T) -> O;
+}
+instance Widen[u32 -> u64] { fn widen(x: u32) -> u64 { x as u64 } }
+
+fn main() {
+    let a: u8 = Conv[u32, u8]::conv(300u32);
+    let b = Widen::widen(7u32);
+    f"{a} {b}\n".write(stdout()).dispose().ignore();
+}
+```
+
+```text
+44 7
+```
+
+Declare `Widen` with an arrow and give it two instances for `u32`, and the instances overlap, because only the input counts:
+
+```kursal
+forall T -> O.
+trait Widen {
+    fn widen(x: T) -> O;
+}
+instance Widen[u32 -> u64] { fn widen(x: u32) -> u64 { x as u64 } }
+instance Widen[u32 -> u8] { fn widen(x: u32) -> u8 { x as u8 } }
+fn main() {}
+```
+
+```text
+lib.kur:6:1: overlapping instances of Widen: (u32, u8) and (u32, u64)
+  6 | instance Widen[u32 -> u8] { fn widen(x: u32) -> u8 { x as u8 } }
+    | ^
+```
+
+An output has to follow from the inputs or the instance's premises. `instance Widen[T -> O]` for any `O` is rejected with `instance of Widen: output parameter O does not follow from its inputs or premises`. And an instance belongs in the package that declares the trait, or the package of its first argument's type, so you cannot add `Ord` for another package's type: `an instance of Ord belongs in the package that declares Ord or its first argument's type`.
+
 ## Check by hand
 
 For each call of a generic function, its `where` premises are either your own premises or have an instance you can find. For each dotted trait call, the trait is imported, and you can name the one instance it picks.
