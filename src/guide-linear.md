@@ -39,8 +39,8 @@ fn main() {
     } else {
         close(b);
     }
-    let mut h = open(3);
-    let mut i = 0u32;
+    var h = open(3);
+    var i = 0u32;
     while i < 2 {
         close(h);
         h = open(4 + i as u64);

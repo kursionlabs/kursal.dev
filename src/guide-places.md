@@ -23,7 +23,7 @@ and every call site threads it through, `let (h, before) = tell_threaded(h);`. T
 Write `&` or `@` before a parameter name and the caller lends its own value for the duration of the call. The two modes differ in what the callee may do:
 
 - `&h` lends `h` **shared**. The callee only reads it. Any binding can be lent this way.
-- `@h` lends `h` **exclusively**. The callee may change it, or take it apart and put another value back. What the caller lends has to be a `let mut`, since a plain `let` never changes once bound, which is why `main` below binds `h` with `let mut`.
+- `@h` lends `h` **exclusively**. The callee may change it, or take it apart and put another value back. What the caller lends has to be a `var`, since a plain `let` never changes once bound, which is why `main` below binds `h` with `var`.
 
 The mode written at the call is the mode the parameter declares:
 
@@ -64,7 +64,7 @@ fn advance(@h: Handle!, n: u64) {
 
 fn main() {
     let h = open(7);
-    let mut (h, before) = tell_threaded(h);
+    var (h, before) = tell_threaded(h);
     advance(@h, 5);
     advance(@h, 2);
     let after = tell(&h);
@@ -102,7 +102,7 @@ Returning a lend is not possible. `-> &Handle!` is a syntax error. And `&x` is a
 Lending a `let` exclusively is refused, because an exclusive lend may change what it lends. With `let (h, before) = ...` in `main`:
 
 ```
-lib.kur:38:18: h is not mutable; a place lent @ must be a `let mut`
+lib.kur:38:18: h is not mutable; a place lent @ must be a `var`
   38 |     advance(@h, 5);
      |                  ^
 ```

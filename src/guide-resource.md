@@ -56,7 +56,7 @@ use std::io::stdout;
 use package::counter::new_counter;
 
 fn main() {
-    let mut exists 'r. (owner, view, exclusive) = new_counter(10);
+    var exists 'r. (owner, view, exclusive) = new_counter(10);
     view.write(@exclusive, 32);
     let exists 'a, 'b. (left, right, split) = exclusive.split();
     let a = view.read(&left);

@@ -95,7 +95,7 @@ fn read_on_thread(node: Tag!['k, 'q], at: Ref[u32, 'k]) -> Thread![(u32, Tag!['k
 }
 
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = arena.@alloc(@tag, 40u32);
     let b = arena.@alloc(@tag, 2u32);
     // The writer splits into two readers, one per thread.
@@ -152,10 +152,10 @@ use std::thread::{spawn, Thread!};
 
 forall 'm, 'p, 'k.
 fn count(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k], times: u32) -> Tag!['m, 'p] {
-    let mut i = 0u32;
+    var i = 0u32;
     while i < times {
         let (taken, held) = lock.lock(&node);
-        let mut tag = taken;
+        var tag = taken;
         total.set(@tag, total.copy(&tag) + 1u64);
         held.discharge(tag);
         i = i + 1u32;
@@ -183,7 +183,7 @@ fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!
 }
 
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let total = arena.@alloc(@tag, 0u64);
     let exists 'm. (lock, owner, guarded) = mutex(tag);
     let (seen, tag) = run(lock, owner, guarded, total);

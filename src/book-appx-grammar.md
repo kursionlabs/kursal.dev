@@ -112,7 +112,7 @@ path        = NAME { "::" NAME } ;
 
 ```ebnf
 block       = "{" { statement } [ expr ] "}" ;              (* the bare expression last is the value *)
-statement   = "let" [ "mut" ] [ "exists" brands ] pattern [ ":" type ] "=" expr ";"
+statement   = ( "let" | "var" ) [ "exists" brands ] pattern [ ":" type ] "=" expr ";"
             | const
             | block_like [ ";" ]          (* without ";" right before "}", it is the tail, except while and for *)
             | "unsafe" "*" unary "=" expr ";"               (* a store through a raw pointer *)
@@ -127,7 +127,7 @@ place       = ( NAME | "self" ) { "." NAME | TUPLE_INDEX } ; (* other left sides
 
 ```ebnf
 pattern     = NAME
-            | "self"                                        (* let mut self = self; *)
+            | "self"                                        (* var self = self; *)
             | "_"
             | "(" ")"
             | "(" pattern "," list(pattern) ")"             (* a one-element tuple is (p,) *)
@@ -222,7 +222,7 @@ Each case below was built, and each is rejected after parsing with the message s
 | `fn f(&mut x: u32)` | ``an exclusive lend is written `@`, not `&mut` `` |
 | `let t = &(a + 1u32);` | ``a temporary `&(e)` is lent only as a call argument`` |
 | `bump(@(a + 1u32))` | `a temporary is lent shared only: &(e)` |
-| `bump(@a)` with `let a = ...` | ``a is not mutable; a place lent @ must be a `let mut` `` |
+| `bump(@a)` with `let a = ...` | ``a is not mutable; a place lent @ must be a `var` `` |
 | `#[inline(never)]` before a struct, or before a trait method | ``` `#[inline(never)]` goes before a function with a body ``` |
 | `#[cold]` | ``` unknown attribute `cold` ``` |
 | `#[inline(sometimes)]` | ``` the attribute `inline` is written `#[inline(never)]` or `#[inline(always)]` ``` |

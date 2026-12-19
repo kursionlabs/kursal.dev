@@ -12,7 +12,7 @@ The repository's greeting program reads a line from standard input. Its length i
 ## Read the input
 
 ```kursal
-let mut input = stdin();
+var input = stdin();
 let read = input.@read_line();
 match input.finish() {
     Ok(ahead) => ahead.dispose(),
@@ -24,14 +24,14 @@ let line = match read? {
 };
 ```
 
-`stdin()` makes a reader of standard input (it cannot fail), and `read_line` needs it as a `let mut` because it is lent `@`. `finish` gives standard input back, along with any bytes the reader fetched past the line, which this program has no use for and frees. The reader is finished before `read?` is checked, so an error can't leave it unconsumed.
+`stdin()` makes a reader of standard input (it cannot fail), and `read_line` needs it as a `var` because it is lent `@`. `finish` gives standard input back, along with any bytes the reader fetched past the line, which this program has no use for and frees. The reader is finished before `read?` is checked, so an error can't leave it unconsumed.
 
 An I/O error and end of input mean different things. The `?` returns an I/O error from the enclosing function. On success, the `match` either takes the buffer holding the line or makes an empty one at end of input. After this, both paths have produced exactly one owned value called `line`.
 
 ## Transfer, lend, release
 
 ```kursal
-let mut name = capitalize(line);
+var name = capitalize(line);
 let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
 name.dispose();
 printed
@@ -48,7 +48,7 @@ Delete the `name.dispose()` line and the compiler rejects the program, because a
 From outside it is a simple exchange: a buffer in, a buffer out. Inside, the function has to look at the input one byte at a time. This is the line that opens it:
 
 ```kursal
-let mut exists 'open1. (tag, bytes, open) = name.open();
+var exists 'open1. (tag, bytes, open) = name.open();
 ```
 
 Read the three names left to right. The `tag` is permission to read. The `bytes` view says where to read. The `open` value lets the function put the owner back together. The name `'open1` ties those three together for this particular opening, so if the function opened a second buffer, the first buffer's tag would be the wrong one for the second view.

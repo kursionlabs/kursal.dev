@@ -53,7 +53,7 @@ fn greeting() -> Str['static] {
 }
 
 fn main() {
-    let mut exists 'a. (c, ticket) = open_counter();
+    var exists 'a. (c, ticket) = open_counter();
     punch(@c, ticket);
     punch(@c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
     let n = close(c);
@@ -71,7 +71,7 @@ The pieces:
 - `forall 'k.` introduces a brand parameter, just as `forall T.` introduces a type parameter. Brand arguments go in the same square brackets as type arguments: `Counter!['k]`.
 - `Brand['k]` is the brand's **witness**, a value that is `Copy`, takes no bytes, and grants nothing by itself. A struct that holds one is how a value carries the brand.
 - `fresh()` makes a new brand, and it comes **sealed**: its type is `exists 'k. Brand['k]`.
-- `exists 'k. T` is a type for "some brand, which I won't name". `pack 'k. value` builds one. `let exists 'k. b = fresh();` opens it under a name of your own, here inside `open_counter`, and `let mut exists 'a. (c, ticket) = open_counter();` does the same in `main`. It is a `let mut exists` because `c` is lent `@` afterwards.
+- `exists 'k. T` is a type for "some brand, which I won't name". `pack 'k. value` builds one. `let exists 'k. b = fresh();` opens it under a name of your own, here inside `open_counter`, and `var exists 'a. (c, ticket) = open_counter();` does the same in `main`. It is a `var exists` because `c` is lent `@` afterwards.
 
 A brand names a domain, such as a region of memory or another resource, so the checker can tell two values apart. It says nothing about how long anything lives.
 
@@ -124,8 +124,8 @@ fn greeting() -> Str['static] {
 -->
 ```kursal
 fn main() {
-    let mut exists 'a. (c1, t1) = open_counter();
-    let mut exists 'b. (c2, t2) = open_counter();
+    var exists 'a. (c1, t1) = open_counter();
+    var exists 'b. (c2, t2) = open_counter();
     punch(@c1, t2);   // t2 is a ticket of c2's brand
     let n = close(c1) + close(c2);
 }
@@ -140,8 +140,8 @@ lib.kur:43:5: brand mismatch: Ticket['b] and Ticket['a]; 'b was opened at 42:5, 
 (The numbers count the declarations above `greeting`, which precede this `main`.) The message says where each brand was opened. That is why every opening has to use a new name, and why you cannot open a second brand called `'a` while the first is in scope:
 
 ```text
-lib.kur:42:5: let mut exists 'a reuses a brand already in scope
-  42 |     let mut exists 'a. (c2, t2) = open_counter();
+lib.kur:42:5: var exists 'a reuses a brand already in scope
+  42 |     var exists 'a. (c2, t2) = open_counter();
      |     ^
 ```
 
@@ -190,7 +190,7 @@ fn record_all(@sink: S, a: Reading['k], b: Reading['k]) -> () {
 
 fn main() {
     let exists 'k. b: Brand['k] = fresh();
-    let mut m = Meter!.{ total: 0, marker: b };
+    var m = Meter!.{ total: 0, marker: b };
     record_all(@m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
     let { total, marker } = m;
     f"{total}\n".write(stdout()).dispose().ignore();
@@ -203,7 +203,7 @@ fn main() {
 
 ## Rules for names
 
-- Every opening (`let exists` or `let mut exists`) and every `exists` binder is a **new** name: never `'static`, a brand parameter, an earlier opening still in scope, or an enclosing binder. One name then means one brand inside a function, which is what lets the messages say where each was opened. `forall 'k. fn rewrap(t: Ticket['k]) -> exists 'k. Ticket['k]` is rejected at the binder with `exists binder 'k shadows a brand in scope`, and `exists 'k, 'k. ...` with `an exists type repeats a binder`.
+- Every opening (`let exists` or `var exists`) and every `exists` binder is a **new** name: never `'static`, a brand parameter, an earlier opening still in scope, or an enclosing binder. One name then means one brand inside a function, which is what lets the messages say where each was opened. `forall 'k. fn rewrap(t: Ticket['k]) -> exists 'k. Ticket['k]` is rejected at the binder with `exists binder 'k shadows a brand in scope`, and `exists 'k, 'k. ...` with `an exists type repeats a binder`.
 - `exists` appears only in a result type.
 - A function value's type (`fn(..) -> R`) quantifies no brands. Using a function as a value fixes its brands once.
 - **A closure cannot mention a brand that its own block opened.** The closure may run later, or on another thread, and nothing in its type could say which brand it means:

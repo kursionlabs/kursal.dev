@@ -26,9 +26,9 @@ forall 'k. exposed struct Node { id: u64, next: Option[Ref[Node['k], 'k]] }
 // Any node of the tree, the root included, lets `walk` read; only the root writes.
 forall 'k, 'q.
 fn walk(&view: Tag!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
-    let mut here = at;
-    let mut sum = 0u64;
-    let mut i = 0u32;
+    var here = at;
+    var sum = 0u64;
+    var i = 0u32;
     while i < steps {
         let node = here.copy(&view);
         sum = sum + node.id;
@@ -42,7 +42,7 @@ fn walk(&view: Tag!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
 }
 
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = arena.@alloc(@tag, Node.{ id: 1, next: Option::None });
     let b = arena.@alloc(@tag, Node.{ id: 2, next: Option::Some.(a) });
     a.set(@tag, Node.{ id: 1, next: Option::Some.(b) });
@@ -53,7 +53,7 @@ fn main() {
     let from_b = walk(&right, b, 3);
 
     // Join: both readers go back through the receipt, and the writer is back.
-    let mut tag = split.discharge((left, right));
+    var tag = split.discharge((left, right));
     a.set(@tag, Node.{ id: 10, next: Option::Some.(b) });
     let after = walk(&tag, a, 1);
     arena.dispose(tag);
@@ -67,7 +67,7 @@ The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads t
 
 ## What the checker refuses
 
-Writing through a reader has no way to type-check. With the split bound by `let mut exists` and a write `a.set(@left, ...)` between the walks:
+Writing through a reader has no way to type-check. With the split bound by `var exists` and a write `a.set(@left, ...)` between the walks:
 
 ```
 lib.kur:35:5: no instance of Mutate[Tag!['k, 'l], 'k, _]

@@ -124,7 +124,7 @@ use inventory::Item;
 use inventory::stock::Stock! as Store!;   // an alias of a linear type keeps the `!`
 
 fn main() {
-    let mut s = Store!::new();
+    var s = Store!::new();
     s = s.add(Item.{ id: 1, qty: 5 });
     s = s.add(Item.{ id: 2, qty: 7 });
     let total = s.@total();

@@ -144,8 +144,8 @@ use std::fmt::Write;
 
 /// A line of `n` exclamation marks.
 fn exclaim(n: usize) -> Buffer! {
-    let mut out = Buffer!::new();
-    let mut i = 0usize;
+    var out = Buffer!::new();
+    var i = 0usize;
     while i < n {
         out = out.write_byte(b'!');
         i = i + 1;

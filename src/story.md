@@ -42,4 +42,4 @@ That is how KURS, the core language, and kursal, the surface language, came to b
 
 The measure we keep coming back to is whether a person can look at a function and tell, easily, whether the checker will accept it. When a feature would make that depend on far-away code, it is a reason to cut the feature. That is why the `!` is visible, why lends are judged at the call site, and why a struct's shape can only be built inside its own module unless it is `exposed`.
 
-kursal hasn't had a 1.0. Expect breaking changes. The `!` naming landed on 2026-11-16. Later, lends became shared `&` and exclusive `@` with `let mut` (2026-11-30), and the capability tokens became the single `Tag!` (2026-12-02). The [status list](/compiler/#status) has the honest list of what works and what doesn't.
+kursal hasn't had a 1.0. Expect breaking changes. The `!` naming landed on 2026-11-16. Later, lends became shared `&` and exclusive `@` with `var` (2026-11-30), and the capability tokens became the single `Tag!` (2026-12-02). The [status list](/compiler/#status) has the honest list of what works and what doesn't.

@@ -3,7 +3,7 @@ layout = "page.html"
 section = "book"
 title = "Bindings and control flow"
 eyebrow = "Book · Part 1 · Chapter 3"
-intro = "let and let mut, functions, if as an expression, one kind of loop, and the type of something that never returns."
+intro = "let and var, functions, if as an expression, one kind of loop, and the type of something that never returns."
 permalink = "/book/bindings/"
 +++
 
@@ -27,7 +27,7 @@ fn classify(n: u32) -> u32 {
 
 // The first divisor of n above 1, by an early return from a loop.
 fn smallest_factor(n: u32) -> u32 {
-    let mut d = 2u32;
+    var d = 2u32;
     while d * d <= n {
         if n % d == 0 {
             return d;
@@ -47,8 +47,8 @@ fn checked_half(n: u32) -> u32 {
 
 fn main() {
     const STEP: u32 = 7;
-    let mut total = 0u32;
-    let mut i = 0u32;
+    var total = 0u32;
+    var i = 0u32;
     while i < LIMIT {
         total = total + classify(i);
         i = i + STEP;
@@ -64,9 +64,9 @@ fn main() {
 27 big 15 7 5
 ```
 
-## let and let mut
+## let and var
 
-`let` makes a binding that never changes once it is bound. `let mut` makes one that can. You assign with `=` to a `let mut`, to a field of one (`p.x = 1`), or to a tuple element (`(p.0).1 = 1`). A `let mut` is also what you can **lend exclusively**: writing `@` before a name, as in `@sr` in chapter 1 or `for x in @it` in chapter 10, hands the value to a call that may change it, so the name has to be a `let mut`. A plain `&` lends a place to be read only, and works on any binding (chapter 12).
+`let` makes a binding that never changes once it is bound. `var` makes one that can. You assign with `=` to a `var`, to a field of one (`p.x = 1`), or to a tuple element (`(p.0).1 = 1`). A `var` is also what you can **lend exclusively**: writing `@` before a name, as in `@sr` in chapter 1 or `for x in @it` in chapter 10, hands the value to a call that may change it, so the name has to be a `var`. A plain `&` lends a place to be read only, and works on any binding (chapter 12).
 
 ```kursal
 fn main() {
@@ -81,7 +81,7 @@ lib.kur:3:5: count is not mutable
     |     ^
 ```
 
-There is no `+=` or other compound assignment, so write `count = count + 1`. Function parameters are immutable in the same way. What you can do is shadow one: `let n = n * 2;` makes a new `n`, and `let mut n = n;` makes one you can assign to or lend exclusively. The same `let mut x = x;` works for every name that is not mutable: a parameter, a method's `self` (`let mut self = self;`), and the name a `for` binds. Shadowing works for any name and the old binding is simply out of reach afterwards, which is why the program above can have two `x`.
+There is no `+=` or other compound assignment, so write `count = count + 1`. Function parameters are immutable in the same way. What you can do is shadow one: `let n = n * 2;` makes a new `n`, and `var n = n;` makes one you can assign to or lend exclusively. The same `var x = x;` works for every name that is not mutable: a parameter, a method's `self` (`var self = self;`), and the name a `for` binds. Shadowing works for any name and the old binding is simply out of reach afterwards, which is why the program above can have two `x`.
 
 Lending a plain `let` exclusively is an error:
 
@@ -98,14 +98,14 @@ fn main() {
 ```
 
 ```text
-lib.kur:6:15: r is not mutable; a place lent @ must be a `let mut`
+lib.kur:6:15: r is not mutable; a place lent @ must be a `var`
   6 |     for i in @r {
     |               ^
 ```
 
-Write `let mut r = range(1, 4);` and it prints `1 2 3 `. A parameter lent `@` (`@x: T`, or `@self` in chapter 5) can be lent on as it is. A parameter taken by value, `self` included, cannot, so bind it with `let mut` first.
+Write `var r = range(1, 4);` and it prints `1 2 3 `. A parameter lent `@` (`@x: T`, or `@self` in chapter 5) can be lent on as it is. A parameter taken by value, `self` included, cannot, so bind it with `var` first.
 
-A `let` can also take a pattern: a name, `_`, a tuple `(a, b)`, an array `[a, b, c]`, or a struct pattern `{ x, y: py, ..rest }`. Chapter 4 covers the last. `let mut` takes the same patterns, and every name it binds is mutable: `let mut (a, b) = pair;`, `let mut [first, second] = xs;`, `let mut { x, ..rest } = p;`.
+A `let` can also take a pattern: a name, `_`, a tuple `(a, b)`, an array `[a, b, c]`, or a struct pattern `{ x, y: py, ..rest }`. Chapter 4 covers the last. `var` takes the same patterns, and every name it binds is mutable: `var (a, b) = pair;`, `var [first, second] = xs;`, `var { x, ..rest } = p;`.
 
 ## Functions
 
@@ -132,8 +132,8 @@ use std::io::stdout;
 
 // The sum of the odd numbers up to `limit`, stopping at the first multiple of 7 above 10.
 fn odd_sum(limit: u32) -> u32 {
-    let mut total = 0u32;
-    let mut i = 0u32;
+    var total = 0u32;
+    var i = 0u32;
     while i < limit {
         i = i + 1;
         if i % 2 == 0 {
@@ -213,6 +213,6 @@ The second call writes to standard error, so only `7` is on standard output, and
 
 ## Check by hand
 
-For each function, every `return` and the block's last expression have the declared result type. Each name you assign to or lend with `@` is a `let mut`, or a parameter that is itself lent `@`.
+For each function, every `return` and the block's last expression have the declared result type. Each name you assign to or lend with `@` is a `var`, or a parameter that is itself lent `@`.
 
 Next: [Structs, enums and match →](/book/shapes/)

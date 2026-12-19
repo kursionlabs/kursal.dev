@@ -70,9 +70,9 @@ fn first_row_only(t: Ticket!) -> u32 {
 
 fn main() {
     // A loop that consumes `current` puts a fresh one back before it repeats.
-    let mut current = issue(1);
-    let mut total = 0u32;
-    let mut i = 0u32;
+    var current = issue(1);
+    var total = 0u32;
+    var i = 0u32;
     while i < 3 {
         total = total + redeem(current);
         current = issue(total + 1);
@@ -170,7 +170,7 @@ fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
 ```kursal
 fn main() {
     let t = issue(1);
-    let mut i = 0u32;
+    var i = 0u32;
     while i < 3 {
         redeem(t);
         i = i + 1;
@@ -195,8 +195,8 @@ fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
 -->
 ```kursal
 fn main() {
-    let mut b = issue(0);
-    let mut i = 0u32;
+    var b = issue(0);
+    var i = 0u32;
     while i < 3 {
         if i == 1 {
             let n = redeem(b);
@@ -219,7 +219,7 @@ Some quieter ways to leak a value are also caught:
 
 - `let _ = issue(1);` is rejected: a pattern cannot discard a linear value. Bind it and consume it.
 - `issue(1);` as a statement is rejected: cannot discard a linear expression result; bind or consume it.
-- `t = issue(2);` over a `let mut t` that still holds a ticket is rejected: `cannot overwrite live linear value 't'`.
+- `t = issue(2);` over a `var t` that still holds a ticket is rejected: `cannot overwrite live linear value 't'`.
 - A struct pattern that leaves out a linear field is rejected for the same reason as `let _`.
 
 ## Linear values spread

@@ -35,13 +35,13 @@ instance Iterate[Countdown -> u32] {
 }
 
 fn main() {
-    let mut c = Countdown.{ n: 3 };
+    var c = Countdown.{ n: 3 };
     for x in @c {
         f"{x}...".write(stdout()).dispose().ignore();
     }
     f"liftoff\n".write(stdout()).dispose().ignore();
-    let mut total = 0usize;
-    let mut r = range(1, 5);
+    var total = 0usize;
+    var r = range(1, 5);
     for i in @r {
         total = total + i;
     }
@@ -56,7 +56,7 @@ sum 1..5 = 10
 
 `for x in @it { body }` calls `next` on the iterator again and again, and runs the body for each `Some(x)`, until it gets `None`. It is a `while` loop around a `match` on what `next` returns, written once. The standard library's `Iterate` trait is how it knows what to call: an instance `Iterate[I -> T]` says that iterating an `I` produces items of type `T`, the determined parameter from chapter 7. An instance writes two methods: `next`, and `fold`, which runs a closure over every item. An iterator with no loop of its own hands `fold` to `fold_by_next`, as above, and the standard iterators bring their own loops. `range(1, 5)` is an iterator over `usize` that stops before its end.
 
-The `@` matters. A `for` **lends** its iterator exclusively, because `next` takes it by `@`. The iterator has to be a place you can lend that way, a `let mut`, and when the loop ends it still holds the exhausted iterator. Leave the `@` off and the compiler tells you:
+The `@` matters. A `for` **lends** its iterator exclusively, because `next` takes it by `@`. The iterator has to be a place you can lend that way, a `var`, and when the loop ends it still holds the exhausted iterator. Leave the `@` off and the compiler tells you:
 
 ```text
 lib.kur:4:5: a for loop lends its iterator: `for x in @it`
@@ -64,7 +64,7 @@ lib.kur:4:5: a for loop lends its iterator: `for x in @it`
     |     ^
 ```
 
-The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `@` in the body, write `let mut i = i;` first. Leave early with `break`, start the next pass with `continue`, or leave the function with `return`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
+The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `@` in the body, write `var i = i;` first. Leave early with `break`, start the next pass with `continue`, or leave the function with `return`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
 
 The `@it: Countdown` parameter in `next` is a **lent** parameter: the function may change `it` and the caller gets the change back. Part 2 covers lending in full.
 
@@ -118,6 +118,6 @@ lib.kur:5:8: no instance of Format[Point, Output!, ()]
 
 ## Check by hand
 
-For a `for`, the type after `in @` is a `let mut` with an `Iterate` instance. For each `{x}` in an f-string, the type of `x` has a `Format` instance, or it is linear and written `{&x}`.
+For a `for`, the type after `in @` is a `var` with an `Iterate` instance. For each `{x}` in an f-string, the type of `x` has a `Format` instance, or it is linear and written `{&x}`.
 
 Next: [Modules, packages and encapsulation →](/book/modules/)

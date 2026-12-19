@@ -17,7 +17,7 @@ use      export   module   struct   tuple    enum     fn       extern   impl
 trait    instance const    forall   where    as       exposed  unsafe   closure
 exists   foreach  of       in       for      while    break    continue if
 else     match
-let      mut      return   pack     true     false    self     _
+let      var      return   pack     true     false    self     _
 type     premise
 ```
 
@@ -25,7 +25,7 @@ type     premise
   ``lib.kur:1:1: `module` is a reserved keyword``, and as a name (`let module = 1u32;`) it is a
   syntax error.
 - `self` is a keyword, not a name. It can only be a method's first parameter (`self`, `&self`,
-  `@self`, `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `let mut self = self;`.
+  `@self`, `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `var self = self;`.
 - `_` is the wildcard. It can be a pattern (`let _ = ...`), the last match arm (`_ =>`), a binder in
   a case (`Rect(w, _)`), an inferred type argument in an expression (`first[_, u8](7u32, 1)`; not in a
   type annotation), or an unnamed place slot in a function type (`&_: C`).
@@ -66,7 +66,7 @@ and a `pack` value extend as far right as they can: `|x: u32| x + 1 * 2` is `|x|
 
 **`&` and `@` lend.** The prefix `&` (a shared lend) and `@` (an exclusive lend) are accepted only as a call argument (`f(&x)`), on a method call's
 receiver (`x.&m()`), as a match scrutinee (`match &x`), after `for x in`, and as an f-string's `{&x}`.
-The root of a `@` lend must be a `let mut`, otherwise ``a is not mutable; a place lent @must be a `let mut` ``. An argument to an `&` parameter may also be a temporary Copy value: `&7u32`, `&"text"`, `&(a + 1u32)`. Anywhere else a temporary gets ``a temporary `&(e)` is lent only as a call argument``. Elsewhere, the compiler gives ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` ``.
+The root of a `@` lend must be a `var`, otherwise ``a is not mutable; a place lent @ must be a `var` ``. An argument to an `&` parameter may also be a temporary Copy value: `&7u32`, `&"text"`, `&(a + 1u32)`. Anywhere else a temporary gets ``a temporary `&(e)` is lent only as a call argument``. Elsewhere, the compiler gives ``& lends a place only as a call argument `f(&x)` or a match scrutinee `match &x`; a receiver is lent on the dot, `x.&m()` ``.
 A lend in parentheses is no receiver: `(&x).m()` and `(unsafe &*p).m()` are rejected. Write
 `x.&m()` (or `x.@m()`) and `T::m(unsafe &*p)`.
 

@@ -28,7 +28,7 @@ use std::process::hash_seed;
 
 fn main() {
     // An arena and the one Exclusive! capability of its fresh brand 'k.
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     // A Ref is Copy and grants nothing; each access shows the capability.
     let a = arena.@alloc(@tag, 10u32);
     let b = arena.@alloc(@tag, 20u32);
@@ -65,9 +65,9 @@ use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = arena.@alloc(@tag, 10u32);
-    let mut exists 'l, 'r. (left, right, split) = tag.split();
+    var exists 'l, 'r. (left, right, split) = tag.split();
     a.set(@left, 1u32);
     arena.dispose(split.discharge((left, right)));
 }
@@ -87,7 +87,7 @@ use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let exists 'l, 'r. (left, right, split) = tag.split();
     arena.dispose(split.discharge((right, left)));
 }
@@ -119,7 +119,7 @@ fn total(&cx: C, a: Ref[u32, 'k], b: Ref[u32, 'k]) -> u32 {
 }
 
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = arena.@alloc(@tag, 1u32);
     let b = arena.@alloc(@tag, 2u32);
     let before = total(&tag, a, b);
@@ -147,7 +147,7 @@ use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let a = arena.@alloc(@tag, 10u32);
     let brand = a.into_parts().1;
     arena.dispose(Tag!.{ marker: brand, node: brand });

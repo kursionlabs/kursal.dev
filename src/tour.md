@@ -76,7 +76,7 @@ fn main() -> Result[(), Error!] {
     print("What's your name?\n")?;
     // `stdin` reads through the C library's buffer; `finish` ends the
     // reader. The end of the input is an empty name.
-    let mut input = stdin();
+    var input = stdin();
     let read = input.@read_line();
     match input.finish() {
         Ok(ahead) => ahead.dispose(),
@@ -86,7 +86,7 @@ fn main() -> Result[(), Error!] {
         Some(line) => line,
         None => Buffer!::new(),
     };
-    let mut name = capitalize(line);
+    var name = capitalize(line);
     let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
     name.dispose();
     printed

@@ -76,11 +76,11 @@ A closure that captures nothing is still an ordinary value you can bind: `let tw
 
 A closure captures the local variables it mentions. A value that is Copy is captured by copy, and a linear value is **moved in**. Moving a linear value into a closure makes the closure itself linear, and it then has to be called, or handed on, exactly once.
 
-A closure holds its own value of what it captures, a copy or the value moved in, so it cannot change the original. Assigning to a captured name, or lending it, is rejected, even when the name is a `let mut`:
+A closure holds its own value of what it captures, a copy or the value moved in, so it cannot change the original. Assigning to a captured name, or lending it, is rejected, even when the name is a `var`:
 
 ```kursal
 fn main() {
-    let mut total = 0u32;
+    var total = 0u32;
     let add = |x: u32| { total = total + x; };
     add(1);
 }
@@ -161,7 +161,7 @@ A closure passed by value holds its own copy of what it captures, so it cannot c
 use std::io::stdout;
 
 fn each(n: u32, @f: closure(u32) -> ()) {
-    let mut i = 0u32;
+    var i = 0u32;
     while i < n {
         f(i);
         i = i + 1;
@@ -169,7 +169,7 @@ fn each(n: u32, @f: closure(u32) -> ()) {
 }
 
 fn main() {
-    let mut total = 0u32;
+    var total = 0u32;
     each(4, @|i| { total = total + i; });
     f"{total}\n".write(stdout()).dispose().ignore();
 }
@@ -179,7 +179,7 @@ fn main() {
 6
 ```
 
-What the closure captures is lent along with it and given back when the call returns. So the callee may call it any number of times, with no `Copy[Env]` to name, and the body may assign what it captures: a capture it changes has to be a `let mut`. Inside `each`, the lent parameter can only be called, lent on to another call, or captured by another lent closure. A lent closure is also written at the call, never bound. The standard library takes lent closures where it makes sense: `update` on a collection, `Mutex::update`, `each` on a map, and `sort_by` take one, while iterator adapters and `fold` still take closures by value.
+What the closure captures is lent along with it and given back when the call returns. So the callee may call it any number of times, with no `Copy[Env]` to name, and the body may assign what it captures: a capture it changes has to be a `var`. Inside `each`, the lent parameter can only be called, lent on to another call, or captured by another lent closure. A lent closure is also written at the call, never bound. The standard library takes lent closures where it makes sense: `update` on a collection, `Mutex::update`, `each` on a map, and `sort_by` take one, while iterator adapters and `fold` still take closures by value.
 
 ## What is not here
 

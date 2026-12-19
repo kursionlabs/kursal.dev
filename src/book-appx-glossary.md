@@ -28,7 +28,7 @@ returns one, `exists 'k. Brand['k]`, and so does any constructor that makes a ne
 **Pack.** `pack 'k. value` builds an `exists 'k. T` from a value whose type mentions `'k`, hiding the
 brand.
 
-**Opening.** `let exists 'k. x = e;`, or `let mut exists 'k. x = e;` when what it binds will be lent
+**Opening.** `let exists 'k. x = e;`, or `var exists 'k. x = e;` when what it binds will be lent
 `@`, names the brand of a package and binds its value. Each opening and each `exists` binder must be a
 new name: not `'static`, not a brand parameter, not an earlier opening still in scope, not an
 enclosing binder. That is how messages can say where each brand was opened.
@@ -79,7 +79,7 @@ or assigned.
 **Lend.** Hand a place to a call for the length of that call, so the callee can use it and the
 caller has it back afterwards. `&x` lends it shared: the callee only reads it, and any binding can be
 lent this way (`f(&x)`, `x.&m()`, `match &x`, `{&x}` in an f-string). `@x` lends it exclusively:
-the callee may also change it, and its root must be a `let mut` (`f(@x)`, `x.@m()`,
+the callee may also change it, and its root must be a `var` (`f(@x)`, `x.@m()`,
 `match @x`, `for v in @it`). A lend is not a reference. It cannot be stored, returned or
 captured.
 
@@ -88,8 +88,8 @@ captured.
 shared one is only read. From an exclusive one the function may move the value out, as long as a
 value is back before it returns.
 
-**let mut.** A binding that can be assigned and lent `@`. A `let`, a parameter taken by value or
-by `&` (`self` included) and a `for` binder cannot be. `let mut x = x;` makes one from any of them.
+**var.** A binding that can be assigned and lent `@`. A `let`, a parameter taken by value or
+by `&` (`self` included) and a `for` binder cannot be. `var x = x;` makes one from any of them.
 
 **Capture.** A local that a closure or `foreach` body mentions. A closure copies a `Copy` capture and
 moves a linear one in, which makes the closure linear. Neither body can assign or lend what it

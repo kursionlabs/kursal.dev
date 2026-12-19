@@ -28,7 +28,7 @@ fn advance(@h: Handle!, n: u64) {
 }
 
 fn pick(h: Handle!, first: bool) -> u64 {
-    let mut h = h;
+    var h = h;
     if first {
         close(h)
     } else {
@@ -81,7 +81,7 @@ fn step8::pick(%a_h: step8::Handle!, %a_first: bool) -> u64 {
 }
 ```
 
-Read it as a flowchart. A function is a set of blocks, and the blocks are connected by `branch` and `jump`. Linearity shows up as the handle being `load`ed out of its place; loading a linear value empties the place (loading a copyable one does not). `let mut h = h;` moves the parameter out of `h#7` into a place of its own, `h#9`, which `advance` can be lent. The lend's mode is in `advance`'s signature, `fn step8::advance(@h: step8::Handle!, %a_n: u64) -> unit`, where `h` is a place parameter rather than a value. At `join15`, both paths have to agree that `h#7` and `h#9` are empty, and the block's header says so: `state { empty &h#7; empty &h#9; }`.
+Read it as a flowchart. A function is a set of blocks, and the blocks are connected by `branch` and `jump`. Linearity shows up as the handle being `load`ed out of its place; loading a linear value empties the place (loading a copyable one does not). `var h = h;` moves the parameter out of `h#7` into a place of its own, `h#9`, which `advance` can be lent. The lend's mode is in `advance`'s signature, `fn step8::advance(@h: step8::Handle!, %a_n: u64) -> unit`, where `h` is a place parameter rather than a value. At `join15`, both paths have to agree that `h#7` and `h#9` are empty, and the block's header says so: `state { empty &h#7; empty &h#9; }`.
 
 That header is what the checker uses. **A block's header is its whole contract.** To check a block you need its instructions, its own header, the signatures of the functions it calls and the headers of the blocks it jumps to. Not the rest of the function.
 

@@ -38,8 +38,8 @@ impl Counter {
 }
 
 fn main() {
-    let mut a = Counter::new();
-    let mut b = Counter::with_step(5);
+    var a = Counter::new();
+    var b = Counter::with_step(5);
     a.@tick();
     a.@tick();
     b.@tick();
@@ -77,7 +77,7 @@ impl Counter {
 -->
 ```kursal
 fn main() {
-    let mut a = Counter::new();
+    var a = Counter::new();
     a.tick();
 }
 ```
@@ -90,7 +90,7 @@ lib.kur:9:5: tick takes its receiver by @
 
 That mark is the point. When you read `a.tick()` you cannot tell whether `a` will change, so the language makes you write `a.@tick()` when it will. The call and the method's signature are all you need to judge it.
 
-Lending with `@` requires a `let mut`. `a.@tick()` is accepted only because `a` is a `let mut`. With `let a = Counter::new();` the compiler stops at the lend:
+Lending with `@` requires a `var`. `a.@tick()` is accepted only because `a` is a `var`. With `let a = Counter::new();` the compiler stops at the lend:
 
 <!-- kursal-prelude
 struct Counter { count: u32, step: u32 }
@@ -108,12 +108,12 @@ fn main() {
 ```
 
 ```text
-lib.kur:9:5: a is not mutable; a place lent @ must be a `let mut`
+lib.kur:9:5: a is not mutable; a place lent @ must be a `var`
   9 |     a.@tick();
     |     ^
 ```
 
-A shared `a.&peek()` works on any binding, a plain `let` included. A `let` never changes once it is bound. Neither does a receiver taken by value: inside a method that takes `self`, calling a `@self` method on it needs a `let mut` first. `let mut self = self;` makes one, as `let mut x = x;` does for any parameter, and then `self.@tick();` lends it.
+A shared `a.&peek()` works on any binding, a plain `let` included. A `let` never changes once it is bound. Neither does a receiver taken by value: inside a method that takes `self`, calling a `@self` method on it needs a `var` first. `var self = self;` makes one, as `var x = x;` does for any parameter, and then `self.@tick();` lends it.
 
 There is no reference type. `&` and `@` appear at a call to say "lend this", and in a signature to say "this parameter is lent". Chapter 12 returns to it.
 

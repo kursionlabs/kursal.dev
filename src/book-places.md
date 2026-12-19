@@ -12,7 +12,7 @@ Part 1 used `&` and `@` without the whole story: `a.@tick()` in chapter 5, and `
 A lend has one of two modes:
 
 - `&x` lends `x` **shared**. The callee only reads it. Any binding can be lent this way.
-- `@x` lends `x` **exclusively**. The callee may read it, change it, or move a value out of it and put another back. Its root has to be a `let mut`.
+- `@x` lends `x` **exclusively**. The callee may read it, change it, or move a value out of it and put another back. Its root has to be a `var`.
 
 Neither is a type. There is no `&T` to store, return or put in a struct. The mode appears in a signature, to say how a parameter is lent, and at a call, to say what is being lent; the two must agree.
 
@@ -57,13 +57,13 @@ fn bump_twice(@c: Counter) -> u32 {
 }
 
 fn main() {
-    let mut a = Counter.{ n: 0 };
+    var a = Counter.{ n: 0 };
     let one = a.@tick();          // lend `a` exclusively to a `@self` method
     let three = bump_twice(@a);   // ... and to an exclusive place parameter
     let six = doubled(&a);            // lend `a` shared
     let seen = a.&value();            // ... and to a `&self` method
-    let mut p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
-    let l = p.left.@tick();       // lend a field of a `let mut`
+    var p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
+    let l = p.left.@tick();       // lend a field of a `var`
     let r = p.right.@tick();
     f"{one} {three} {six} {seen} {l} {r}\n".write(stdout()).dispose().ignore();
 }
@@ -79,7 +79,7 @@ fn main() {
 
 ## What each mode allows
 
-A shared lend needs nothing of the place: a `let`, a by-value parameter and a field of either can all be lent `&`. An exclusive lend needs a place that may change, a `let mut`, an exclusive place parameter, or the binder of a match that lends exclusively (below):
+A shared lend needs nothing of the place: a `let`, a by-value parameter and a field of either can all be lent `&`. An exclusive lend needs a place that may change, a `var`, an exclusive place parameter, or the binder of a match that lends exclusively (below):
 
 <!-- kursal-prelude
 exposed struct Counter { n: u32 }
@@ -93,12 +93,12 @@ fn main() -> i32 {
 ```
 
 ```text
-lib.kur:5:6: a is not mutable; a place lent @ must be a `let mut`
+lib.kur:5:6: a is not mutable; a place lent @ must be a `var`
   5 |     (a.@tick() as i32)
     |      ^
 ```
 
-The line numbers in the failing examples count the declarations each one needs first, `Counter` and its `tick` for most of them, written on one line each. The fix is `let mut a`. A by-value parameter cannot be lent `@` either; ask for `@c: Counter` if the function has to change the caller's value.
+The line numbers in the failing examples count the declarations each one needs first, `Counter` and its `tick` for most of them, written on one line each. The fix is `var a`. A by-value parameter cannot be lent `@` either; ask for `@c: Counter` if the function has to change the caller's value.
 
 Inside the callee, a shared place parameter stays read only. It cannot be assigned, lent `@` or moved out of:
 
@@ -130,7 +130,7 @@ fn doubled(&c: Counter) -> u32 { c.n * 2 }
 -->
 ```kursal
 fn main() -> i32 {
-    let mut a = Counter.{ n: 1 };
+    var a = Counter.{ n: 1 };
     (doubled(@a) as i32)
 }
 ```
@@ -205,7 +205,7 @@ impl Counter { fn tick(@self) -> u32 { self.n = self.n + 1; self.n } }
 -->
 ```kursal
 fn main() -> i32 {
-    let mut a = Counter.{ n: 0 };
+    var a = Counter.{ n: 0 };
     let next = || a.@tick();
     (next() as i32)
 }
@@ -243,7 +243,7 @@ fn swap_token(@s: Slot!, fresh: Token!) -> u32 {
 }
 
 fn main() {
-    let mut slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
+    var slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
     let old = swap_token(@slot, Token!.{ id: 2 });
     let { token, uses } = slot;
     let { id } = token;
@@ -269,7 +269,7 @@ fn take_token(@s: Slot!) -> Token! {
 }
 
 fn main() {
-    let mut slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
+    var slot = Slot!.{ token: Token!.{ id: 1 }, uses: 0 };
     let t = take_token(@slot);
     let { id } = t;
     let { token, uses } = slot;
@@ -309,13 +309,13 @@ impl Counter {
 }
 
 fn main() {
-    let mut a = Counter.{ n: 0 };
+    var a = Counter.{ n: 0 };
     // Each branch of an `if` may lend `a`.
     let x = if a.n == 0 { a.@tick() } else { a.@tick() + 100 };
     // So may both sides of `&&`; the right side lends only when the left is true.
     let both = a.&below(5) && a.&below(3);
     // A match on a lent place: a case's binder is a place too.
-    let mut slot = Option::Some.(Counter.{ n: 7 });
+    var slot = Option::Some.(Counter.{ n: 7 });
     let y = match @slot {
         Some(c) => c.@tick(),
         None => 0,
@@ -334,11 +334,11 @@ fn main() {
 
 `match @slot` lends `slot`, so `c.@tick()` inside the case changed the counter stored in `slot`, and the later by-value match reads 8.
 
-The arms of a shared `match &x` only read `x`, as a function reads an `&` parameter. An arm may not move a linear value out of `x` or its payload (binders and closure captures included), assign `x`, or lend it `@`. Each is an error, for example `'e' is lent shared (&) by the match at 4:5 and cannot be assigned`, and `'e' is lent shared (&) by the match at 5:5 and cannot be lent &mut`. A Copy payload is read as before.
+The arms of a shared `match &x` only read `x`, as a function reads an `&` parameter. An arm may not move a linear value out of `x` or its payload (binders and closure captures included), assign `x`, or lend it `@`. Each is an error, for example `'e' is lent shared (&) by the match at 4:5 and cannot be assigned`, and `'e' is lent shared (&) by the match at 5:5 and cannot be lent @`. A Copy payload is read as before.
 
 ## Patterns, disjoint parts, closures
 
-`let mut` takes the same patterns as `let`, and every name it binds may change. Disjoint parts of one place can be lent in the same call, any number of them. A closure that must change something takes it as a place parameter, written `closure[Env](@_: Counter) -> u32`, and the closure itself is written `|@k| k.@tick()`.
+`var` takes the same patterns as `let`, and every name it binds may change. Disjoint parts of one place can be lent in the same call, any number of them. A closure that must change something takes it as a place parameter, written `closure[Env](@_: Counter) -> u32`, and the closure itself is written `|@k| k.@tick()`.
 
 ```kursal
 use std::io::stdout;
@@ -371,15 +371,15 @@ fn twice(@c: Counter, step: closure[Env](@_: Counter) -> u32) -> u32 {
 }
 
 fn main() {
-    // `let mut` takes `let`'s patterns, and every name it binds may change.
-    let mut (a, b) = (Counter.{ n: 0 }, Counter.{ n: 100 });
-    let mut [c, d] = [Counter.{ n: 5 }, Counter.{ n: 6 }];
+    // `var` takes `let`'s patterns, and every name it binds may change.
+    var (a, b) = (Counter.{ n: 0 }, Counter.{ n: 100 });
+    var [c, d] = [Counter.{ n: 5 }, Counter.{ n: 6 }];
     a.@tick();
     b.@tick();
     c.@tick();
     d.@tick();
     // Disjoint fields of one place may be lent in the same call.
-    let mut t = Trio.{ left: Counter.{ n: 1 }, middle: Counter.{ n: 2 }, right: Counter.{ n: 3 } };
+    var t = Trio.{ left: Counter.{ n: 1 }, middle: Counter.{ n: 2 }, right: Counter.{ n: 3 } };
     let s = add3(@t.left, @t.middle, @t.right);
     let w = twice(@a, |@k| k.@tick());
     f"{a.n} {b.n} {c.n} {d.n} {s} {w}\n".write(stdout()).dispose().ignore();
@@ -406,7 +406,7 @@ fn add(@x: Counter, @y: Counter) -> u32 {
 }
 
 fn main() -> i32 {
-    let mut a = Counter.{ n: 0 };
+    var a = Counter.{ n: 0 };
     (add(@a, @a) as i32)
 }
 ```
@@ -423,6 +423,6 @@ This is the rule the fuzzing story on the [compiler page](/compiler/) mentions. 
 
 ## Check by hand
 
-Every `@x` has a `let mut`, an exclusive place parameter, `@self` or the binder of an exclusive match at its root. Every `&x` lends to a parameter declared `&`. A shared place parameter is only read. Every function that moves an exclusive place parameter out writes it back on every path. No call lends overlapping places unless both lends are shared at a Copy type.
+Every `@x` has a `var`, an exclusive place parameter, `@self` or the binder of an exclusive match at its root. Every `&x` lends to a parameter declared `&`. A shared place parameter is only read. Every function that moves an exclusive place parameter out writes it back on every path. No call lends overlapping places unless both lends are shared at a Copy type.
 
 Next: [Brands and existentials →](/book/brands/)
