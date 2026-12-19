@@ -25,7 +25,7 @@ kursal started from a narrower question: how much of this checking can a person 
 ## What you get
 
 - **Resources you can't forget or reuse.** A type ending in `!` must be used exactly once on every path. A leak and a double close are compile errors, not review comments.
-- **Lending without lifetimes.** A `&` or `&mut` parameter lends your value for one call and must be handed back. You can inspect a resource without giving it up, and there is nothing to infer across function boundaries.
+- **Lending without lifetimes.** A `&` or `@` parameter lends your value for one call and must be handed back. You can inspect a resource without giving it up, and there is nothing to infer across function boundaries.
 - **Sharing you can reason about.** Brands name memory and capabilities grant access. Cyclic graphs and many-readers-then-one-writer are expressible without reference counting, and a stale reference into a structure fails to type-check instead of crashing.
 - **Unsafe code with a stated contract.** Raw memory and C calls carry `unsafe` at the site, with the promise written beside them. A module states its promise once and hides the representation, so safe callers inherit it.
 - **A checker you can read.** Everything lowers to KURS, a small core where each block states its full contract. A separate checker re-verifies the result before C is emitted.

@@ -74,7 +74,7 @@ Nothing checks that a contract is kept. [`lib/std/CONTRACTS.md`](https://github.
 
 ## Check it in your head
 
-Every operation that can break memory carries `unsafe` at its own site, inside an `unsafe fn` too: a raw read or write, any cast but the two safe kinds, a call of an extern function or an `unsafe fn`, an atomic or volatile access, `alloca`, a fence, a lend of a raw pointer's target (`f(unsafe &mut *p)`). That list of sites is what a reviewer audits, and it is a list you can read off the page.
+Every operation that can break memory carries `unsafe` at its own site, inside an `unsafe fn` too: a raw read or write, any cast but the two safe kinds, a call of an extern function or an `unsafe fn`, an atomic or volatile access, `alloca`, a fence, a lend of a raw pointer's target (`f(unsafe @*p)`). That list of sites is what a reviewer audits, and it is a list you can read off the page.
 
 ## What this leaves open
 

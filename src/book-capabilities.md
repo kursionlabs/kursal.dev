@@ -30,9 +30,9 @@ fn main() {
     // An arena and the one Exclusive! capability of its fresh brand 'k.
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
     // A Ref is Copy and grants nothing; each access shows the capability.
-    let a = &mut arena.alloc(&mut tag, 10u32);
-    let b = &mut arena.alloc(&mut tag, 20u32);
-    a.set(&mut tag, a.copy(&tag) + 1u32);   // read with `&tag`, write with `&mut tag`
+    let a = arena.@alloc(@tag, 10u32);
+    let b = arena.@alloc(@tag, 20u32);
+    a.set(@tag, a.copy(&tag) + 1u32);   // read with `&tag`, write with `@tag`
 
     // Split the writer into two readers.
     let exists 'l, 'r. (left, right, split) = tag.split();
@@ -51,7 +51,7 @@ fn main() {
 
 Read it as a protocol.
 
-- `a.copy(&tag)` lends the writer shared, for reading. `a.set(&mut tag, ..)` lends it exclusively, to one call. Without it there is no way to write.
+- `a.copy(&tag)` lends the writer shared, for reading. `a.set(@tag, ..)` lends it exclusively, to one call. Without it there is no way to write.
 - `tag.split()` **consumes** the writer and gives back two readers, `left` and `right`, and a receipt, `split`. A receipt names what is outstanding, and `receipt.discharge(owed)` pays it back; it is the one way past a receipt. Either reader may read. Neither may write.
 - `split.discharge((left, right))` takes the two readers back and gives the writer again. Only then can `arena.dispose(tag)` run.
 
@@ -66,16 +66,16 @@ use std::process::hash_seed;
 ```kursal
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, 10u32);
+    let a = arena.@alloc(@tag, 10u32);
     let mut exists 'l, 'r. (left, right, split) = tag.split();
-    a.set(&mut left, 1u32);
+    a.set(@left, 1u32);
     arena.dispose(split.discharge((left, right)));
 }
 ```
 
 ```text
-lib.kur:7:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
-  7 |     a.set(&mut left, 1u32);
+lib.kur:7:5: no instance of Mutate[Tag!['k, 'l] -> 'k, _]
+  7 |     a.set(@left, 1u32);
     |     ^
 ```
 
@@ -120,8 +120,8 @@ fn total(&cx: C, a: Ref[u32, 'k], b: Ref[u32, 'k]) -> u32 {
 
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, 1u32);
-    let b = &mut arena.alloc(&mut tag, 2u32);
+    let a = arena.@alloc(@tag, 1u32);
+    let b = arena.@alloc(@tag, 2u32);
     let before = total(&tag, a, b);
     let exists 'l, 'r. (left, right, split) = tag.split();
     let during = total(&left, a, b) + total(&right, a, b);
@@ -148,7 +148,7 @@ use std::process::hash_seed;
 ```kursal
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, 10u32);
+    let a = arena.@alloc(@tag, 10u32);
     let brand = a.into_parts().1;
     arena.dispose(Tag!.{ marker: brand, node: brand });
     tag.dispose();

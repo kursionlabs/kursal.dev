@@ -43,9 +43,9 @@ fn walk(&view: Tag!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
 
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, Node.{ id: 1, next: Option::None });
-    let b = &mut arena.alloc(&mut tag, Node.{ id: 2, next: Option::Some.(a) });
-    a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });
+    let a = arena.@alloc(@tag, Node.{ id: 1, next: Option::None });
+    let b = arena.@alloc(@tag, Node.{ id: 2, next: Option::Some.(a) });
+    a.set(@tag, Node.{ id: 1, next: Option::Some.(b) });
 
     // Split: the writer is consumed, and two readers and a receipt come back.
     let exists 'l, 'r. (left, right, split) = tag.split();
@@ -54,7 +54,7 @@ fn main() {
 
     // Join: both readers go back through the receipt, and the writer is back.
     let mut tag = split.discharge((left, right));
-    a.set(&mut tag, Node.{ id: 10, next: Option::Some.(b) });
+    a.set(@tag, Node.{ id: 10, next: Option::Some.(b) });
     let after = walk(&tag, a, 1);
     arena.dispose(tag);
     f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n".write(stdout()).dispose();
@@ -67,11 +67,11 @@ The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads t
 
 ## What the checker refuses
 
-Writing through a reader has no way to type-check. With the split bound by `let mut exists` and a write `a.set(&mut left, ...)` between the walks:
+Writing through a reader has no way to type-check. With the split bound by `let mut exists` and a write `a.set(@left, ...)` between the walks:
 
 ```
 lib.kur:35:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
-  35 |     a.set(&mut left, Node.{ id: 5, next: Option::None });
+  35 |     a.set(@left, Node.{ id: 5, next: Option::None });
      |     ^
 ```
 

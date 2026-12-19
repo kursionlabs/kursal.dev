@@ -67,12 +67,12 @@ fn main() {
 ```
 
 ```text
-lib.kur:3:26: total is captured, and a body cannot assign what it captures; assign it outside, or give a closure a place parameter for it
+lib.kur:3:26: total is captured, and a body cannot assign what it captures; assign it outside, lend the closure to the call, or give a closure a place parameter for it
   3 |     let add = |x: u32| { total = total + x; };
     |                          ^
 ```
 
-Lending it, as in `|| &c.tick()` with the `Counter` of chapter 5, gives `c is captured, and a body cannot lend what it captures; lend it outside, or give a closure a place parameter for it`. Make the change outside the closure, have the closure return the new value, or give the closure a place parameter (chapter 12).
+Lending it, as in `|| c.&tick()` with the `Counter` of chapter 5, gives `c is captured, and a body cannot lend what it captures; lend it outside, or give a closure a place parameter for it`. Make the change outside the closure, have the closure return the new value, or give the closure a place parameter (chapter 12).
 
 ## Two kinds of function value
 

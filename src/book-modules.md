@@ -82,7 +82,7 @@ impl Stock! {
         Stock!.{ total: total + item.qty, log: Record.{ entries: log.entries + 1 } }
     }
 
-    fn total(&mut self) -> u32 {
+    fn total(@self) -> u32 {
         self.total
     }
 
@@ -127,7 +127,7 @@ fn main() {
     let mut s = Store!::new();
     s = s.add(Item.{ id: 1, qty: 5 });
     s = s.add(Item.{ id: 2, qty: 7 });
-    let total = &mut s.total();
+    let total = s.@total();
     let entries = s.close();
     f"{total} units in {entries} entries\n".write(stdout()).dispose();
 }

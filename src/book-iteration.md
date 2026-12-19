@@ -18,7 +18,7 @@ use std::option::Option;
 struct Countdown { n: u32 }
 
 instance Iterate[Countdown -> u32] {
-    fn next(&mut it: Countdown) -> Option[u32] {
+    fn next(@it: Countdown) -> Option[u32] {
         if it.n == 0 {
             Option::None
         } else {
@@ -31,13 +31,13 @@ instance Iterate[Countdown -> u32] {
 
 fn main() {
     let mut c = Countdown.{ n: 3 };
-    for x in &mut c {
+    for x in @c {
         f"{x}...".write(stdout()).dispose();
     }
     f"liftoff\n".write(stdout()).dispose();
     let mut total = 0usize;
     let mut r = range(1, 5);
-    for i in &mut r {
+    for i in @r {
         total = total + i;
     }
     f"sum 1..5 = {total}\n".write(stdout()).dispose();
@@ -49,19 +49,19 @@ fn main() {
 sum 1..5 = 10
 ```
 
-`for x in &mut it { body }` calls `next` on the iterator again and again, and runs the body for each `Some(x)`, until it gets `None`. It is a `while` loop around a `match` on what `next` returns, written once. The standard library's `Iterate` trait is how it knows what to call: an instance `Iterate[I -> T]` says that iterating an `I` produces items of type `T`, the determined parameter from chapter 7. `range(1, 5)` is an iterator over `usize` that stops before its end.
+`for x in @it { body }` calls `next` on the iterator again and again, and runs the body for each `Some(x)`, until it gets `None`. It is a `while` loop around a `match` on what `next` returns, written once. The standard library's `Iterate` trait is how it knows what to call: an instance `Iterate[I -> T]` says that iterating an `I` produces items of type `T`, the determined parameter from chapter 7. `range(1, 5)` is an iterator over `usize` that stops before its end.
 
-The `&mut` matters. A `for` **lends** its iterator exclusively, because `next` takes it by `&mut`. The iterator has to be a place you can lend that way, a `let mut`, and when the loop ends it still holds the exhausted iterator. Leave the `&mut` off and the compiler tells you:
+The `@` matters. A `for` **lends** its iterator exclusively, because `next` takes it by `@`. The iterator has to be a place you can lend that way, a `let mut`, and when the loop ends it still holds the exhausted iterator. Leave the `@` off and the compiler tells you:
 
 ```text
-lib.kur:4:5: a for loop lends its iterator: `for x in &mut it`
+lib.kur:4:5: a for loop lends its iterator: `for x in @it`
   4 |     for i in range(1, 5) {
     |     ^
 ```
 
-The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `&mut` in the body, write `let mut i = i;` first. Leave early with `break`, start the next pass with `continue`, or leave the function with `return`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
+The binder is a single name, with no patterns, and the body has type `()`. The binder is not mutable: to change it or lend it `@` in the body, write `let mut i = i;` first. Leave early with `break`, start the next pass with `continue`, or leave the function with `return`. You only need to import `Iterate` to write an instance of it, and the `for` itself needs no import.
 
-The `&mut it: Countdown` parameter in `next` is a **lent** parameter: the function may change `it` and the caller gets the change back. Part 2 covers lending in full.
+The `@it: Countdown` parameter in `next` is a **lent** parameter: the function may change `it` and the caller gets the change back. Part 2 covers lending in full.
 
 ## f-strings
 
@@ -113,6 +113,6 @@ lib.kur:5:8: no instance of Format[Point, Output!, ()]
 
 ## Check by hand
 
-For a `for`, the type after `in &mut` is a `let mut` with an `Iterate` instance. For each `{x}` in an f-string, the type of `x` has a `Format` instance, or it is linear and written `{&x}`.
+For a `for`, the type after `in @` is a `let mut` with an `Iterate` instance. For each `{x}` in an f-string, the type of `x` has a `Format` instance, or it is linear and written `{&x}`.
 
 Next: [Modules, packages and encapsulation →](/book/modules/)

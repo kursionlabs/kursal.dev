@@ -96,8 +96,8 @@ fn read_on_thread(node: Tag!['k, 'q], at: Ref[u32, 'k]) -> Thread![(u32, Tag!['k
 
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, 40u32);
-    let b = &mut arena.alloc(&mut tag, 2u32);
+    let a = arena.@alloc(@tag, 40u32);
+    let b = arena.@alloc(@tag, 2u32);
     // The writer splits into two readers, one per thread.
     let exists 'l, 'r. (left, right, split) = tag.split();
     let tl = read_on_thread(left, a);
@@ -156,7 +156,7 @@ fn count(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k
     while i < times {
         let (taken, held) = lock.lock(&node);
         let mut tag = taken;
-        total.set(&mut tag, total.copy(&tag) + 1u64);
+        total.set(@tag, total.copy(&tag) + 1u64);
         held.discharge(tag);
         i = i + 1u32;
     }
@@ -177,14 +177,14 @@ fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!
     let ta = start(lock, left, total);
     let tb = start(lock, right, total);
     let owner = top.discharge((ta.join(), tb.join()));
-    let seen = lock.update(&owner, |&mut tag| -> u64 { total.copy(&tag) });
+    let seen = lock.update(&owner, |@tag| -> u64 { total.copy(&tag) });
     let (tag, held) = lock.lock(&owner);
     (seen, guarded.dispose(owner, tag, held))
 }
 
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let total = &mut arena.alloc(&mut tag, 0u64);
+    let total = arena.@alloc(@tag, 0u64);
     let exists 'm. (lock, owner, guarded) = Mutex::new(tag);
     let (seen, tag) = run(lock, owner, guarded, total);
     arena.dispose(tag);

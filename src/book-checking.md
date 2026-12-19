@@ -11,7 +11,7 @@ The earlier chapters each ended with a short check by hand. This chapter says wh
 
 ## Local checking
 
-A function is checked from its own body and the **signatures** of what it calls, never their bodies. A call to `swap_token(&mut slot, t)` is checked against `(&mut s: Slot!, fresh: Token!) -> u32`: `slot` has to be a `let mut` and full, `t` is consumed, and `slot` is full again afterwards. Whatever `swap_token` does inside was checked once, when `swap_token` itself was checked.
+A function is checked from its own body and the **signatures** of what it calls, never their bodies. A call to `swap_token(@slot, t)` is checked against `(@s: Slot!, fresh: Token!) -> u32`: `slot` has to be a `let mut` and full, `t` is consumed, and `slot` is full again afterwards. Whatever `swap_token` does inside was checked once, when `swap_token` itself was checked.
 
 That is what lets you read code the way the checker does. Changing a function's body can never break a caller, and changing its signature is the only thing that can.
 
@@ -56,7 +56,7 @@ lib.kur:11:18: type argument must satisfy Copy
 
 The compiler reads your program in a front end: parsing, name resolution, type inference, and lowering to a small core language called KURS. A separate checker then checks the KURS against the core rules **before any C is written**. KURS makes control flow, evaluation order and each block's place state explicit, and the checker works on that and nothing else.
 
-The front end is meant to reject a bad program first, with a message about your source. The core checker is a second line of defence, independent of the front end. Compiler testing counts "the front end accepted it and the checker rejected it" as a bug, and that is how holes like the `f(&mut x, &mut x)` overlap of chapter 12 were found.
+The front end is meant to reject a bad program first, with a message about your source. The core checker is a second line of defence, independent of the front end. Compiler testing counts "the front end accepted it and the checker rejected it" as a bug, and that is how holes like the `f(@x, @x)` overlap of chapter 12 were found.
 
 You can run the stages yourself. For the `swap_token` program of chapter 12, in a package directory `kursdemo` whose package is also named `kursdemo`:
 

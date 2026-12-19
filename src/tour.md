@@ -10,7 +10,7 @@ permalink = "/tour/"
 
 This is a reading guide, not a grammar. Every snippet is from, or reduced directly from, a program in the [examples directory](https://github.com/kursionlabs/kursal/tree/main/examples), so you can open the whole file. For why the resource rules look the way they do, read [the ideas](/ideas/).
 
-If you know C, Rust, or an ML-family language, most of this will look familiar. The unfamiliar parts are `!` on linear types, `&` and `&mut` on lent parameters, and `'k` brands. They're called out as they come up.
+If you know C, Rust, or an ML-family language, most of this will look familiar. The unfamiliar parts are `!` on linear types, `&` and `@` on lent parameters, and `'k` brands. They're called out as they come up.
 
 <h2 id="functions-and-expressions">Functions and expressions</h2>
 
@@ -49,7 +49,7 @@ A linear type's declaration and every use of its name end in `!`, as in `Buffer!
 
 <h2 id="places-and-capabilities">Lending places</h2>
 
-An `&` or `&mut` parameter receives the caller's place for the duration of a call, to read or to change. The [counter example](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/examples/counter/lib.kur) updates a caller's `Counter` through `&mut counter` and returns a value from it. Larger programs use a branded capability as the place parameter. The compiler lends `&mut cx` to every function that changes one arena, and `&cx` to those that only read it.
+An `&` or `@` parameter receives the caller's place for the duration of a call, to read or to change. The [counter example](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/examples/counter/lib.kur) updates a caller's `Counter` through `@counter` and returns a value from it. Larger programs use a branded capability as the place parameter. The compiler lends `@cx` to every function that changes one arena, and `&cx` to those that only read it.
 
 `Ref[T, 'k]` is a copyable description of storage in domain `'k`, and the matching capability authorizes access. The [graph example](https://github.com/kursionlabs/kursal/tree/main/examples/graph) keeps cyclic nodes and edges as arena references, then switches from exclusive building to shared reading. The [graph walkthrough](/walkthroughs/graph/) goes through it step by step.
 
@@ -77,7 +77,7 @@ fn main() -> Result[(), Error] {
     // `stdin` reads through the C library's buffer; `finish` ends the
     // reader. The end of the input is an empty name.
     let mut input = stdin();
-    let read = &mut input.read_line();
+    let read = input.@read_line();
     match input.finish() {
         Ok(ahead) => ahead.dispose(),
         Err(e) => (),

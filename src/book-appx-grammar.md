@@ -74,7 +74,8 @@ variant     = NAME [ "(" type { "," type } [ "," ] ")" ] ;
 
 fn_decl     = [ "unsafe" ] "fn" NAME "(" params ")" [ "->" type ] ( ";" | block ) ;                 (* ";" only in a trait, or in an extern: elsewhere "a function needs a body" (later) *)
 params      = [ param { "," param } [ "," ] ] ;             (* "self" only as the first *)
-param       = [ "&" | "&mut" ] ( "self" [ ":" type ] | NAME ":" ptype ) ;
+lend        = "&" | "@" ;                                   (* "&mut" is an error: "an exclusive lend is written `@`, not `&mut`" *)
+param       = [ lend ] ( "self" [ ":" type ] | NAME ":" ptype ) ;
               (* a trait's or instance's method writes "self: T": "parameter self needs a type" (later) *)
 
 extern      = "extern" STRING "fn" NAME "(" params ")" [ "->" type ] ";" ;
@@ -99,7 +100,7 @@ type        = path [ "[" type_args "]" ]                    (* Counter!['k], Opt
                                                                without written pointers: (later) *)
 ptype       = type
             | "closure" "(" list(slot) ")" "->" type ;      (* environment left unnamed: parameters only *)
-slot        = ( "&" | "&mut" ) ( NAME | "_" ) ":" type                   (* a place slot *)
+slot        = lend ( NAME | "_" ) ":" type                   (* a place slot *)
             | ptype ;
 type_args   = targ { "," targ } [ "->" targ { "," targ } ] [ "," ] ;
 targ        = BRAND | "_" | type ;                          (* "_" outside an expression's path: (later) *)
@@ -149,7 +150,7 @@ expr        = block_like
 
 block_like  = block
             | "if" or_expr block [ "else" ( block | if_expr ) ]
-            | "match" or_expr "{" { arm } [ "_" "=>" expr [ "," ] ] "}"   (* the "_" arm is last *)
+            | "match" [ lend ] or_expr "{" { arm } [ "_" "=>" expr [ "," ] ] "}"   (* the "_" arm is last *)
             | "while" or_expr block
             | "for" NAME "in" or_expr block
             | "foreach" NAME [ ":" NAME ] "of" or_expr block ;
@@ -160,7 +161,7 @@ case        = lit [ "..=" lit ]
 lit         = [ "-" ] ( INT | BYTE ) ;
 
 closure     = ( "||" | "|" [ cparam { "," cparam } [ "," ] ] "|" ) ( "->" type block | expr ) ;
-cparam      = [ "&" | "&mut" ] NAME [ ":" ptype ] ;
+cparam      = [ lend ] NAME [ ":" ptype ] ;
 
 or_expr     = and_expr { "||" and_expr } ;
 and_expr    = cmp_expr { "&&" cmp_expr } ;
@@ -172,11 +173,13 @@ shift_expr  = add_expr { ( "<<" | ">>" ) add_expr } ;
 add_expr    = mul_expr { ( "+" | "-" ) mul_expr } ;
 mul_expr    = cast_expr { ( "*" | "/" | "%" ) cast_expr } ;
 cast_expr   = unary { "as" type } ;
-unary       = ( "-" | "!" | "*" | "&" [ "mut" ] | "unsafe" ) unary
-              (* "&" outside a lend position, "(&x).m()", and "&(e)" other than as a call
+unary       = ( "-" | "!" | "*" | lend | "unsafe" ) unary   (* "&x", "@x.f", "@*p" *)
+              (* a lend outside a lend position, "(&x).m()", and "&(e)" other than as a call
                  argument: (later) *)
             | postfix ;
-postfix     = atom { "." NAME | TUPLE_INDEX | "(" list(expr) ")" | "?" } ;
+postfix     = atom { "." NAME | "." lend NAME "(" list(expr) ")" | TUPLE_INDEX | "(" list(expr) ")" | "?" } ;
+              (* "a.@tick()", "a.&peek()": a method call lends its receiver on the dot; the mark
+                 binds the receiver just before it, and must be followed by a call *)
               (* a TUPLE_INDEX never follows another directly *)
 atom        = INT | FLOAT | BYTE | STRING | FSTRING | "true" | "false"
             | "(" ")" | "(" expr ")" | "(" expr "," list(expr) ")"
@@ -213,18 +216,20 @@ Each case below was built, and each is rejected after parsing with the message s
 | `const ORIGIN: Point = Point.{ x: 0 };` | `not a constant expression` |
 | `[u8; LIMIT as usize]` | `an array length cannot use arithmetic on usize or isize` |
 | `enum E {}` | `enum E has no variant; an enum has at least one` |
-| `let r = &a;` | ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` `` |
-| `let r = &mut a;` | ``&mut lends a place only as a call argument `f(&mut x)`, a receiver `&mut x.m()` or a match scrutinee `match &mut x` `` |
+| `let r = &a;` | ``& lends a place only as a call argument `f(&x)` or a match scrutinee `match &x`; a receiver is lent on the dot, `x.&m()` `` |
+| `let r = @a;` | ``@ lends a place only as a call argument `f(@x)` or a match scrutinee `match @x`; a receiver is lent on the dot, `x.@m()` `` |
+| `@a.tick()` | ``a receiver is lent on the dot: `x.@m()`, not `@x.m()` `` |
+| `fn f(&mut x: u32)` | ``an exclusive lend is written `@`, not `&mut` `` |
 | `let t = &(a + 1u32);` | ``a temporary `&(e)` is lent only as a call argument`` |
-| `bump(&mut (a + 1u32))` | `a temporary is lent shared only: &(e)` |
-| `bump(&mut a)` with `let a = ...` | ``a is not mutable; a place lent &mut must be a `let mut` `` |
+| `bump(@(a + 1u32))` | `a temporary is lent shared only: &(e)` |
+| `bump(@a)` with `let a = ...` | ``a is not mutable; a place lent @ must be a `let mut` `` |
 | `#[inline(never)]` before a struct, or before a trait method | ``` `#[inline(never)]` goes before a function with a body ``` |
 | `#[cold]` | ``` unknown attribute `cold` ``` |
 | `#[inline(sometimes)]` | ``` the attribute `inline` is written `#[inline(never)]` or `#[inline(always)]` ``` |
 | `#[inline(never)] #[inline(always)]` | ``` the attribute `inline` is written twice ``` |
 | `forall R, T where Clock[R, T].` with `forall Self -> T. trait Clock` | `trait Clock takes 1 argument after ->, got 0` |
 | `forall T where Pick[T].` on a trait method | `method pick may take its own parameters, but no premise but Copy on them` |
-| `(&mut a).tick()`, `(unsafe &*c).tick()` | `a lend in parentheses is no receiver: ...` |
+| `(@a).tick()`, `(unsafe &*c).tick()` | `a lend in parentheses is no receiver: ...` |
 | `f.(1)` with `f` a function | ``` `f` is not a tuple or an enum variant; write `f(...)` ``` |
 | `Option::Some(x)` as a call | ``` `Option::Some` is a constructor; write `Option::Some.(...)` ``` |
 | `exists 'k, 'k. ...`, a binder that shadows, an unused binder | `an exists type repeats a binder`, `exists binder 'k shadows a brand in scope`, `type formation: existential brand binder is unused` |

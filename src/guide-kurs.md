@@ -22,7 +22,7 @@ fn close(h: Handle!) -> u64 {
     pos
 }
 
-fn advance(&mut h: Handle!, n: u64) {
+fn advance(@h: Handle!, n: u64) {
     let { id, pos } = h;
     h = Handle!.{ id, pos: pos + n };
 }
@@ -32,7 +32,7 @@ fn pick(h: Handle!, first: bool) -> u64 {
     if first {
         close(h)
     } else {
-        advance(&mut h, 1);
+        advance(@h, 1);
         close(h)
     }
 }
@@ -81,7 +81,7 @@ fn step8::pick(%a_h: step8::Handle!, %a_first: bool) -> u64 {
 }
 ```
 
-Read it as a flowchart. A function is a set of blocks, and the blocks are connected by `branch` and `jump`. Linearity shows up as the handle being `load`ed out of its place; loading a linear value empties the place (loading a copyable one does not). `let mut h = h;` moves the parameter out of `h#7` into a place of its own, `h#9`, which `advance` can be lent. The lend's mode is in `advance`'s signature, `fn step8::advance(&mut h: step8::Handle!, %a_n: u64) -> unit`, where `h` is a place parameter rather than a value. At `join15`, both paths have to agree that `h#7` and `h#9` are empty, and the block's header says so: `state { empty &h#7; empty &h#9; }`.
+Read it as a flowchart. A function is a set of blocks, and the blocks are connected by `branch` and `jump`. Linearity shows up as the handle being `load`ed out of its place; loading a linear value empties the place (loading a copyable one does not). `let mut h = h;` moves the parameter out of `h#7` into a place of its own, `h#9`, which `advance` can be lent. The lend's mode is in `advance`'s signature, `fn step8::advance(@h: step8::Handle!, %a_n: u64) -> unit`, where `h` is a place parameter rather than a value. At `join15`, both paths have to agree that `h#7` and `h#9` are empty, and the block's header says so: `state { empty &h#7; empty &h#9; }`.
 
 That header is what the checker uses. **A block's header is its whole contract.** To check a block you need its instructions, its own header, the signatures of the functions it calls and the headers of the blocks it jumps to. Not the rest of the function.
 
@@ -92,7 +92,7 @@ Each of these edits the KURS that `kursal lower` printed and runs `kursal check`
 - In `b7`, replace the load and the `close` call with `(= %v13 (const u64 0))`. The handle is left in `h#9` while `join15` says it is empty: `step8::pick/b7: holds_linear_contents_assumes`.
 - Delete `&h#9` from `join15`'s `(empty &h#7 &h#9)`. Now `join15` assumes `h#9` still holds a handle, but `b6` jumps there after loading it out: `step8::pick/b6: empty_assumes_full`.
 - Delete `(= %v10 (store &h %v9))` from `advance`. The rebuilt handle `%v9` is never put back, so a linear value is created and never consumed: `step8::advance/entry: linear_value_never_consumed`.
-- In `advance`'s signature, change `(&mut step8::Handle!)` to `(& step8::Handle!)`. A shared place parameter is read only, and `advance` loads the handle out of it: `step8::advance/entry: shared_place_moved`.
+- In `advance`'s signature, change `(@step8::Handle!)` to `(& step8::Handle!)`. A shared place parameter is read only, and `advance` loads the handle out of it: `step8::advance/entry: shared_place_moved`.
 
 These codes are terse because the checker is for a compiler to call. What a user sees are the front end's messages from the earlier steps. The point of this page is that each rule that produced those messages comes down to a check you can do on a short block of text.
 

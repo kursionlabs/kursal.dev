@@ -13,7 +13,7 @@ The repository's greeting program reads a line from standard input. Its length i
 
 ```kursal
 let mut input = stdin();
-let read = &mut input.read_line();
+let read = input.@read_line();
 match input.finish() {
     Ok(ahead) => ahead.dispose(),
     Err(e) => (),
@@ -24,7 +24,7 @@ let line = match read? {
 };
 ```
 
-`stdin()` makes a reader of standard input (it cannot fail), and `read_line` needs it as a `let mut` because it is lent `&mut`. `finish` gives standard input back, along with any bytes the reader fetched past the line, which this program has no use for and frees. The reader is finished before `read?` is checked, so an error can't leave it unconsumed.
+`stdin()` makes a reader of standard input (it cannot fail), and `read_line` needs it as a `let mut` because it is lent `@`. `finish` gives standard input back, along with any bytes the reader fetched past the line, which this program has no use for and frees. The reader is finished before `read?` is checked, so an error can't leave it unconsumed.
 
 An I/O error and end of input mean different things. The `?` returns an I/O error from the enclosing function. On success, the `match` either takes the buffer holding the line or makes an empty one at end of input. After this, both paths have produced exactly one owned value called `line`.
 

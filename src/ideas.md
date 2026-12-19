@@ -17,7 +17,7 @@ Each idea in kursal exists to rule out a specific mistake. Here is what the mist
 | A branch that closes it on one side only | `linear value 'h' remains live on some paths to …` | [Linear types](/guide/linear/) |
 | A callee that keeps a lent value | `lent value 'h' must be restored before return` | [Places](/guide/places/) |
 | The same place lent twice in one call | `'h' overlaps another place the same call lends` | [Places](/guide/places/) |
-| Lending a `let`, or a parameter taken by value, with `&mut` | ``a is not mutable; a place lent &mut must be a `let mut` `` | [Places](/guide/places/) |
+| Lending a `let`, or a parameter taken by value, with `@` | ``a is not mutable; a place lent @must be a `let mut` `` | [Places](/guide/places/) |
 | Lending or assigning, inside a closure, a name it captured | `a is captured, and a body cannot lend what it captures; …` | [Places](/guide/places/) |
 | A stale reference after the container changed | `brand mismatch: 'b and 'a; 'b was opened at 14:5, 'a at 12:5` | [Brands](/guide/graph/) |
 | A write through a read-only capability | `no instance of Mutate[Tag!['k, 'l], 'k, _]` | [Capabilities](/guide/readers/) |
@@ -31,7 +31,7 @@ The write-through-a-reader message is the least friendly one. It means the call 
 
 The ideas aren't a menu. Each one is there because the one before it leaves a gap, and several only work in combination.
 
-**Linear types make places worth having.** Without lending, looking at a linear value means handing it in and getting it back with the answer. `&` lets a function inspect a resource and `&mut` lets it update one, and either way the caller still has it afterwards, so linear values stay practical.
+**Linear types make places worth having.** Without lending, looking at a linear value means handing it in and getting it back with the answer. `&` lets a function inspect a resource and `@` lets it update one, and either way the caller still has it afterwards, so linear values stay practical.
 
 **Linear types are what make capabilities mean something.** The right to write a memory domain, `Exclusive!`, is itself linear. Splitting it into readers consumes it, and the only way to get it back is to discharge each split's receipt with its two readers. If it were an ordinary copyable value, anyone could keep a spare and the rest of the scheme would fall apart.
 

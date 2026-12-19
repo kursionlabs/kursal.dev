@@ -16,7 +16,7 @@ kursal splits the pointer from the authority to use it.
 
 - `Ref[T, 'k]` names a place holding a `T` in a memory domain `'k`. It is copyable, and by itself it grants nothing.
 - `Exclusive!['k]` is the one linear right to write domain `'k`. It reads too. (It is short for `Tag!['k, 'k]`, the root of a tree of capabilities that the [next step](/guide/readers/) uses.)
-- `let mut exists 'k.` opens a **brand**: a fresh `'k` that no other value has. It is `let mut` because `main` lends what it binds exclusively (`&mut arena`, `&mut tag`), and only a `let mut` binding can be lent `&mut`. `let exists` opens one too when nothing it binds is lent `&mut`.
+- `let mut exists 'k.` opens a **brand**: a fresh `'k` that no other value has. It is `let mut` because `main` lends what it binds exclusively (`@arena`, `@tag`), and only a `let mut` binding can be lent `@`. `let exists` opens one too when nothing it binds is lent `@`.
 
 ```kursal
 use std::arena::Arena!;
@@ -53,9 +53,9 @@ fn walk(&tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
 fn main() {
     // A fresh brand 'k, the one capability for it, and an arena in it.
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
-    let a = &mut arena.alloc(&mut tag, Node.{ id: 1, next: Option::None });
-    let b = &mut arena.alloc(&mut tag, Node.{ id: 2, next: Option::Some.(a) });
-    a.set(&mut tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle
+    let a = arena.@alloc(@tag, Node.{ id: 1, next: Option::None });
+    let b = arena.@alloc(@tag, Node.{ id: 2, next: Option::Some.(a) });
+    a.set(@tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle
     walk(&tag, a, 5);
     arena.dispose(tag);
 }

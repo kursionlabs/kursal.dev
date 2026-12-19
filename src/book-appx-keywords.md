@@ -25,7 +25,7 @@ type     premise
   ``lib.kur:1:1: `module` is a reserved keyword``, and as a name (`let module = 1u32;`) it is a
   syntax error.
 - `self` is a keyword, not a name. It can only be a method's first parameter (`self`, `&self`,
-  `&mut self`, `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `let mut self = self;`.
+  `@self`, `self: T`), a path in an expression (`self.n`), or the pattern of a rebinding, `let mut self = self;`.
 - `_` is the wildcard. It can be a pattern (`let _ = ...`), the last match arm (`_ =>`), a binder in
   a case (`Rect(w, _)`), an inferred type argument in an expression (`first[_, u8](7u32, 1)`; not in a
   type annotation), or an unnamed place slot in a function type (`&_: C`).
@@ -42,7 +42,7 @@ type     premise
 |---|---|---|---|
 | 1 | `Path.{ ... }` struct literal, `Path.( ... )` construction | none | `Point.{ x: 1, ..rest }`, `Option::Some.(x)` |
 | 2 | postfix: `.name` field or method, `.N` tuple element, `( ... )` call, `?` | left to right | `half(n)? + 1` is `(half(n)?) + 1`. A `.N` cannot follow another `.N`: write `(p.0).1`, since `p.0.1` is a syntax error |
-| 3 | prefix: `-` negate, `!` not, `*` raw read, `&` shared lend, `&mut` exclusive lend, `unsafe` | right to left (nest) | `-p.x` is `-(p.x)`. `&a.tick()` lends `a` as the receiver of `tick`. `unsafe` covers its operand only: `unsafe f(x)` covers the call |
+| 3 | prefix: `-` negate, `!` not, `*` raw read, `&` shared lend, `@` exclusive lend, `unsafe` | right to left (nest) | `-p.x` is `-(p.x)`. `a.&tick()` lends `a` as the receiver of `tick`. `unsafe` covers its operand only: `unsafe f(x)` covers the call |
 | 4 | `as` Type | left to right | `!0u8 as u32` is `(!0u8) as u32`, which is 255. `x as u8 as u32` is `(x as u8) as u32` |
 | 5 | `*` `/` `%` | left | `100 / 10 / 5` is 2 |
 | 6 | `+` `-` | left | `10 - 3 - 2` is 5 |
@@ -64,11 +64,11 @@ expression. These are block-likes (`{ }`, `if`, `match`, `while`, `for`, `foreac
 is a syntax error, and `1u32 + (if c { 1 } else { 2 })` is fine. A closure body, a `return` value
 and a `pack` value extend as far right as they can: `|x: u32| x + 1 * 2` is `|x| (x + (1 * 2))`.
 
-**`&` and `&mut` lend.** The prefix `&` (a shared lend) and `&mut` (an exclusive lend) are accepted only as a call argument (`f(&x)`), on a method call's
-receiver (`&x.m()`), as a match scrutinee (`match &x`), after `for x in`, and as an f-string's `{&x}`.
-The root of a `&mut` lend must be a `let mut`, otherwise ``a is not mutable; a place lent &mut must be a `let mut` ``. An argument to an `&` parameter may also be a temporary Copy value: `&7u32`, `&"text"`, `&(a + 1u32)`. Anywhere else a temporary gets ``a temporary `&(e)` is lent only as a call argument``. Elsewhere, the compiler gives ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` ``.
+**`&` and `@` lend.** The prefix `&` (a shared lend) and `@` (an exclusive lend) are accepted only as a call argument (`f(&x)`), on a method call's
+receiver (`x.&m()`), as a match scrutinee (`match &x`), after `for x in`, and as an f-string's `{&x}`.
+The root of a `@` lend must be a `let mut`, otherwise ``a is not mutable; a place lent @must be a `let mut` ``. An argument to an `&` parameter may also be a temporary Copy value: `&7u32`, `&"text"`, `&(a + 1u32)`. Anywhere else a temporary gets ``a temporary `&(e)` is lent only as a call argument``. Elsewhere, the compiler gives ``& lends a place only as a call argument `f(&x)`, a receiver `&x.m()` or a match scrutinee `match &x` ``.
 A lend in parentheses is no receiver: `(&x).m()` and `(unsafe &*p).m()` are rejected. Write
-`&x.m()` (or `&mut x.m()`) and `T::m(unsafe &*p)`.
+`x.&m()` (or `x.@m()`) and `T::m(unsafe &*p)`.
 
 **`unsafe` scope.** Because `unsafe` is a prefix operator, `unsafe p as usize` authorizes only `p`,
 and the cast is rejected with ``a safe `as` converts only between number types and from a NonNull to

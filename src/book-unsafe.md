@@ -21,7 +21,7 @@ exposed struct Counter {
     n: u32,
 }
 
-fn tick(&mut c: Counter) -> u32 {
+fn tick(@c: Counter) -> u32 {
     c.n = c.n + 1;
     c.n
 }
@@ -43,7 +43,7 @@ fn main() {
     // A pointer's target can be lent to a place parameter.
     let c = unsafe alloca[Counter]();
     unsafe *c = Counter.{ n: 0 };
-    let t = tick(unsafe &mut *c);
+    let t = tick(unsafe @*c);
     let addr = unsafe (p as usize);   // a pointer cast is unsafe too
     let nonzero = addr != 0;
     f"{x} {t} {nonzero}\n".write(stdout()).dispose();

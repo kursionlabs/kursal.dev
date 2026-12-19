@@ -27,19 +27,19 @@ An edge holds a reference to its destination and an optional link to the next ou
 
 ```kursal
 forall 'k.
-fn connect(&mut mem: Mem!['k], from: Ref[Node['k], 'k], to: Ref[Node['k], 'k]) -> () {
-    let node = &mut mem.get(from);
-    let edge = &mut mem.alloc(Edge.{ to, next: node.edges });
-    &mut mem.set(from, Node.{ id: node.id, edges: Option::Some.(edge) });
+fn connect(@mem: Mem!['k], from: Ref[Node['k], 'k], to: Ref[Node['k], 'k]) -> () {
+    let node = mem.@get(from);
+    let edge = mem.@alloc(Edge.{ to, next: node.edges });
+    mem.@set(from, Node.{ id: node.id, edges: Option::Some.(edge) });
 }
 ```
 
-Insertion prepends an edge to a node's list. Reading the old head, allocating the new cell, and replacing the head all need the context `mem`, and the caller lends it exclusively, `&mut mem`, for the call. Closing a cycle is just three calls:
+Insertion prepends an edge to a node's list. Reading the old head, allocating the new cell, and replacing the head all need the context `mem`, and the caller lends it exclusively, `@mem`, for the call. Closing a cycle is just three calls:
 
 ```kursal
-connect(&mut mem, n0, n1);
-connect(&mut mem, n1, n2);
-connect(&mut mem, n2, n0);
+connect(@mem, n0, n1);
+connect(@mem, n1, n2);
+connect(@mem, n2, n0);
 ```
 
 `n0` appears twice and that's fine, because a node reference can be copied. Copying one gives you another name for the node. It doesn't give you another writer. Many edges can point at the same node, while every change still goes through one context.

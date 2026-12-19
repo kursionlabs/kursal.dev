@@ -44,7 +44,7 @@ forall 'r.
 impl CounterView['r] {
     forall 'q.
     fn read(self, &node: Tag!['r, 'q]) -> u32 { /* ... unsafe *ptr */ }
-    fn write(self, &mut exclusive: Exclusive!['r], value: u32) -> () { /* ... */ }
+    fn write(self, @exclusive: Exclusive!['r], value: u32) -> () { /* ... */ }
 }
 ```
 
@@ -57,7 +57,7 @@ use package::counter::new_counter;
 
 fn main() {
     let mut exists 'r. (owner, view, exclusive) = new_counter(10);
-    view.write(&mut exclusive, 32);
+    view.write(@exclusive, 32);
     let exists 'a, 'b. (left, right, split) = exclusive.split();
     let a = view.read(&left);
     let b = view.read(&right);

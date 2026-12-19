@@ -25,7 +25,7 @@ kursal has not had a 1.0 yet. Where a feature is likely to change, the chapter s
 2. [Values and operators](/book/values/): numbers, bytes, strings, tuples, arrays, precedence and `as`.
 3. [Bindings and control flow](/book/bindings/): `let` and `let mut`, functions, `if`, `while`, `return`, `const`, `!`.
 4. [Structs, enums and match](/book/shapes/): declaring data, building it, taking it apart.
-5. [Methods](/book/methods/): `impl`, `self`, `&self` and `&mut self`, associated functions and constants.
+5. [Methods](/book/methods/): `impl`, `self`, `&self` and `@self`, associated functions and constants.
 6. [Linear types](/book/linear/): used exactly once, on every path.
 7. [Generics and traits](/book/traits/): `forall`, `where`, instances, and when a call is resolved.
 8. [Option, Result and `?`](/book/option/): absence and failure as values.
@@ -35,7 +35,7 @@ kursal has not had a 1.0 yet. Where a feature is likely to change, the chapter s
 
 ## Part 2: resources and contracts
 
-12. [Places and lending](/book/places/): `&` and `&mut` parameters, moving out and restoring, and why there are no references.
+12. [Places and lending](/book/places/): `&` and `@` parameters, moving out and restoring, and why there are no references.
 13. [Brands and existentials](/book/brands/): `'k`, `exists`, `pack`, and values that belong together.
 14. [Capabilities in practice](/book/capabilities/): handles that grant nothing, linear capabilities that grant access.
 15. [Unsafe and raw pointers](/book/unsafe/): one operation at a time, and the obligation each one carries.

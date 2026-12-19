@@ -29,7 +29,7 @@ returns one, `exists 'k. Brand['k]`, and so does any constructor that makes a ne
 brand.
 
 **Opening.** `let exists 'k. x = e;`, or `let mut exists 'k. x = e;` when what it binds will be lent
-`&mut`, names the brand of a package and binds its value. Each opening and each `exists` binder must be a
+`@`, names the brand of a package and binds its value. Each opening and each `exists` binder must be a
 new name: not `'static`, not a brand parameter, not an earlier opening still in scope, not an
 enclosing binder. That is how messages can say where each brand was opened.
 
@@ -47,7 +47,7 @@ mechanism, and they take no space.
 **Read, Mutate.** The two ways std asks for a capability. Code that only reads a domain takes a
 context lent shared under `Read[C -> 'k]` (any token of the tree, a value holding one, or `()` for
 `'static` text). Code that writes takes one lent exclusively under `Mutate[C -> 'k, R]`, which only
-the root `Exclusive!['k]`, or a value holding it, satisfies. They pair the way `&` and `&mut` do.
+the root `Exclusive!['k]`, or a value holding it, satisfies. They pair the way `&` and `@` do.
 
 **Handle.** A `Copy` value that names something but grants nothing, such as `Ref[T, 'k]` into an
 arena. A handle is used together with a capability of the same brand.
@@ -78,17 +78,17 @@ or assigned.
 
 **Lend.** Hand a place to a call for the length of that call, so the callee can use it and the
 caller has it back afterwards. `&x` lends it shared: the callee only reads it, and any binding can be
-lent this way (`f(&x)`, `&x.m()`, `match &x`, `{&x}` in an f-string). `&mut x` lends it exclusively:
-the callee may also change it, and its root must be a `let mut` (`f(&mut x)`, `&mut x.m()`,
-`match &mut x`, `for v in &mut it`). A lend is not a reference. It cannot be stored, returned or
+lent this way (`f(&x)`, `x.&m()`, `match &x`, `{&x}` in an f-string). `@x` lends it exclusively:
+the callee may also change it, and its root must be a `let mut` (`f(@x)`, `x.@m()`,
+`match @x`, `for v in @it`). A lend is not a reference. It cannot be stored, returned or
 captured.
 
-**Place parameter.** A parameter declared with `&` or `&mut`, as in `fn f(&c: Counter)`,
-`fn g(&mut c: Counter)`, `&self` or `&mut self`. Inside the function it is the caller's place. A
+**Place parameter.** A parameter declared with `&` or `@`, as in `fn f(&c: Counter)`,
+`fn g(@c: Counter)`, `&self` or `@self`. Inside the function it is the caller's place. A
 shared one is only read. From an exclusive one the function may move the value out, as long as a
 value is back before it returns.
 
-**let mut.** A binding that can be assigned and lent `&mut`. A `let`, a parameter taken by value or
+**let mut.** A binding that can be assigned and lent `@`. A `let`, a parameter taken by value or
 by `&` (`self` included) and a `for` binder cannot be. `let mut x = x;` makes one from any of them.
 
 **Capture.** A local that a closure or `foreach` body mentions. A closure copies a `Copy` capture and

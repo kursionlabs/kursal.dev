@@ -66,7 +66,7 @@ fn main() {
 
 ## let and let mut
 
-`let` makes a binding that never changes once it is bound. `let mut` makes one that can. You assign with `=` to a `let mut`, to a field of one (`p.x = 1`), or to a tuple element (`(p.0).1 = 1`). A `let mut` is also what you can **lend exclusively**: writing `&mut` before a name, as in `&mut sr` in chapter 1 or `for x in &mut it` in chapter 10, hands the value to a call that may change it, so the name has to be a `let mut`. A plain `&` lends a place to be read only, and works on any binding (chapter 12).
+`let` makes a binding that never changes once it is bound. `let mut` makes one that can. You assign with `=` to a `let mut`, to a field of one (`p.x = 1`), or to a tuple element (`(p.0).1 = 1`). A `let mut` is also what you can **lend exclusively**: writing `@` before a name, as in `@sr` in chapter 1 or `for x in @it` in chapter 10, hands the value to a call that may change it, so the name has to be a `let mut`. A plain `&` lends a place to be read only, and works on any binding (chapter 12).
 
 ```kursal
 fn main() {
@@ -91,19 +91,19 @@ use std::iter::range;
 
 fn main() {
     let r = range(1, 4);
-    for i in &mut r {
+    for i in @r {
         let printed = f"{i} ".write(stdout()).dispose();
     }
 }
 ```
 
 ```text
-lib.kur:6:19: r is not mutable; a place lent &mut must be a `let mut`
-  6 |     for i in &mut r {
-    |                   ^
+lib.kur:6:15: r is not mutable; a place lent @ must be a `let mut`
+  6 |     for i in @r {
+    |               ^
 ```
 
-Write `let mut r = range(1, 4);` and it prints `1 2 3 `. A parameter lent `&mut` (`&mut x: T`, or `&mut self` in chapter 5) can be lent on as it is. A parameter taken by value, `self` included, cannot, so bind it with `let mut` first.
+Write `let mut r = range(1, 4);` and it prints `1 2 3 `. A parameter lent `@` (`@x: T`, or `@self` in chapter 5) can be lent on as it is. A parameter taken by value, `self` included, cannot, so bind it with `let mut` first.
 
 A `let` can also take a pattern: a name, `_`, a tuple `(a, b)`, an array `[a, b, c]`, or a struct pattern `{ x, y: py, ..rest }`. Chapter 4 covers the last. `let mut` takes the same patterns, and every name it binds is mutable: `let mut (a, b) = pair;`, `let mut [first, second] = xs;`, `let mut { x, ..rest } = p;`.
 
@@ -213,6 +213,6 @@ The second call writes to standard error, so only `7` is on standard output, and
 
 ## Check by hand
 
-For each function, every `return` and the block's last expression have the declared result type. Each name you assign to or lend with `&mut` is a `let mut`, or a parameter that is itself lent `&mut`.
+For each function, every `return` and the block's last expression have the declared result type. Each name you assign to or lend with `@` is a `let mut`, or a parameter that is itself lent `@`.
 
 Next: [Structs, enums and match →](/book/shapes/)

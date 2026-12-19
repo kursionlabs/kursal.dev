@@ -36,7 +36,7 @@ fn open_counter() -> exists 'k. (Counter!['k], Ticket['k]) {
 
 // Accepts only a ticket of this counter's brand.
 forall 'k.
-fn punch(&mut c: Counter!['k], t: Ticket['k]) -> u32 {
+fn punch(@c: Counter!['k], t: Ticket['k]) -> u32 {
     c.n = c.n + 1;
     c.n
 }
@@ -54,8 +54,8 @@ fn greeting() -> Str['static] {
 
 fn main() {
     let mut exists 'a. (c, ticket) = open_counter();
-    punch(&mut c, ticket);
-    punch(&mut c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
+    punch(@c, ticket);
+    punch(@c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
     let n = close(c);
     let g = greeting();
     f"{n} {g.len()}\n".write(stdout()).dispose();
@@ -71,7 +71,7 @@ The pieces:
 - `forall 'k.` introduces a brand parameter, just as `forall T.` introduces a type parameter. Brand arguments go in the same square brackets as type arguments: `Counter!['k]`.
 - `Brand['k]` is the brand's **witness**, a value that is `Copy`, takes no bytes, and grants nothing by itself. A struct that holds one is how a value carries the brand.
 - `fresh()` makes a new brand, and it comes **sealed**: its type is `exists 'k. Brand['k]`.
-- `exists 'k. T` is a type for "some brand, which I won't name". `pack 'k. value` builds one. `let exists 'k. b = fresh();` opens it under a name of your own, here inside `open_counter`, and `let mut exists 'a. (c, ticket) = open_counter();` does the same in `main`. It is a `let mut exists` because `c` is lent `&mut` afterwards.
+- `exists 'k. T` is a type for "some brand, which I won't name". `pack 'k. value` builds one. `let exists 'k. b = fresh();` opens it under a name of your own, here inside `open_counter`, and `let mut exists 'a. (c, ticket) = open_counter();` does the same in `main`. It is a `let mut exists` because `c` is lent `@` afterwards.
 
 A brand names a domain, such as a region of memory or another resource, so the checker can tell two values apart. It says nothing about how long anything lives.
 
@@ -106,7 +106,7 @@ fn open_counter() -> exists 'k. (Counter!['k], Ticket['k]) {
 
 // Accepts only a ticket of this counter's brand.
 forall 'k.
-fn punch(&mut c: Counter!['k], t: Ticket['k]) -> u32 {
+fn punch(@c: Counter!['k], t: Ticket['k]) -> u32 {
     c.n = c.n + 1;
     c.n
 }
@@ -126,14 +126,14 @@ fn greeting() -> Str['static] {
 fn main() {
     let mut exists 'a. (c1, t1) = open_counter();
     let mut exists 'b. (c2, t2) = open_counter();
-    punch(&mut c1, t2);   // t2 is a ticket of c2's brand
+    punch(@c1, t2);   // t2 is a ticket of c2's brand
     let n = close(c1) + close(c2);
 }
 ```
 
 ```text
 lib.kur:43:5: brand mismatch: Ticket['b] and Ticket['a]; 'b was opened at 42:5, 'a at 41:5
-  43 |     punch(&mut c1, t2);   // t2 is a ticket of c2's brand
+  43 |     punch(@c1, t2);   // t2 is a ticket of c2's brand
      |     ^
 ```
 
@@ -171,27 +171,27 @@ exposed struct Reading {
 // same brand.
 forall S, 'k.
 trait Record {
-    fn record(&mut sink: S, r: Reading['k]) -> ();
+    fn record(@sink: S, r: Reading['k]) -> ();
 }
 
 forall 'k.
 instance Record[Meter!['k], 'k] {
-    fn record(&mut sink: Meter!['k], r: Reading['k]) -> () {
+    fn record(@sink: Meter!['k], r: Reading['k]) -> () {
         sink.total = sink.total + r.value;
     }
 }
 
 // Generic over any sink that records readings of brand 'k.
 forall S, 'k where Record[S, 'k].
-fn record_all(&mut sink: S, a: Reading['k], b: Reading['k]) -> () {
-    Record::record(&mut sink, a);
-    Record::record(&mut sink, b);
+fn record_all(@sink: S, a: Reading['k], b: Reading['k]) -> () {
+    Record::record(@sink, a);
+    Record::record(@sink, b);
 }
 
 fn main() {
     let exists 'k. b: Brand['k] = fresh();
     let mut m = Meter!.{ total: 0, marker: b };
-    record_all(&mut m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
+    record_all(@m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
     let { total, marker } = m;
     f"{total}\n".write(stdout()).dispose();
 }
