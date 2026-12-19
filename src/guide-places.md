@@ -28,7 +28,7 @@ Write `&` or `@` before a parameter name and the caller lends its own value for 
 The mode written at the call is the mode the parameter declares:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 struct Handle! {
     id: u64,
@@ -69,7 +69,7 @@ fn main() {
     advance(@h, 2);
     let after = tell(&h);
     let last = close(h);
-    f"before {before}, after {after}, closed at {last}\n".write(stdout()).dispose().ignore();
+    printf(f"before {before}, after {after}, closed at {last}\n");
 }
 ```
 

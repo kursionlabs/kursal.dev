@@ -12,7 +12,7 @@ permalink = "/book/traits/"
 A generic item starts with `forall`, which introduces its type parameters, then the item:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 forall T.
 struct Pair {
@@ -35,7 +35,7 @@ fn dup(x: T) -> Pair[T] {
 fn main() {
     let p = swap(Pair.{ first: 1u32, second: 2u32 });
     let d = dup(7u8);
-    f"{p.first} {p.second} {d.second}\n".write(stdout()).dispose().ignore();
+    printf(f"{p.first} {p.second} {d.second}\n");
 }
 ```
 
@@ -139,7 +139,7 @@ instance Measure[Jug -> u64] {
 When several functions need the same bundle of traits, a **named premise** writes the bundle once. It is declared with `premise`, after a `forall` that lists only parameters (outputs go after `->`, as for a trait), and it is used wherever a trait premise can be:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 forall Self -> T.
 trait Clock {
@@ -171,7 +171,7 @@ fn reading(r: R) -> u32 {
 }
 
 fn main() {
-    let printed = f"{reading(Fast.{ id: 3u32 })}\n".write(stdout()).dispose().ignore();
+    let printed = printf(f"{reading(Fast.{ id: 3u32 })}\n");
 }
 ```
 
@@ -204,19 +204,19 @@ A method call through a trait works when the trait is visible where you call it.
 
 <!-- kursal-skip -->
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use package::geo::Square;
 
 fn main() {
     let s = Square.{ side: 3 };
-    f"{s.area()}\n".write(stdout()).dispose().ignore();
+    printf(f"{s.area()}\n");
 }
 ```
 
 ```text
-lib.kur:6:8: Square has no method area; the trait Area provides it, import it
-  6 |     f"{s.area()}\n".write(stdout()).dispose().ignore();
-    |        ^
+lib.kur:6:15: Square has no method area; the trait Area provides it, import it
+  6 |     printf(f"{s.area()}\n");
+    |               ^
 ```
 
 `Area` is declared next to `Square` in `geo`, but it was not imported here. Write `use package::geo::{Square, Area};` and the call works. Calling it by its full path, `package::geo::Area::area(s)`, also works without the import. The point is that you can decide what `s.area()` means by reading the imports of the file in front of you.
@@ -255,7 +255,7 @@ When one input really has several answers, make the parameter an input too, with
 
 ```kursal
 use std::fmt::Write;
-use std::io::stdout;
+use std::io::printf;
 
 // Both parameters are inputs: the result type helps choose.
 forall T, O.
@@ -275,7 +275,7 @@ instance Widen[u32 -> u64] { fn widen(x: u32) -> u64 { x as u64 } }
 fn main() {
     let a: u8 = Conv[u32, u8]::conv(300u32);
     let b = Widen::widen(7u32);
-    f"{a} {b}\n".write(stdout()).dispose().ignore();
+    printf(f"{a} {b}\n");
 }
 ```
 

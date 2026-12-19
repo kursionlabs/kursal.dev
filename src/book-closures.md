@@ -8,7 +8,7 @@ permalink = "/book/closures/"
 +++
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 fn double(x: u32) -> u32 { x * 2 }
 
@@ -39,7 +39,7 @@ fn main() {
         let y = x * 3;
         y + 1
     }, 2);
-    f"{a} {b} {c} {d} {e}\n".write(stdout()).dispose().ignore();
+    printf(f"{a} {b} {c} {d} {e}\n");
 }
 ```
 
@@ -158,7 +158,7 @@ The fix is to name the environment and say it is Copy, as in the program at the 
 A closure passed by value holds its own copy of what it captures, so it cannot change the original. To let a closure change the caller's variables, lend it to the call. `@|x| ...` lends it exclusively and `&|x| ...` lends it to be read, and the parameter says which with the same mark:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 fn each(n: u32, @f: closure(u32) -> ()) {
     var i = 0u32;
@@ -171,7 +171,7 @@ fn each(n: u32, @f: closure(u32) -> ()) {
 fn main() {
     var total = 0u32;
     each(4, @|i| { total = total + i; });
-    f"{total}\n".write(stdout()).dispose().ignore();
+    printf(f"{total}\n");
 }
 ```
 

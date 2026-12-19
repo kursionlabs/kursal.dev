@@ -21,7 +21,7 @@ The structs in this chapter are `exposed` (chapter 11) so that every example can
 ## The forms
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 exposed struct Counter {
     n: u32,
@@ -65,7 +65,7 @@ fn main() {
     var p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
     let l = p.left.@tick();       // lend a field of a `var`
     let r = p.right.@tick();
-    f"{one} {three} {six} {seen} {l} {r}\n".write(stdout()).dispose().ignore();
+    printf(f"{one} {three} {six} {seen} {l} {r}\n");
 }
 ```
 
@@ -146,7 +146,7 @@ lib.kur:5:6: an & parameter takes `&place`
 A shared parameter can be handed a value that has no place of its own: `&(e)` lends a temporary holding the value of `e`, for the length of the call. It works for a literal, `&7u32` or `&"text"`, and for any parenthesized expression. The temporary is lent shared only and holds a Copy value; bind a linear value first and lend its place.
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 exposed struct Counter {
     n: u32,
@@ -164,7 +164,7 @@ fn main() {
     let a = twice(&21u32);
     let b = twice(&(a + 1u32));
     let c = doubled(&(Counter.{ n: 4 }));
-    f"{a} {b} {c}\n".write(stdout()).dispose().ignore();
+    printf(f"{a} {b} {c}\n");
 }
 ```
 
@@ -222,7 +222,7 @@ lib.kur:5:19: a is captured, and a body cannot lend what it captures; lend it ou
 A callee may move a value out of an exclusive place parameter, as long as a value is back in it before the function returns:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 exposed struct Token! {
     id: u32,
@@ -247,7 +247,7 @@ fn main() {
     let old = swap_token(@slot, Token!.{ id: 2 });
     let { token, uses } = slot;
     let { id } = token;
-    f"old {old}, new {id}, uses {uses}\n".write(stdout()).dispose().ignore();
+    printf(f"old {old}, new {id}, uses {uses}\n");
 }
 ```
 
@@ -290,7 +290,7 @@ A linear value can be read without any of this: lend it shared. `fn id_of(&s: Sl
 Branches may each lend a place, and both sides of `&&` may too. A match can lend what it looks at, and the case's binder is then a place whose changes land in the original:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::option::Option;
 
 exposed struct Counter {
@@ -324,7 +324,7 @@ fn main() {
         Some(c) => c.n,
         None => 0,
     };
-    f"{x} {both} {y} {z} {a.n}\n".write(stdout()).dispose().ignore();
+    printf(f"{x} {both} {y} {z} {a.n}\n");
 }
 ```
 
@@ -341,7 +341,7 @@ The arms of a shared `match &x` only read `x`, as a function reads an `&` parame
 `var` takes the same patterns as `let`, and every name it binds may change. Disjoint parts of one place can be lent in the same call, any number of them. A closure that must change something takes it as a place parameter, written `closure[Env](@_: Counter) -> u32`, and the closure itself is written `|@k| k.@tick()`.
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 exposed struct Counter {
     n: u32,
@@ -382,7 +382,7 @@ fn main() {
     var t = Trio.{ left: Counter.{ n: 1 }, middle: Counter.{ n: 2 }, right: Counter.{ n: 3 } };
     let s = add3(@t.left, @t.middle, @t.right);
     let w = twice(@a, |@k| k.@tick());
-    f"{a.n} {b.n} {c.n} {d.n} {s} {w}\n".write(stdout()).dispose().ignore();
+    printf(f"{a.n} {b.n} {c.n} {d.n} {s} {w}\n");
 }
 ```
 

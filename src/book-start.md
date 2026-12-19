@@ -96,17 +96,17 @@ error: No such file or directory (error 2)
 `Args` works like this:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::process::Args;
 
 fn main(args: Args) -> i32 {
     let n = args.len();
-    f"{n} argument(s)\n".write(stdout()).dispose().ignore();
+    printf(f"{n} argument(s)\n");
     0
 }
 ```
 
-`args.len()` counts the program's own name too. The `f"..."` is a string with values spliced in, which chapter 10 explains.
+`args.len()` counts the program's own name too. The `f"..."` is a string with values spliced in, written by the call it is passed to, which chapter 10 explains.
 
 Any other shape of `main` is rejected before anything is built:
 

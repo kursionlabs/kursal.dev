@@ -52,7 +52,7 @@ And the application, which uses no `unsafe` at all:
 
 <!-- kursal-skip -->
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use package::counter::new_counter;
 
 fn main() {
@@ -63,7 +63,7 @@ fn main() {
     let b = view.read(&right);
     let exclusive = split.discharge((left, right));
     owner.close(exclusive);
-    f"{a} + {b}\n".write(stdout()).dispose().ignore();
+    printf(f"{a} + {b}\n");
 }
 ```
 

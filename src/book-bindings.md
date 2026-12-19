@@ -10,7 +10,7 @@ permalink = "/book/bindings/"
 ## A tour in one program
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::process::trap;
 
 const LIMIT: u32 = 100;
@@ -56,7 +56,7 @@ fn main() {
     let label = if total > 20 { "big" } else { "small" };
     let x = 5u32;
     let x = x * 3;      // shadows the first x
-    f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n".write(stdout()).dispose().ignore();
+    printf(f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n");
 }
 ```
 
@@ -86,13 +86,13 @@ There is no `+=` or other compound assignment, so write `count = count + 1`. Fun
 Lending a plain `let` exclusively is an error:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::iter::range;
 
 fn main() {
     let r = range(1, 4);
     for i in @r {
-        let printed = f"{i} ".write(stdout()).dispose().ignore();
+        let printed = printf(f"{i} ");
     }
 }
 ```
@@ -128,7 +128,7 @@ let label = if total > 20 { "big" } else { "small" };
 Two keywords leave a loop early. `break` jumps to the loop's exit and `continue` starts its next pass, so the loop's condition is checked again. Both have type `!`, take no label and no value, and apply to the innermost `while` or `for` of the same function. Like `return`, each is written with a `;` when it ends a block, and as the body of a match arm it needs its comma.
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 // The sum of the odd numbers up to `limit`, stopping at the first multiple of 7 above 10.
 fn odd_sum(limit: u32) -> u32 {
@@ -148,7 +148,7 @@ fn odd_sum(limit: u32) -> u32 {
 }
 
 fn main() {
-    let printed = f"{odd_sum(100)}\n".write(stdout()).dispose().ignore();
+    let printed = printf(f"{odd_sum(100)}\n");
 }
 ```
 
@@ -181,7 +181,7 @@ There is no `loop` keyword. You can also leave a loop early with `return`, as `s
 The type `!`, also spelled `Never`, belongs to an expression that never produces a value. `trap()` stops the program, and so does `std::process::exit(status)`. Because such a call never comes back, it fits anywhere a value of any type is expected, including the `else` branch below:
 
 ```kursal
-use std::io::{stderr, stdout};
+use std::io::{printf, stderr};
 use std::fmt::Write;
 use std::process::exit;
 use std::str::Str;
@@ -200,8 +200,8 @@ fn parse_digit(b: u8) -> u32 {
 }
 
 fn main() {
-    f"{parse_digit(b'7')}\n".write(stdout()).dispose().ignore();
-    f"{parse_digit(b'x')}\n".write(stdout()).dispose().ignore();
+    printf(f"{parse_digit(b'7')}\n");
+    printf(f"{parse_digit(b'x')}\n");
 }
 ```
 

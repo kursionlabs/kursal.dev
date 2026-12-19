@@ -22,7 +22,7 @@ Because the capability is linear and the handle is not, copying handles is free 
 `std::arena::Arena!::new(seed)` returns `exists 'k. (Exclusive!['k], Arena!['k])`. `alloc` stores a value and returns a `Ref[T, 'k]`. `copy` reads through any reader, lent shared, and `set` writes through the writer, lent exclusively. These are library functions.
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::arena::Arena!;
 use std::process::hash_seed;
 
@@ -41,7 +41,7 @@ fn main() {
     // Only the two readers of this split discharge it, and that gives the writer back.
     let tag = split.discharge((left, right));
     arena.dispose(tag);
-    f"{sum}\n".write(stdout()).dispose().ignore();
+    printf(f"{sum}\n");
 }
 ```
 
@@ -106,7 +106,7 @@ There is no special rule for either: `set` asks for an instance that only the ro
 A function that only reads a domain asks for any reader of it: `where Read[C -> 'k]`, with the context lent shared. The writer, either reader and an arena holding its capability all qualify, so one function serves every stage of the protocol:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::arena::Arena!;
 use std::cap::Read;
 use std::mem::Ref;
@@ -126,7 +126,7 @@ fn main() {
     let exists 'l, 'r. (left, right, split) = tag.split();
     let during = total(&left, a, b) + total(&right, a, b);
     arena.dispose(split.discharge((left, right)));
-    f"{before} {during}\n".write(stdout()).dispose().ignore();
+    printf(f"{before} {during}\n");
 }
 ```
 

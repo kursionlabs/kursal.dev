@@ -32,7 +32,7 @@ An I/O error and end of input mean different things. The `?` returns an I/O erro
 
 ```kursal
 var name = capitalize(line);
-let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
+let printed = stdout().writef(f"Hello, {&name}!\n").dispose();
 name.dispose();
 printed
 ```

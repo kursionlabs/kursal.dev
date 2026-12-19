@@ -24,6 +24,8 @@ forall 'k. exposed struct Node { id: u64, next: Option[Ref[Node['k], 'k]] }
 -->
 ```kursal
 // Any node of the tree, the root included, lets `walk` read; only the root writes.
+use std::io::printf;
+
 forall 'k, 'q.
 fn walk(&view: Tag!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
     var here = at;
@@ -57,7 +59,7 @@ fn main() {
     a.set(@tag, Node.{ id: 10, next: Option::Some.(b) });
     let after = walk(&tag, a, 1);
     arena.dispose(tag);
-    f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n".write(stdout()).dispose().ignore();
+    printf(f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n");
 }
 ```
 

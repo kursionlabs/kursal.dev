@@ -12,7 +12,7 @@ Everything above has to bottom out somewhere. At the bottom there are raw pointe
 This is adapted from `examples/heap`, with an `unsafe fn` and a `main` added:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::option::Option;
 use std::ptr::is_null;
 
@@ -41,8 +41,8 @@ unsafe fn read_u32(p: *u32) -> u32 {
 
 fn main() {
     match round_trip(42) {
-        Some(v) => f"read back {v}\n".write(stdout()).dispose().ignore(),
-        None => f"out of memory\n".write(stdout()).dispose().ignore(),
+        Some(v) => printf(f"read back {v}\n"),
+        None => printf(f"out of memory\n"),
     };
 }
 ```

@@ -14,7 +14,7 @@ Everything so far has been checked. A library like the arena in chapter 14 sits 
 There are no unsafe blocks. `unsafe` prefixes a single operation:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::mem::alloca;
 
 exposed struct Counter {
@@ -46,7 +46,7 @@ fn main() {
     let t = tick(unsafe @*c);
     let addr = unsafe (p as usize);   // a pointer cast is unsafe too
     let nonzero = addr != 0;
-    f"{x} {t} {nonzero}\n".write(stdout()).dispose().ignore();
+    printf(f"{x} {t} {nonzero}\n");
 }
 ```
 
@@ -83,7 +83,7 @@ Use the path form.
 An `unsafe fn` is a value too. Naming one is safe and calling it is not:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 unsafe fn halve(x: u32) -> u32 {
     x / 2
@@ -96,7 +96,7 @@ fn apply(f: unsafe fn(u32) -> u32, x: u32) -> u32 {
 
 fn main() {
     let a = apply(halve, 10);
-    f"{a}\n".write(stdout()).dispose().ignore();
+    printf(f"{a}\n");
 }
 ```
 
@@ -117,7 +117,7 @@ and so is passing a safe function where an `unsafe fn` type is expected.
 ## Sizes, zero-size types and NonNull
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::mem::{alloca, sizeof};
 use std::ptr::NonNull;
 use std::option::Option;
@@ -151,7 +151,7 @@ fn main() {
         },
         None => 0,
     };
-    f"{a} {b} {c} {d} {e} {n}\n".write(stdout()).dispose().ignore();
+    printf(f"{a} {b} {c} {d} {e} {n}\n");
 }
 ```
 
@@ -214,7 +214,7 @@ Everything else about a cast is up to you: it reinterprets bytes, and you promis
 Atomic operations are methods on `*T`, each one an unsafe operation. (For shared counters, [`AtomicRef`](/book/concurrency/) does the same without `unsafe`.) The ordering is written as a literal `Ordering::` variant. It cannot be passed in a variable:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::mem::alloca;
 use std::atomic::{Ordering, fence};
 
@@ -231,7 +231,7 @@ fn main() {
     // Volatile access: never removed or merged by the C compiler.
     let stored = unsafe w.store_volatile(9u32);
     let v = unsafe w.load_volatile();
-    f"{before} {seen} {won} {now} {v}\n".write(stdout()).dispose().ignore();
+    printf(f"{before} {seen} {won} {now} {v}\n");
 }
 ```
 
@@ -249,7 +249,7 @@ When all you want is a value that lives for one call, `alloca` plus a raw refere
 use std::cap::Tag!;
 use std::fmt::Write;
 use std::frame::FrameAllocator;
-use std::io::stdout;
+use std::io::printf;
 
 fn main() {
     let exists 'k. (brand, owner) = Tag!::fresh();
@@ -261,7 +261,7 @@ fn main() {
         }
         n - 1u32
     });
-    f"{total} {steps}\n".write(stdout()).dispose().ignore();
+    printf(f"{total} {steps}\n");
 }
 ```
 

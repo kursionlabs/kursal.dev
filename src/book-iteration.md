@@ -10,7 +10,7 @@ permalink = "/book/iteration/"
 ## for
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::iter::{Iterate, fold_by_next, range};
 use std::option::Option;
 
@@ -37,15 +37,15 @@ instance Iterate[Countdown -> u32] {
 fn main() {
     var c = Countdown.{ n: 3 };
     for x in @c {
-        f"{x}...".write(stdout()).dispose().ignore();
+        printf(f"{x}...");
     }
-    f"liftoff\n".write(stdout()).dispose().ignore();
+    printf(f"liftoff\n");
     var total = 0usize;
     var r = range(1, 5);
     for i in @r {
         total = total + i;
     }
-    f"sum 1..5 = {total}\n".write(stdout()).dispose().ignore();
+    printf(f"sum 1..5 = {total}\n");
 }
 ```
 
@@ -85,14 +85,14 @@ forall W, C where Write[W].
 instance Format[Point, W, C] {
     fn format(&cx: C, &p: Point, out: W) -> W {
         let { x, y } = p;
-        f"({x}, {y})".write(out)
+        out.writef(f"({x}, {y})")
     }
 }
 
 fn main() {
     let p = Point.{ x: 3, y: -4 };
     let name = Buffer!::new().put("Ada");   // a linear, owned string
-    let line = f"{&name} is at {p}; braces: {{}}\n";
+    let line = Buffer!::new().writef(f"{&name} is at {p}; braces: {{}}\n");
     name.dispose();
     stdout().put(line).dispose().ignore();
 }
@@ -102,18 +102,19 @@ fn main() {
 Ada is at (3, -4); braces: {}
 ```
 
-- An f-string produces a `Buffer!`, an owned byte buffer. It is linear, so it has to be used: print it, pass it on, or `.dispose()` it.
+- An f-string is not a value you can keep. It is a closure lent to the call it is an argument of, and that call writes it into a writer. Its parts are evaluated when the call runs it. `printf(f"{n} files\n")` writes to standard output and `eprintf(...)` to standard error, both from `std::io`. A bare f-string, bound or returned, is an error.
 - Each `{expr}` calls `Format` for the type of the expression, and the expression can be any expression, a call included. `{{` and `}}` are literal braces. There are no width or precision specifiers.
-- A placeholder of type `Str['static]` (a string literal) is written directly as text, without `Format`. The library gives `Format` instances for all the integers, `f32`, `f64`, `bool`, `std::io::Error`, and `Buffer!` (written `{&b}`). A branded `Str['k]` formats only inside `f"...".write(&cx, out)`, where `cx` can read it.
+- A placeholder of type `Str['static]` (a string literal) is written directly as text, without `Format`. The library gives `Format` instances for all the integers, `f32`, `f64`, `bool`, `std::io::Error`, and `Buffer!` (written `{&b}`). A branded `Str['k]` formats only inside `out.writef_with(&cx, f"...")`, where `cx` can read it.
 - A linear value has to be written `{&name}`, which lends it to the formatter and leaves it for you to consume afterwards. A plain `&` is a shared lend, so it works on any binding. Splicing it in without the `&` would use it up, and the compiler rejects that: `{name} in an f-string drops a linear value; lend it with {&name}`. A linear value that is not a variable or a field, such as a call's result, gets `a value in an f-string is formatted and dropped, and this one is linear; bind it to a let and lend that`.
-- `f"...".write(out)` writes into any `Write` instead of making a new buffer. That is how a `Format` instance for your own type writes its text into whichever writer it is given, as above. A form `f"...".write(&cx, out)` also lends the capability `cx` shared for the duration of the f-string, so a placeholder can read branded bytes. `cx` is lent to each placeholder's `format` call, so a placeholder may use `cx` but not consume it.
+- `out.writef(f"...")` writes into any `Write`, and hands the writer back. That is how a `Format` instance for your own type writes its text into whichever writer it is given, as above, and `Buffer!::new().writef(f"...")` is how you keep text for later. Both are methods of `Write`, so they need `use std::fmt::Write;`. `out.writef_with(&cx, f"...")` also lends the capability `cx` shared for the duration of the f-string, so a placeholder can read branded bytes. `cx` is lent to each placeholder's `format` call, so a placeholder may use `cx` but not consume it.
+- To pass a message on, take it as a lent closure. A `{msg}` part that names one calls it: `fn warn(&msg: closure(&_: (), Output!) -> Output!) { log(f"warning: {msg}") }`.
 
 If a type has no `Format` instance you get the error you would expect:
 
 ```text
-lib.kur:5:8: no instance of Format[Point, Output!, ()]
-  5 |     f"{p}\n".write(stdout()).dispose().ignore();
-    |        ^
+lib.kur:5:15: no instance of Format[Point, Output!, ()]
+  5 |     printf(f"{p}\n");
+    |               ^
 ```
 
 ## Check by hand

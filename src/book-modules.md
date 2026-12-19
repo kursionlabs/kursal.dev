@@ -120,7 +120,7 @@ path = "../inventory"
 <!-- kursal-skip -->
 ```kursal
 // app/src/lib.kur
-use std::io::stdout;
+use std::io::printf;
 use inventory::Item;
 use inventory::stock::Stock! as Store!;   // an alias of a linear type keeps the `!`
 
@@ -130,7 +130,7 @@ fn main() {
     s = s.add(Item.{ id: 2, qty: 7 });
     let total = s.@total();
     let entries = s.close();
-    f"{total} units in {entries} entries\n".write(stdout()).dispose().ignore();
+    printf(f"{total} units in {entries} entries\n");
 }
 ```
 
@@ -228,7 +228,7 @@ link_flags = ["-lm"]
 
 <!-- kursal-skip -->
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 
 extern "C" fn triple(x: u32) -> u32;
 extern "C" fn root(x: f64) -> f64;
@@ -237,7 +237,7 @@ fn main() {
     // A call of a foreign function is an unsafe operation.
     let t = unsafe triple(14);
     let r = unsafe root(2.25);
-    f"{t} {r}\n".write(stdout()).dispose().ignore();
+    printf(f"{t} {r}\n");
 }
 ```
 

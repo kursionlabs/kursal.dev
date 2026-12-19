@@ -12,7 +12,7 @@ permalink = "/book/concurrency/"
 ## Moving ownership into a thread
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::process::trap;
 use std::thread;
 
@@ -37,7 +37,7 @@ fn main() {
         },
     };
     let total = t.join();
-    f"{total} {rate}\n".write(stdout()).dispose().ignore();
+    printf(f"{total} {rate}\n");
 }
 ```
 
@@ -68,7 +68,7 @@ If `spawn` fails, it hands the closure back, unrun, so nothing captured is lost.
 Two threads reading one arena share it through the tree of tokens from chapter 14. The writer splits into two readers; each thread receives one, reads, and hands it back through `join`:
 
 ```kursal
-use std::io::stdout;
+use std::io::printf;
 use std::arena::Arena!;
 use std::cap::Tag!;
 use std::mem::Ref;
@@ -107,7 +107,7 @@ fn main() {
     // Only with both readers back can the writer, and so the arena's end,
     // come back.
     arena.dispose(split.discharge((left, right)));
-    f"{x + y}\n".write(stdout()).dispose().ignore();
+    printf(f"{x + y}\n");
 }
 ```
 
@@ -143,7 +143,7 @@ Here the protected value is the capability for an arena, so a thread can write t
 use std::arena::Arena!;
 use std::cap::{Exclusive!, Tag!};
 use std::fmt::Write;
-use std::io::stdout;
+use std::io::printf;
 use std::mem::Ref;
 use std::option::Result;
 use std::process::{hash_seed, trap};
@@ -188,7 +188,7 @@ fn main() {
     let exists 'm. (lock, owner, guarded) = mutex(tag);
     let (seen, tag) = run(lock, owner, guarded, total);
     arena.dispose(tag);
-    let printed = f"total: {seen}\n".write(stdout()).dispose().ignore();
+    let printed = printf(f"total: {seen}\n");
 }
 ```
 
@@ -206,7 +206,7 @@ A counter that threads bump needs no lock if the hardware can do it in one step.
 use std::arena::Domain!;
 use std::atomic::{AtomicRef, ACQUIRE, RELAXED, RELEASE};
 use std::fmt::Write;
-use std::io::stdout;
+use std::io::printf;
 use std::process::hash_seed;
 
 fn main() {
@@ -216,7 +216,7 @@ fn main() {
     count.store(&cx, count.load(&cx, ACQUIRE) + 1u32, RELEASE);
     let now = count.load(&cx, ACQUIRE);
     cx.dispose();
-    f"{before} {now}\n".write(stdout()).dispose().ignore();
+    printf(f"{before} {now}\n");
 }
 ```
 
@@ -255,7 +255,7 @@ Splitting a capability needs to know, when the code is written, how many readers
 ```kursal
 use std::arena::Arena!;
 use std::fmt::Write;
-use std::io::stdout;
+use std::io::printf;
 use std::process::{hash_seed, trap};
 use std::sync::shared;
 
@@ -279,7 +279,7 @@ fn main() {
         }
         None => trap(),
     }
-    f"{a + b}\n".write(stdout()).dispose().ignore();
+    printf(f"{a + b}\n");
 }
 ```
 
