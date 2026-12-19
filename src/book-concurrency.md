@@ -37,7 +37,7 @@ fn main() {
         },
     };
     let total = t.join();
-    f"{total} {rate}\n".write(stdout()).dispose();
+    f"{total} {rate}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -107,7 +107,7 @@ fn main() {
     // Only with both readers back can the writer, and so the arena's end,
     // come back.
     arena.dispose(split.discharge((left, right)));
-    f"{x + y}\n".write(stdout()).dispose();
+    f"{x + y}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -147,7 +147,7 @@ use std::io::stdout;
 use std::mem::Ref;
 use std::option::Result;
 use std::process::{hash_seed, trap};
-use std::sync::{Guarded!, Mutex};
+use std::sync::{Guarded!, Mutex, mutex};
 use std::thread::{spawn, Thread!};
 
 forall 'm, 'p, 'k.
@@ -177,7 +177,7 @@ fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!
     let ta = start(lock, left, total);
     let tb = start(lock, right, total);
     let owner = top.discharge((ta.join(), tb.join()));
-    let seen = lock.update(&owner, |@tag| -> u64 { total.copy(&tag) });
+    let seen = lock.update(&owner, @|@tag| -> u64 { total.copy(&tag) });
     let (tag, held) = lock.lock(&owner);
     (seen, guarded.dispose(owner, tag, held))
 }
@@ -185,10 +185,10 @@ fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!
 fn main() {
     let mut exists 'k. (tag, arena) = Arena!::new(hash_seed());
     let total = arena.@alloc(@tag, 0u64);
-    let exists 'm. (lock, owner, guarded) = Mutex::new(tag);
+    let exists 'm. (lock, owner, guarded) = mutex(tag);
     let (seen, tag) = run(lock, owner, guarded, total);
     arena.dispose(tag);
-    let printed = f"total: {seen}\n".write(stdout()).dispose();
+    let printed = f"total: {seen}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -196,7 +196,7 @@ fn main() {
 total: 2000
 ```
 
-Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`guarded.dispose`) can happen only after both threads are done. `Mutex::new` also returns a linear `Guarded!` that only its `dispose` consumes, so a value put in a lock comes back out unless the program parks it, which counts as divergence. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
+Each thread gets a node of `'m` and hands it back through `join`, so the lock's end (`guarded.dispose`) can happen only after both threads are done. `mutex(value)` is a function, not a method of the type, and it also returns a linear `Guarded!` that only its `dispose` consumes, so a value put in a lock comes back out unless the program parks it, which counts as divergence. `update` takes the lock around one call of a closure. A `Condvar['m, 'c]` lives in its own domain `'c`, is tied to its lock by `'m`, and its `wait` and `wait_while` take the `Held!`. The repository's [`examples/mutex_count`](https://github.com/kursionlabs/kursal/tree/main/examples/mutex_count) is the four-thread version and [`examples/condvar_handoff`](https://github.com/kursionlabs/kursal/tree/main/examples/condvar_handoff) shows a condition.
 
 ## What this says, and what it does not
 

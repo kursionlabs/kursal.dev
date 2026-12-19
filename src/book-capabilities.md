@@ -41,7 +41,7 @@ fn main() {
     // Only the two readers of this split discharge it, and that gives the writer back.
     let tag = split.discharge((left, right));
     arena.dispose(tag);
-    f"{sum}\n".write(stdout()).dispose();
+    f"{sum}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -126,7 +126,7 @@ fn main() {
     let exists 'l, 'r. (left, right, split) = tag.split();
     let during = total(&left, a, b) + total(&right, a, b);
     arena.dispose(split.discharge((left, right)));
-    f"{before} {during}\n".write(stdout()).dispose();
+    f"{before} {during}\n".write(stdout()).dispose().ignore();
 }
 ```
 

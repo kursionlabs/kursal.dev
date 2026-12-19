@@ -80,7 +80,7 @@ fn main() {
     }
     total = total + redeem_or_refund(current, false);
     total = total + first_row_only(issue(4)) + first_row_only(issue(40));
-    f"{total}\n".write(stdout()).dispose();
+    f"{total}\n".write(stdout()).dispose().ignore();
 }
 ```
 

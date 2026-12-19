@@ -35,7 +35,7 @@ fn dup(x: T) -> Pair[T] {
 fn main() {
     let p = swap(Pair.{ first: 1u32, second: 2u32 });
     let d = dup(7u8);
-    f"{p.first} {p.second} {d.second}\n".write(stdout()).dispose();
+    f"{p.first} {p.second} {d.second}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -171,7 +171,7 @@ fn reading(r: R) -> u32 {
 }
 
 fn main() {
-    let printed = f"{reading(Fast.{ id: 3u32 })}\n".write(stdout()).dispose();
+    let printed = f"{reading(Fast.{ id: 3u32 })}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -209,13 +209,13 @@ use package::geo::Square;
 
 fn main() {
     let s = Square.{ side: 3 };
-    f"{s.area()}\n".write(stdout()).dispose();
+    f"{s.area()}\n".write(stdout()).dispose().ignore();
 }
 ```
 
 ```text
 lib.kur:6:8: Square has no method area; the trait Area provides it, import it
-  6 |     f"{s.area()}\n".write(stdout()).dispose();
+  6 |     f"{s.area()}\n".write(stdout()).dispose().ignore();
     |        ^
 ```
 

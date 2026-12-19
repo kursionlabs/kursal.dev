@@ -40,14 +40,14 @@ fn walk(&tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
     let mut i = 0u32;
     while i < steps {
         let node = here.copy(&tag);
-        f"{node.id} ".write(stdout()).dispose();
+        f"{node.id} ".write(stdout()).dispose().ignore();
         match node.next {
             Some(n) => { here = n; },
             None => { i = steps; },
         };
         i = i + 1;
     }
-    f"\n".write(stdout()).dispose();
+    f"\n".write(stdout()).dispose().ignore();
 }
 
 fn main() {

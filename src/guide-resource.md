@@ -63,7 +63,7 @@ fn main() {
     let b = view.read(&right);
     let exclusive = split.discharge((left, right));
     owner.close(exclusive);
-    f"{a} + {b}\n".write(stdout()).dispose();
+    f"{a} + {b}\n".write(stdout()).dispose().ignore();
 }
 ```
 

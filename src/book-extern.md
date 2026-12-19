@@ -52,7 +52,7 @@ fn main() {
     let a = unsafe scale_add(4, 10);       // calling an extern is unsafe
     let b = unsafe apply_twice(inc, 5);
     let r = unsafe sqrt(2.25);
-    f"{a} {b} {r}\n".write(stdout()).dispose();
+    f"{a} {b} {r}\n".write(stdout()).dispose().ignore();
 }
 ```
 

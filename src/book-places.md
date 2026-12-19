@@ -65,7 +65,7 @@ fn main() {
     let mut p = Pair.{ left: Counter.{ n: 10 }, right: Counter.{ n: 20 } };
     let l = p.left.@tick();       // lend a field of a `let mut`
     let r = p.right.@tick();
-    f"{one} {three} {six} {seen} {l} {r}\n".write(stdout()).dispose();
+    f"{one} {three} {six} {seen} {l} {r}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -164,7 +164,7 @@ fn main() {
     let a = twice(&21u32);
     let b = twice(&(a + 1u32));
     let c = doubled(&(Counter.{ n: 4 }));
-    f"{a} {b} {c}\n".write(stdout()).dispose();
+    f"{a} {b} {c}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -247,7 +247,7 @@ fn main() {
     let old = swap_token(@slot, Token!.{ id: 2 });
     let { token, uses } = slot;
     let { id } = token;
-    f"old {old}, new {id}, uses {uses}\n".write(stdout()).dispose();
+    f"old {old}, new {id}, uses {uses}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -324,7 +324,7 @@ fn main() {
         Some(c) => c.n,
         None => 0,
     };
-    f"{x} {both} {y} {z} {a.n}\n".write(stdout()).dispose();
+    f"{x} {both} {y} {z} {a.n}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -382,7 +382,7 @@ fn main() {
     let mut t = Trio.{ left: Counter.{ n: 1 }, middle: Counter.{ n: 2 }, right: Counter.{ n: 3 } };
     let s = add3(@t.left, @t.middle, @t.right);
     let w = twice(@a, |@k| k.@tick());
-    f"{a.n} {b.n} {c.n} {d.n} {s} {w}\n".write(stdout()).dispose();
+    f"{a.n} {b.n} {c.n} {d.n} {s} {w}\n".write(stdout()).dispose().ignore();
 }
 ```
 

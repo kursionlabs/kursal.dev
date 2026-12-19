@@ -52,10 +52,10 @@ fn quarter(n: u32) -> Option[u32] {
 
 fn show(r: Result[u32, ParseError]) {
     match r {
-        Ok(n) => f"ok {n}\n".write(stdout()).dispose(),
+        Ok(n) => f"ok {n}\n".write(stdout()).dispose().ignore(),
         Err(e) => match e {
-            Empty => f"empty\n".write(stdout()).dispose(),
-            BadDigit(b) => f"bad digit {b}\n".write(stdout()).dispose(),
+            Empty => f"empty\n".write(stdout()).dispose().ignore(),
+            BadDigit(b) => f"bad digit {b}\n".write(stdout()).dispose().ignore(),
         },
     };
 }
@@ -65,7 +65,7 @@ fn main() {
     show(two_digits(b'4', b'x'));
     let q = quarter(20).unwrap_or(0);
     let none = quarter(6).is_none();
-    f"{q} {none}\n".write(stdout()).dispose();
+    f"{q} {none}\n".write(stdout()).dispose().ignore();
 }
 ```
 

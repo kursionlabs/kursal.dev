@@ -41,8 +41,8 @@ unsafe fn read_u32(p: *u32) -> u32 {
 
 fn main() {
     match round_trip(42) {
-        Some(v) => f"read back {v}\n".write(stdout()).dispose(),
-        None => f"out of memory\n".write(stdout()).dispose(),
+        Some(v) => f"read back {v}\n".write(stdout()).dispose().ignore(),
+        None => f"out of memory\n".write(stdout()).dispose().ignore(),
     };
 }
 ```

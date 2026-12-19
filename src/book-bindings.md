@@ -56,7 +56,7 @@ fn main() {
     let label = if total > 20 { "big" } else { "small" };
     let x = 5u32;
     let x = x * 3;      // shadows the first x
-    f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n".write(stdout()).dispose();
+    f"{total} {label} {x} {smallest_factor(91)} {checked_half(10)}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -92,7 +92,7 @@ use std::iter::range;
 fn main() {
     let r = range(1, 4);
     for i in @r {
-        let printed = f"{i} ".write(stdout()).dispose();
+        let printed = f"{i} ".write(stdout()).dispose().ignore();
     }
 }
 ```
@@ -148,7 +148,7 @@ fn odd_sum(limit: u32) -> u32 {
 }
 
 fn main() {
-    let printed = f"{odd_sum(100)}\n".write(stdout()).dispose();
+    let printed = f"{odd_sum(100)}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -187,7 +187,7 @@ use std::process::exit;
 use std::str::Str;
 
 fn die(msg: Str['static]) -> ! {
-    stderr().put(msg).dispose();
+    stderr().put(msg).dispose().ignore();
     exit(2)
 }
 
@@ -200,8 +200,8 @@ fn parse_digit(b: u8) -> u32 {
 }
 
 fn main() {
-    f"{parse_digit(b'7')}\n".write(stdout()).dispose();
-    f"{parse_digit(b'x')}\n".write(stdout()).dispose();
+    f"{parse_digit(b'7')}\n".write(stdout()).dispose().ignore();
+    f"{parse_digit(b'x')}\n".write(stdout()).dispose().ignore();
 }
 ```
 

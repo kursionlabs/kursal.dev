@@ -16,7 +16,7 @@ let mut input = stdin();
 let read = input.@read_line();
 match input.finish() {
     Ok(ahead) => ahead.dispose(),
-    Err(e) => (),
+    Err(e) => e.dispose(),
 }
 let line = match read? {
     Some(line) => line,
@@ -31,7 +31,7 @@ An I/O error and end of input mean different things. The `?` returns an I/O erro
 ## Transfer, lend, release
 
 ```kursal
-let name = capitalize(line);
+let mut name = capitalize(line);
 let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
 name.dispose();
 printed

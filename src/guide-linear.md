@@ -20,14 +20,14 @@ struct Handle! {
 }
 
 fn open(id: u64) -> Handle! {
-    f"open {id}\n".write(stdout()).dispose();
+    f"open {id}\n".write(stdout()).dispose().ignore();
     Handle!.{ id }
 }
 
 // Taking the handle apart is what uses it up.
 fn close(h: Handle!) {
     let { id } = h;
-    f"close {id}\n".write(stdout()).dispose();
+    f"close {id}\n".write(stdout()).dispose().ignore();
 }
 
 fn main() {

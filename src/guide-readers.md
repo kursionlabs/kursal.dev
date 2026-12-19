@@ -57,7 +57,7 @@ fn main() {
     a.set(@tag, Node.{ id: 10, next: Option::Some.(b) });
     let after = walk(&tag, a, 1);
     arena.dispose(tag);
-    f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n".write(stdout()).dispose();
+    f"from a: {from_a}, from b: {from_b}, a after the write: {after}\n".write(stdout()).dispose().ignore();
 }
 ```
 

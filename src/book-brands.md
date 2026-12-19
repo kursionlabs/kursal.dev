@@ -58,7 +58,7 @@ fn main() {
     punch(@c, ticket);   // a Ticket is Copy; it names the brand, grants nothing else
     let n = close(c);
     let g = greeting();
-    f"{n} {g.len()}\n".write(stdout()).dispose();
+    f"{n} {g.len()}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -193,7 +193,7 @@ fn main() {
     let mut m = Meter!.{ total: 0, marker: b };
     record_all(@m, Reading.{ value: 3, marker: b }, Reading.{ value: 4, marker: b });
     let { total, marker } = m;
-    f"{total}\n".write(stdout()).dispose();
+    f"{total}\n".write(stdout()).dispose().ignore();
 }
 ```
 

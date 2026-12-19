@@ -69,7 +69,7 @@ fn main() {
     advance(@h, 2);
     let after = tell(&h);
     let last = close(h);
-    f"before {before}, after {after}, closed at {last}\n".write(stdout()).dispose();
+    f"before {before}, after {after}, closed at {last}\n".write(stdout()).dispose().ignore();
 }
 ```
 

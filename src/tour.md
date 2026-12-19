@@ -68,11 +68,11 @@ A bound such as `Copy[T]` lets the code use `x` more than once. Without it, `T` 
 
 <h2 id="errors-and-closures">Errors and closures</h2>
 
-`Option` and `Result` are ordinary enums used throughout the library. `?` returns an error from any function whose result type can carry it. In [`examples/greet`](https://github.com/kursionlabs/kursal/blob/main/examples/greet/lib.kur), `main` returns `Result[(), Error]` (trimmed):
+`Option` and `Result` are ordinary enums used throughout the library. `?` returns an error from any function whose result type can carry it. In [`examples/greet`](https://github.com/kursionlabs/kursal/blob/main/examples/greet/lib.kur), `main` returns `Result[(), Error!]` (trimmed):
 
 <!-- kursal-skip -->
 ```kursal
-fn main() -> Result[(), Error] {
+fn main() -> Result[(), Error!] {
     print("What's your name?\n")?;
     // `stdin` reads through the C library's buffer; `finish` ends the
     // reader. The end of the input is an empty name.
@@ -80,13 +80,13 @@ fn main() -> Result[(), Error] {
     let read = input.@read_line();
     match input.finish() {
         Ok(ahead) => ahead.dispose(),
-        Err(e) => (),
+        Err(e) => e.dispose(),
     }
     let line = match read? {
         Some(line) => line,
         None => Buffer!::new(),
     };
-    let name = capitalize(line);
+    let mut name = capitalize(line);
     let printed = f"Hello, {&name}!\n".write(stdout()).dispose();
     name.dispose();
     printed

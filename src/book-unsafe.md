@@ -46,7 +46,7 @@ fn main() {
     let t = tick(unsafe @*c);
     let addr = unsafe (p as usize);   // a pointer cast is unsafe too
     let nonzero = addr != 0;
-    f"{x} {t} {nonzero}\n".write(stdout()).dispose();
+    f"{x} {t} {nonzero}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -96,7 +96,7 @@ fn apply(f: unsafe fn(u32) -> u32, x: u32) -> u32 {
 
 fn main() {
     let a = apply(halve, 10);
-    f"{a}\n".write(stdout()).dispose();
+    f"{a}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -151,7 +151,7 @@ fn main() {
         },
         None => 0,
     };
-    f"{a} {b} {c} {d} {e} {n}\n".write(stdout()).dispose();
+    f"{a} {b} {c} {d} {e} {n}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -231,7 +231,7 @@ fn main() {
     // Volatile access: never removed or merged by the C compiler.
     let stored = unsafe w.store_volatile(9u32);
     let v = unsafe w.load_volatile();
-    f"{before} {seen} {won} {now} {v}\n".write(stdout()).dispose();
+    f"{before} {seen} {won} {now} {v}\n".write(stdout()).dispose().ignore();
 }
 ```
 

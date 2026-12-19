@@ -11,10 +11,11 @@ permalink = "/book/start/"
 
 ```kursal
 // A first program.
-use std::io::print;
+use std::io::{Error!, print};
+use std::option::Result;
 
-fn main() {
-    print("Hello, world!\n");
+fn main() -> Result[(), Error!] {
+    print("Hello, world!\n")
 }
 ```
 
@@ -70,16 +71,16 @@ The entry function has one of three results, each with or without a parameter `a
 
 - `fn main()` returns nothing.
 - `fn main() -> i32` returns the exit status.
-- `fn main() -> Result[(), std::io::Error]` returns success or an error. On an error the program prints it to standard error and exits with status 1.
+- `fn main() -> Result[(), std::io::Error!]` returns success or an error. On an error the program prints it to standard error and exits with status 1.
 
 <!-- kursal-skip -->
 ```kursal
-use std::io::{Error, print, stdout};
+use std::io::{Error!, print, stdout};
 use std::fmt::Write;
 use std::fs::read;
 use std::option::Result;
 
-fn main() -> Result[(), Error] {
+fn main() -> Result[(), Error!] {
     // `&()` is the context that can read 'static text, such as this literal.
     let contents = read(&(), "/no/such/file")?;
     stdout().put(contents).dispose()?;
@@ -101,7 +102,7 @@ use std::process::Args;
 
 fn main(args: Args) -> i32 {
     let n = args.len();
-    f"{n} argument(s)\n".write(stdout()).dispose();
+    f"{n} argument(s)\n".write(stdout()).dispose().ignore();
     0
 }
 ```
@@ -117,7 +118,7 @@ fn main() -> u32 {
 ```
 
 ```text
-backend: the entry demo::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
+backend: the entry demo::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error!]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
 ```
 
 ## Files are modules
@@ -132,7 +133,7 @@ use std::fmt::Write;
 use package::text::shout::exclaim;  // the module src/text/shout.kur
 
 fn main() {
-    stdout().put(exclaim(3)).dispose();
+    stdout().put(exclaim(3)).dispose().ignore();
 }
 ```
 

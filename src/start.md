@@ -37,10 +37,11 @@ Hello, world!
 The program is [examples/hello/lib.kur](https://github.com/kursionlabs/kursal/blob/main/examples/hello/lib.kur):
 
 ```kursal
-use std::io::print;
+use std::io::{Error!, print};
+use std::option::Result;
 
-fn main() {
-    print("Hello, world!\n");
+fn main() -> Result[(), Error!] {
+    print("Hello, world!\n")
 }
 ```
 

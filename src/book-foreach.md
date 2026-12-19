@@ -45,7 +45,7 @@ fn main() {
     let { a, b, c } = addresses(p);
     let { a: x, b: y, c: z } = ones(p);
     let n = x + y + z;
-    f"{a - base} {b - base} {c - base} {n}\n".write(stdout()).dispose();
+    f"{a - base} {b - base} {c - base} {n}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -93,7 +93,7 @@ fn main() {
     let (w2, t2) = second;
     let { n: n1 } = t1;
     let { n: n2 } = t2;
-    f"{w1} {n1} {w2} {n2}\n".write(stdout()).dispose();
+    f"{w1} {n1} {w2} {n2}\n".write(stdout()).dispose().ignore();
 }
 ```
 

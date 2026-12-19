@@ -129,7 +129,7 @@ fn main() {
     s = s.add(Item.{ id: 2, qty: 7 });
     let total = s.@total();
     let entries = s.close();
-    f"{total} units in {entries} entries\n".write(stdout()).dispose();
+    f"{total} units in {entries} entries\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -224,7 +224,7 @@ fn main() {
     // A call of a foreign function is an unsafe operation.
     let t = unsafe triple(14);
     let r = unsafe root(2.25);
-    f"{t} {r}\n".write(stdout()).dispose();
+    f"{t} {r}\n".write(stdout()).dispose().ignore();
 }
 ```
 

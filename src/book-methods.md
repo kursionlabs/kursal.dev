@@ -43,7 +43,7 @@ fn main() {
     a.@tick();
     a.@tick();
     b.@tick();
-    f"{a.get()} {Counter::get(b)} {Counter::DEFAULT_STEP}\n".write(stdout()).dispose();
+    f"{a.get()} {Counter::get(b)} {Counter::DEFAULT_STEP}\n".write(stdout()).dispose().ignore();
 }
 ```
 

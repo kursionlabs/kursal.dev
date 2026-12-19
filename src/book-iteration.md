@@ -11,7 +11,7 @@ permalink = "/book/iteration/"
 
 ```kursal
 use std::io::stdout;
-use std::iter::{Iterate, range};
+use std::iter::{Iterate, fold_by_next, range};
 use std::option::Option;
 
 // Counts down from `n` to 1.
@@ -27,20 +27,25 @@ instance Iterate[Countdown -> u32] {
             Option::Some.(v)
         }
     }
+
+    forall Acc, Env where Copy[Env].
+    fn fold(it: Countdown, acc: Acc, f: closure[Env](Acc, u32) -> Acc) -> (Countdown, Acc) {
+        fold_by_next(it, acc, f)
+    }
 }
 
 fn main() {
     let mut c = Countdown.{ n: 3 };
     for x in @c {
-        f"{x}...".write(stdout()).dispose();
+        f"{x}...".write(stdout()).dispose().ignore();
     }
-    f"liftoff\n".write(stdout()).dispose();
+    f"liftoff\n".write(stdout()).dispose().ignore();
     let mut total = 0usize;
     let mut r = range(1, 5);
     for i in @r {
         total = total + i;
     }
-    f"sum 1..5 = {total}\n".write(stdout()).dispose();
+    f"sum 1..5 = {total}\n".write(stdout()).dispose().ignore();
 }
 ```
 
@@ -49,7 +54,7 @@ fn main() {
 sum 1..5 = 10
 ```
 
-`for x in @it { body }` calls `next` on the iterator again and again, and runs the body for each `Some(x)`, until it gets `None`. It is a `while` loop around a `match` on what `next` returns, written once. The standard library's `Iterate` trait is how it knows what to call: an instance `Iterate[I -> T]` says that iterating an `I` produces items of type `T`, the determined parameter from chapter 7. `range(1, 5)` is an iterator over `usize` that stops before its end.
+`for x in @it { body }` calls `next` on the iterator again and again, and runs the body for each `Some(x)`, until it gets `None`. It is a `while` loop around a `match` on what `next` returns, written once. The standard library's `Iterate` trait is how it knows what to call: an instance `Iterate[I -> T]` says that iterating an `I` produces items of type `T`, the determined parameter from chapter 7. An instance writes two methods: `next`, and `fold`, which runs a closure over every item. An iterator with no loop of its own hands `fold` to `fold_by_next`, as above, and the standard iterators bring their own loops. `range(1, 5)` is an iterator over `usize` that stops before its end.
 
 The `@` matters. A `for` **lends** its iterator exclusively, because `next` takes it by `@`. The iterator has to be a place you can lend that way, a `let mut`, and when the loop ends it still holds the exhausted iterator. Leave the `@` off and the compiler tells you:
 
@@ -89,7 +94,7 @@ fn main() {
     let name = Buffer!::new().put("Ada");   // a linear, owned string
     let line = f"{&name} is at {p}; braces: {{}}\n";
     name.dispose();
-    stdout().put(line).dispose();
+    stdout().put(line).dispose().ignore();
 }
 ```
 
@@ -107,7 +112,7 @@ If a type has no `Format` instance you get the error you would expect:
 
 ```text
 lib.kur:5:8: no instance of Format[Point, Output!, ()]
-  5 |     f"{p}\n".write(stdout()).dispose();
+  5 |     f"{p}\n".write(stdout()).dispose().ignore();
     |        ^
 ```
 
