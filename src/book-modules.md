@@ -30,7 +30,7 @@ A name that two globs bring in, naming different things, is an error where it is
 
 ## Packages
 
-A manifest is checked when it is read, before its sources or dependencies are. A `[dependencies.NAME]` table has exactly one key, `path`: the dependency's directory, or its `kur.toml`, relative to the manifest. An executable needs an `entry`, and a library may not have one. Any other key is rejected:
+A manifest is checked when it is read, before its sources or dependencies are. A `[dependencies.NAME]` table has at most one key, `path`: the dependency's directory, or its `kur.toml`, relative to the manifest. Without a `path`, the dependency is found by its name, as the next section describes. An executable needs an `entry`, and a library may not have one. Any other key is rejected:
 
 ```text
 .../kur.toml: unknown manifest key version
@@ -112,7 +112,6 @@ entry = "main"
 source_root = "src"
 
 [dependencies.std]
-path = "../kursal/lib/std"
 
 [dependencies.inventory]
 path = "../inventory"
@@ -141,7 +140,20 @@ fn main() {
 
 Dependencies may form a cycle: two packages may depend on each other. A build reads the manifests it reaches from the package it is given, each directory once, and compiles every package it reaches into one program, so a call from one package of a cycle to another is an ordinary direct call. Each package keeps its own namespace: it sees another's items only through that package's exports, and a module the other keeps private stays private. Rules that cross packages apply as they do within one: two structs that hold each other by value are an infinite layout, and constants that refer to each other are rejected.
 
+### Dependencies by name
+
+A dependency without a `path` is the package of its name. `core`, `alloc`, `libc` and `std` are the toolchain's library, found beside the compiler (or in `$KURSAL_LIB`), and no other package may take those names. Any other name `NAME` is the directory `ROOT/NAME` that holds a `kur.toml`. It is looked for first in the directories of `$KURSAL_PATH`, separated by `:`, and then in the `roots` of the manifest the build is given:
+
+```toml
+[packages]
+roots = ["../vendor"]
+```
+
+So `KURSAL_PATH=$HOME/src kursal build app` builds `app` against a checkout of `util` in `$HOME/src/util`, without editing a manifest. Every package of a build finds names in the same roots, those of the build's own manifest, so a name means one package throughout a build. A name that two roots both have is an error, `package util is in both A and B; give its path`, and so are a name found nowhere, `no package NAME in KURSAL_PATH, the package roots or the toolchain's library`, and a package whose name is not the one it was found by, `package y was found as x; name its directory y, or give its path`. There are no versions, fetching or lockfile yet, and `version` is still an unknown manifest key.
+
 ## Who can see what
+
+
 
 There are two separate questions, and they have separate answers.
 
@@ -212,7 +224,6 @@ c_sources = ["triple.c"]
 link_flags = ["-lm"]
 
 [dependencies.std]
-path = "../kursal/lib/std"
 ```
 
 <!-- kursal-skip -->

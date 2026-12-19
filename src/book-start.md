@@ -39,13 +39,12 @@ entry = "main"
 source_root = "."
 
 [dependencies.std]
-path = "../kursal/lib/std"
 ```
 
 - `kind` is `executable` or `library`.
 - `entry` names the function the executable starts in.
 - `source_root` is the directory the sources live under. It defaults to `src`.
-- `[dependencies.NAME]` gives another package's directory as a `path`. kursal has no registry yet, so a dependency is always a directory.
+- `[dependencies.NAME]` is a dependency. `[dependencies.std]` alone is the standard library, found beside the compiler. Another package's directory is given as a `path`, or left out to find it by name (chapter 11). kursal has no registry or versions yet, so a dependency is always a directory.
 
 Build and run it:
 

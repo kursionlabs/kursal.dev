@@ -36,7 +36,6 @@ kind = "executable"
 entry = "main"
 
 [dependencies.std]
-path = "../../lib/std"
 ```
 
 Names come in with `use`, and a module can `export` a facade. In [`examples/modules`](https://github.com/kursionlabs/kursal/tree/main/examples/modules) the package's `lib.kur` exports a `shapes` namespace while the implementation stays in separate files. A type can be public without exposing its fields.

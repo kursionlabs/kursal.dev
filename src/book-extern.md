@@ -21,7 +21,6 @@ c_sources = ["scale.c"]
 link_flags = ["-lm"]
 
 [dependencies.std]
-path = "../kursal/lib/std"
 ```
 
 ```c
