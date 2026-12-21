@@ -8,7 +8,7 @@ description = "A source map for the kursal compiler, standard library, examples,
 permalink = "/source/"
 +++
 
-The [kursal repository](https://github.com/kursionlabs/kursal) is the authority on the current language. Its root [README](https://github.com/kursionlabs/kursal/blob/main/README.md) has the latest bootstrap requirements and commands. The pages on this site are a guided way in, and the source and tests carry the exact behavior.
+The [kursal repository](https://github.com/kursionlabs/kursal) is the authority on the current language. Its [building guide](https://github.com/kursionlabs/kursal/blob/main/docs/building.md) has the latest bootstrap requirements and commands. The pages on this site are a guided way in, and the source and tests carry the exact behavior.
 
 ## Implementation
 
