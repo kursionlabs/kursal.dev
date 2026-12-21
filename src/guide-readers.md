@@ -72,7 +72,7 @@ The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads t
 Writing through a reader has no way to type-check. With the split bound by `var exists` and a write `a.set(@left, ...)` between the walks:
 
 ```
-lib.kur:35:5: no instance of Mutate[Tag!['k, 'l], 'k, _]
+lib.kur:35:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
   35 |     a.set(@left, Node.{ id: 5, next: Option::None });
      |     ^
 ```

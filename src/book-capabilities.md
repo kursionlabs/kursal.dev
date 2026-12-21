@@ -57,7 +57,7 @@ Read it as a protocol.
 
 While readers are out there is no writer, because the writer was consumed. The checker never reasons about data races. It sees a linear value that was handed over.
 
-Writing needs a context that lends the writer, `Mutate[C -> 'k, R]` in `core::cap`, and only the root `Tag!['k, 'k]` has an instance. A reader's node brand was minted fresh by the `split` that made it, so it is never `'k`, and writing with one finds no instance:
+Writing needs a context that lends the writer, `Mutate[C -> R, 'k]` in `core::cap`, and only the root `Tag!['k, 'k]` has an instance. A reader's node brand was minted fresh by the `split` that made it, so it is never `'k`, and writing with one finds no instance:
 
 <!-- kursal-prelude
 use std::arena::Arena!;
@@ -74,7 +74,7 @@ fn main() {
 ```
 
 ```text
-lib.kur:7:5: no instance of Mutate[Tag!['k, 'l] -> 'k, _]
+lib.kur:7:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
   7 |     a.set(@left, 1u32);
     |     ^
 ```

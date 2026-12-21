@@ -46,7 +46,7 @@ mechanism, and they take no space.
 
 **Read, Mutate.** The two ways std asks for a capability. Code that only reads a domain takes a
 context lent shared under `Read[C -> 'k]` (any token of the tree, a value holding one, or `()` for
-`'static` text). Code that writes takes one lent exclusively under `Mutate[C -> 'k, R]`, which only
+`'static` text). Code that writes takes one lent exclusively under `Mutate[C -> R, 'k]`, which only
 the root `Exclusive!['k]`, or a value holding it, satisfies. They pair the way `&` and `@` do.
 
 **Handle.** A `Copy` value that names something but grants nothing, such as `Ref[T, 'k]` into an

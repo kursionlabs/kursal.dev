@@ -20,7 +20,7 @@ Each idea in kursal exists to rule out a specific mistake. Here is what the mist
 | Lending a `let`, or a parameter taken by value, with `@` | ``a is not mutable; a place lent @ must be a `var` `` | [Places](/guide/places/) |
 | Lending or assigning, inside a closure, a name it captured | `a is captured, and a body cannot lend what it captures; …` | [Places](/guide/places/) |
 | A stale reference after the container changed | `brand mismatch: 'b and 'a; 'b was opened at 14:5, 'a at 12:5` | [Brands](/guide/graph/) |
-| A write through a read-only capability | `no instance of Mutate[Tag!['k, 'l], 'k, _]` | [Capabilities](/guide/readers/) |
+| A write through a read-only capability | `no instance of Mutate[Tag!['k, 'l] -> _, 'k]` | [Capabilities](/guide/readers/) |
 | Closing a resource while readers are out | `value 'exclusive' has been moved or is only partially available` | [Capabilities, through linearity](/guide/resource/) |
 | Taking apart a type you don't own | `the shape of std::io::File! is not exposed here` | [Encapsulation](/guide/resource/) |
 | A raw operation without `unsafe` | `calling an unsafe function needs unsafe` | [Contracts](/guide/unsafe/) |

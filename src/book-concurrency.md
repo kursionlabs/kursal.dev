@@ -135,7 +135,7 @@ The writer comes back only after both readers have been joined. While they are o
 
 ## A lock is a capability too
 
-`std::sync` has a `Mutex` and a `Condvar` built from the same pieces, and no new rule of the language. A `Mutex['m, V]` is a copyable handle that owns a value `V` and has its own domain `'m`. Any token of `'m`'s tree can take the lock, so threads share one lock by splitting `'m`, as in the last section. `lock` returns the value and a linear `Held!['m, V]`, and `held.discharge(value)` gives the value back and unlocks. Forgetting to unlock is a linearity error, not a deadlock.
+`std::sync` has a `Mutex` and a `Condvar` built from the same pieces, and no new rule of the language. A `Mutex[V, 'm]` is a copyable handle that owns a value `V` and has its own domain `'m`. Any token of `'m`'s tree can take the lock, so threads share one lock by splitting `'m`, as in the last section. `lock` returns the value and a linear `Held![V, 'm]`, and `held.discharge(value)` gives the value back and unlocks. Forgetting to unlock is a linearity error, not a deadlock.
 
 Here the protected value is the capability for an arena, so a thread can write the total only between `lock` and `discharge`:
 
@@ -151,7 +151,7 @@ use std::sync::{Guarded!, Mutex, mutex};
 use std::thread::{spawn, Thread!};
 
 forall 'm, 'p, 'k.
-fn count(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k], times: u32) -> Tag!['m, 'p] {
+fn count(lock: Mutex[Exclusive!['k], 'm], node: Tag!['m, 'p], total: Ref[u64, 'k], times: u32) -> Tag!['m, 'p] {
     var i = 0u32;
     while i < times {
         let (taken, held) = lock.lock(&node);
@@ -164,7 +164,7 @@ fn count(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k
 }
 
 forall 'm, 'p, 'k.
-fn start(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k]) -> Thread![Tag!['m, 'p]] {
+fn start(lock: Mutex[Exclusive!['k], 'm], node: Tag!['m, 'p], total: Ref[u64, 'k]) -> Thread![Tag!['m, 'p]] {
     match spawn(|| -> Tag!['m, 'p] { count(lock, node, total, 1000u32) }) {
         Err(failed) => trap(),
         Ok(t) => t,
@@ -172,7 +172,7 @@ fn start(lock: Mutex['m, Exclusive!['k]], node: Tag!['m, 'p], total: Ref[u64, 'k
 }
 
 forall 'm, 'k.
-fn run(lock: Mutex['m, Exclusive!['k]], owner: Exclusive!['m], guarded: Guarded!['m, Exclusive!['k]], total: Ref[u64, 'k]) -> (u64, Exclusive!['k]) {
+fn run(lock: Mutex[Exclusive!['k], 'm], owner: Exclusive!['m], guarded: Guarded![Exclusive!['k], 'm], total: Ref[u64, 'k]) -> (u64, Exclusive!['k]) {
     let exists 'l, 'r. (left, right, top) = owner.split();
     let ta = start(lock, left, total);
     let tb = start(lock, right, total);
