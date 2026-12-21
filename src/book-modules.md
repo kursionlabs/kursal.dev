@@ -249,7 +249,7 @@ The compiler cannot see into C, so a call has to say `unsafe`. Without it you ge
 
 ### The runtime an executable starts with
 
-An executable's C `main` can call into a package's C. A manifest table `[package.runtime]` names those C functions, each one optional: `start`, called first; `exit`, which gets the exit status instead of `main` returning it; `trap`, called with the function's name when a check fails, instead of the bare trap instruction; and `report_error`, which gets the errno of the `Err` an entry returns. At most one package in a build may have one. The toolchain's `libc` does, so a program on `std` gets its start-up and its `trap in ...` report. A program on `core` alone gets none: `main` returns its status, and a trap is the bare instruction. `libc` also lists its own C files and `-lpthread` in its manifest, with `c_sources` and `link_flags`, so the compiler no longer adds them to every build.
+An executable's C `main` can call into a package's C. A manifest table `[package.runtime]` names those C functions, each one optional: `start`, called first; `exit`, which gets the exit status instead of `main` returning it; and `trap`, called with the function's name when a check fails, instead of the bare trap instruction. At most one package in a build may have one. The toolchain's `libc` does, so a program on `std` gets its start-up and its `trap in ...` report. A program on `core` alone gets none: `main` returns its status, and a trap is the bare instruction. `libc` also lists its own C files and `-lpthread` in its manifest, with `c_sources` and `link_flags`, so the compiler no longer adds them to every build.
 
 ## Check by hand
 

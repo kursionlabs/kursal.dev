@@ -66,11 +66,13 @@ A library has no executable. To check that one compiles, ask for its C and throw
 
 ## What main can look like
 
-The entry function has one of three results, each with or without a parameter `args: std::process::Args`:
+The entry function is `fn main() -> R` or `fn main(args: A) -> R`. The runtime makes the argument from C's `argc` and `argv`, and turns the result into the exit status, through two library traits, `FromArgs` and `ExitStatus`, in `core::process` and re-exported by `std::process`. The compiler knows no library type by name: whatever has an instance may be an entry's argument or result. The library gives these:
 
 - `fn main()` returns nothing.
 - `fn main() -> i32` returns the exit status.
-- `fn main() -> Result[(), std::io::Error!]` returns success or an error. On an error the program prints it to standard error and exits with status 1.
+- `fn main() -> Result[(), std::io::Error!]` returns success or an error. On an error the program prints it to standard error and exits with status 1. A `Result[T, E]` in general exits with what its `T` or `E` exits as, so `Result[i32, Error!]` works too.
+
+The argument may be `std::process::Args`, and a package can give `FromArgs` and `ExitStatus` instances for its own types.
 
 <!-- kursal-skip -->
 ```kursal
@@ -108,7 +110,7 @@ fn main(args: Args) -> i32 {
 
 `args.len()` counts the program's own name too. The `f"..."` is a string with values spliced in, written by the call it is passed to, which chapter 10 explains.
 
-Any other shape of `main` is rejected before anything is built:
+A shape no instance covers is rejected before anything is built:
 
 ```kursal
 fn main() -> u32 {
@@ -117,7 +119,9 @@ fn main() -> u32 {
 ```
 
 ```text
-backend: the entry demo::main must be `fn()`, `fn() -> i32` or `fn() -> Result[(), std::io::Error!]`, each with or without a parameter `args: std::process::Args`, and safe, not generic and without premises
+lib.kur:1:1: the entry demo::main returns u32, for which no instance of core::process::ExitStatus holds
+  1 | fn main() -> u32 {
+    | ^
 ```
 
 ## Standard output
