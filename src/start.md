@@ -9,13 +9,39 @@ permalink = "/start/"
 
 kursal is pre-1.0 and builds on **Linux** only. Expect rough edges and breaking changes.
 
-## What you need
+## Install a release
+
+Each release has a tarball for Linux on x86_64 and on aarch64 on the [Releases page](https://github.com/kursionlabs/kursal/releases), with its `SHA256SUMS`. The first release is 0.1.0. Unpack it anywhere. Its `bin/kursal` finds the standard library in the `lib/` beside it:
+
+```sh
+tar -xzf kursal-0.1.0-x86_64-linux.tar.gz
+cat > hello.kur <<'EOF'
+use std::io::{Error!, print};
+use std::option::Result;
+
+fn main() -> Result[(), Error!] {
+    print("Hello, world!\n")
+}
+EOF
+kursal-0.1.0-x86_64-linux/bin/kursal build hello.kur
+./a.out
+```
+
+```text
+Hello, world!
+```
+
+It needs glibc 2.35 or later, and clang (or the C compiler `$KURSAL_CC` names) with a linker that does link-time optimization. If you would rather build the compiler yourself, or work on it, read on. The [status page](https://github.com/kursionlabs/kursal/blob/main/STATUS.md) lists the supported platforms and what to expect.
+
+## Build from source
+
+### What you need
 
 - [uv](https://docs.astral.sh/uv/), which supplies Python 3.12. The first bootstrap stage runs the Python reference compiler.
 - Clang, or another C compiler named in `KURSAL_CC`. kursal emits C, and your C compiler does the code generation. The build uses link-time optimization, which needs a linker that supports it (with GNU ld, LLVM's gold plugin `LLVMgold.so`).
 - The [kursal repository](https://github.com/kursionlabs/kursal). Run everything below from its root.
 
-## Build the compiler
+### Build the compiler
 
 ```sh
 scripts/bootstrap.sh
@@ -23,7 +49,7 @@ scripts/bootstrap.sh
 
 This takes a few minutes. The Python reference compiler builds kursal's own compiler once, then that compiler builds itself into `bin/kursal`, and clang compiles the generated C each time.
 
-## Run hello world
+### Run hello world
 
 ```sh
 bin/kursal build examples/hello -o /tmp/hello

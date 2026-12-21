@@ -31,7 +31,7 @@ The design bet is that a checker this small and this explicit is something a per
 
 The [counter walkthrough](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/README.md#a-worked-example-counter) is the quickest way to see this. It prints inferred annotations, readable KURS, serialized KURS, and C for one small program, and checks the generated files back against the source route.
 
-Because each block's contract is complete, blocks can be checked independently. That was a deliberate choice for parallel checking, which is possible but not implemented: the checker runs sequentially today. The price is that KURS output grows roughly quadratically with function size, and compile time is linear in that output.
+Because each block's contract is complete, blocks can be checked independently. That was a deliberate choice for parallel checking, which is possible but not implemented: the checker runs sequentially today. The price is that every block restates its full contract, so KURS output is larger than the source, and compile time follows the size of that output.
 
 <h2 id="testing">How we know the two agree</h2>
 

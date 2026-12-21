@@ -8,7 +8,7 @@ description = "The origin of kursal, how the compiler grew, and the design decis
 permalink = "/story/"
 +++
 
-I have been working on this for almost two years, and it did not begin as a language project at all. It started on a completely unrelated trajectory, and I read a lot of things along the way. The ones mentioned here are only some of the highlights.
+I have been working on this for a long time, and it did not begin as a language project at all. It started on a completely unrelated trajectory, and I read a lot of things along the way. The ones mentioned here are only some of the highlights.
 
 ## The frustration
 

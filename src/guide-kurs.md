@@ -107,7 +107,7 @@ Be careful with the word "proven".
 - The Lean development (`kursal-proof`) proves the soundness of the **design** of value-only KURS. It does not prove either compiler.
 - Places, `NonNull`, atomics, volatile access and broader casts are implementation extensions outside the proven core. Translating place programs to value-only ones is planned, not proven.
 - The fuzzer tests; it does not prove.
-- Blocks can in principle be checked independently, but parallel checking is not implemented. And KURS grows roughly quadratically with the size of a function.
+- Blocks can in principle be checked independently, but parallel checking is not implemented. And KURS output is larger than the source, and grows faster than the size of a function.
 
 For the surface language, the same idea comes with limits. Place state flows through a function, so checking is per function, not per block. Trait instances are program-wide. And a type parameter hides linearity, as step 2 said. So a surface-language function takes more reading than a KURS block does. The core is what you can run in your head, and the surface is what was built on top of it.
 
