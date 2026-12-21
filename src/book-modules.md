@@ -251,6 +251,10 @@ The compiler cannot see into C, so a call has to say `unsafe`. Without it you ge
 
 An executable's C `main` can call into a package's C. A manifest table `[package.runtime]` names those C functions, each one optional: `start`, called first; `exit`, which gets the exit status instead of `main` returning it; and `trap`, called with the function's name when a check fails, instead of the bare trap instruction. At most one package in a build may have one. The toolchain's `libc` does, so a program on `std` gets its start-up and its `trap in ...` report. A program on `core` alone gets none: `main` returns its status, and a trap is the bare instruction. `libc` also lists its own C files and `-lpthread` in its manifest, with `c_sources` and `link_flags`, so the compiler no longer adds them to every build.
 
+### The heap a build allocates with
+
+Allocation is the same kind of choice. A manifest table `[package.heap]` names the three C functions that `alloc` allocates, resizes and frees with: `allocate`, `reallocate` and `free`, all required, called as C's `malloc`, `realloc` and `free` are. `allocate` takes a size, never 0, and returns a block aligned for any type, or null. `reallocate` takes such a block and a new size, never 0, and returns the block moved or not, or null with the block left as it was. `free` takes such a block. At most one package in a build may have one. The toolchain's `libc` names C's own, so a program on `std` allocates with them and needs nothing more. A freestanding program that uses `alloc` names its own.
+
 ## Check by hand
 
 Every literal, field access, destructuring and `match` of a type sits in a module where that type's shape is exposed. Every path that crosses a package boundary goes through an `export`.
