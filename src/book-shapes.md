@@ -132,6 +132,25 @@ digit letter space other
 - An enum match lists every variant, or ends with `_`. A match that leaves a variant out is rejected, and the message names it: `a match must cover every enum variant; it misses Dot and Rect`.
 - An integer or byte match always ends with `_`, even when its ranges happen to cover the whole type, and `_` has to be the last case.
 - Ranges and literals must not overlap, and a variant may not appear twice.
+- A suffixed literal in a pattern or a range end is typed as it is in an expression. It must fit its suffix and have the scrutinee's type:
+
+```kursal
+fn size(b: u8) -> u8 {
+    match b {
+        999u8 => 1,
+        _ => 0,
+    }
+}
+
+fn main() {}
+```
+
+```text
+lib.kur:3:9: literal 999 does not fit u8
+  3 |         999u8 => 1,
+    |         ^
+```
+
 - A `bool` cannot be matched. Use `if`.
 
 ### What a case cannot do
