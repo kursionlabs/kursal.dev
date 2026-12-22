@@ -11,6 +11,7 @@
     <title>{% if page.title %}{{ page.title }} · {% endif %}kursal</title>
     <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('kursal-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t})()</script>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/atom+xml" title="kursal blog" href="/blog/feed.xml">
     <link rel="stylesheet" href="/assets/site.css">
   </head>
   <body>
@@ -22,6 +23,7 @@
           <a href="/start/" {% if page.section == 'start' %}aria-current="page"{% endif %}>Quick start</a>
           <a href="/guide/" {% if page.section == 'guide' %}aria-current="page"{% endif %}>Guide</a>
           <a href="/book/" {% if page.section == 'book' %}aria-current="page"{% endif %}>Book</a>
+          <a href="/blog/" {% if page.section == 'blog' %}aria-current="page"{% endif %}>Blog</a>
           <a class="nav-source" href="{{ site.sourceUrl }}">Source</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -34,7 +36,7 @@
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div><a class="footer-brand" href="/">kursal<span>.</span></a><p>Language, libraries, and compiler source.</p></div>
-        <div class="footer-links"><a href="/start/">Quick start</a><a href="/tour/">Tour</a><a href="/why/">Why</a><a href="/ideas/">Ideas</a><a href="/walkthroughs/">Walkthroughs</a><a href="/compiler/">Compiler</a><a href="/story/">Story</a><a href="/source/">Source map</a><a href="{{ site.sourceUrl }}">Repository</a></div>
+        <div class="footer-links"><a href="/start/">Quick start</a><a href="/tour/">Tour</a><a href="/why/">Why</a><a href="/ideas/">Ideas</a><a href="/walkthroughs/">Walkthroughs</a><a href="/compiler/">Compiler</a><a href="/story/">Story</a><a href="/source/">Source map</a><a href="/blog/">Blog</a><a href="{{ site.sourceUrl }}">Repository</a></div>
         <p class="footer-note">kursal is part of the Kursion ecosystem.</p>
       </div>
     </footer>

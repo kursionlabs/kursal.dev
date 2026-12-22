@@ -3,3 +3,9 @@ output = "dist"
 layouts = "_includes"
 data = "_data/site.toml"
 assets = "assets"
+origin = "https://kursal.dev"
+
+[collections.posts]
+where = { field = "kind", equals = "post" }
+sort_by = "date"
+sort_order = "desc"

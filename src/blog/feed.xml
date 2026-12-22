@@ -1,0 +1,22 @@
++++
+permalink = "/blog/feed.xml"
++++
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>kursal blog</title>
+  <subtitle>News and notes about the kursal language.</subtitle>
+  <id>{{ "/blog/" | absolute_url }}</id>
+  <link rel="self" href="{{ page.url | absolute_url }}"/>
+  <link rel="alternate" href="{{ "/blog/" | absolute_url }}"/>
+  {% for post in collections.posts %}{% if loop.first %}<updated>{{ post.date }}T00:00:00Z</updated>{% endif %}{% endfor %}
+  {% for post in collections.posts %}
+  <entry>
+    <title>{{ post.title }}</title>
+    <id>{{ post.url | absolute_url }}</id>
+    <link rel="alternate" href="{{ post.url | absolute_url }}"/>
+    <updated>{{ post.date }}T00:00:00Z</updated>
+    <author><name>{{ post.author }}</name></author>
+    <summary>{{ post.summary }}</summary>
+  </entry>
+  {% endfor %}
+</feed>

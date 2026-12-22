@@ -1,0 +1,18 @@
++++
+layout = "base.html"
++++
+<div class="shell post-shell">
+  <article class="post">
+    <header class="post-head">
+      <p class="post-meta"><a href="/blog/">Blog</a></p>
+      <h1>{{ page.title }}</h1>
+      <p class="post-byline">{% if page.author %}{{ page.author }} · {% endif %}<time datetime="{{ page.date }}">{{ page.date }}</time>{% if page.draft %} · <strong class="post-draft">Draft</strong>{% endif %}</p>
+    </header>
+    <div class="prose">{{ content | safe }}</div>
+    <nav class="post-nav" aria-label="Posts">
+      {% if page.collection_navigation.posts.next %}<a class="post-prev" href="{{ page.collection_navigation.posts.next.url }}"><span>Older</span>{{ page.collection_navigation.posts.next.title }}</a>{% endif %}
+      {% if page.collection_navigation.posts.previous %}<a class="post-next" href="{{ page.collection_navigation.posts.previous.url }}"><span>Newer</span>{{ page.collection_navigation.posts.previous.title }}</a>{% endif %}
+    </nav>
+    <p class="post-back"><a href="/blog/">All posts</a> · <a href="/blog/feed.xml">Feed</a></p>
+  </article>
+</div>
