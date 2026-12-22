@@ -161,6 +161,25 @@ fn main() {
 
 `()`, an empty struct and a `Brand` take no bytes, and `Tagged['static]` is the size of its one `u32`. A `NonNull[T]` is a pointer that is never null, so `Option[NonNull[u64]]` is one pointer wide.
 
+A two-variant enum like this is stored as its `NonNull` payload alone, with null standing for the other variant. So one whose payload points back to itself is rejected, and you hold the pointer in a struct instead:
+
+```kursal
+use std::ptr::NonNull;
+
+enum Link {
+    End,
+    Next(NonNull[Link]),
+}
+
+fn main() {}
+```
+
+```text
+lib.kur:3:6: type demo::Link: an enum in the niche layout is its NonNull payload, so this one is a pointer to itself; hold the pointer in a struct
+  3 | enum Link {
+    |      ^
+```
+
 A raw read, write or `alloca` at a zero-size type is rejected, because there are no bytes to read. In generic code, a raw access at a type parameter needs the premise `Sized[T]`:
 
 ```kursal
