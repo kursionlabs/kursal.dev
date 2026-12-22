@@ -184,6 +184,10 @@ lib.kur:1:22: syntax error
 
 The first `*/` ends the comment, so the rest is parsed as code.
 
+## Source text
+
+Source is ASCII outside strings and comments. A name is ASCII letters, digits and `_`, and does not start with a digit. Whitespace is space, tab and the line breaks. Any other character in code is an error, for example a non-breaking space: `U+00A0 is not ASCII, which source is outside strings and comments`. Strings and comments may hold any text.
+
 ## Check by hand
 
 The only thing to check in this chapter is the entry's signature: one of the three results, with or without `args`.

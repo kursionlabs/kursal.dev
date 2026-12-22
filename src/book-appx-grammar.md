@@ -33,6 +33,7 @@ STRING      = '"' { char | escape } '"' ;                    (* escape: \n \t \r
 FSTRING     = 'f"' { char | escape | "{{" | "}}" | "{" expr "}" } '"' ;
 TUPLE_INDEX = "." digits ;
 (* "#[" is one token, which starts an attribute *)
+(* Source is ASCII outside strings and comments; letter is an ASCII letter *)
 (* Comments: "//" to the end of the line, and "/* ... */", which does not nest. *)
 ```
 
