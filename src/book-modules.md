@@ -259,7 +259,7 @@ Allocation is the same kind of choice. A manifest table `[package.heap]` names t
 
 A manifest is trusted as `unsafe` code is. `[package.runtime]` and `[package.heap]` name C functions that the generated C calls with the hooks' and the heap's signatures, whatever the functions are. `link_flags` and `c_sources` go to the C compiler of every executable that depends on the package, after the flags the compiler itself passes, so they can override them. The checker sees none of it, so review a dependency's manifest as you review its `unsafe` blocks.
 
-A build stays off its inputs. A build of `OUTPUT` writes only `OUTPUT`, `OUTPUT.c` and what is under `OUTPUT.build`, stops before it writes anything if one of those is a module file, a manifest or a C source of the build, and cleans only the files an earlier build listed there as its own.
+Every `.kur` file under the source root is a module, except in a directory reached through a symbolic link, which is not followed. A build stays off its inputs. A build of `OUTPUT` writes only `OUTPUT`, `OUTPUT.c` and what is under `OUTPUT.build`, stops before it writes anything if one of those is a module file, a manifest or a C source of the build, and cleans only the files an earlier build listed there as its own.
 
 ## Check by hand
 
