@@ -255,6 +255,12 @@ An executable's C `main` can call into a package's C. A manifest table `[package
 
 Allocation is the same kind of choice. A manifest table `[package.heap]` names the three C functions that `alloc` allocates, resizes and frees with: `allocate`, `reallocate` and `free`, all required, called as C's `malloc`, `realloc` and `free` are. `allocate` takes a size, never 0, and returns a block aligned for any type, or null. `reallocate` takes such a block and a new size, never 0, and returns the block moved or not, or null with the block left as it was. `free` takes such a block. At most one package in a build may have one. The toolchain's `libc` names C's own, so a program on `std` allocates with them and needs nothing more. A freestanding program that uses `alloc` names its own.
 
+### Manifests are trusted
+
+A manifest is trusted as `unsafe` code is. `[package.runtime]` and `[package.heap]` name C functions that the generated C calls with the hooks' and the heap's signatures, whatever the functions are. `link_flags` and `c_sources` go to the C compiler of every executable that depends on the package, after the flags the compiler itself passes, so they can override them. The checker sees none of it, so review a dependency's manifest as you review its `unsafe` blocks.
+
+A build stays off its inputs. A build of `OUTPUT` writes only `OUTPUT`, `OUTPUT.c` and what is under `OUTPUT.build`, stops before it writes anything if one of those is a module file, a manifest or a C source of the build, and cleans only the files an earlier build listed there as its own.
+
 ## Check by hand
 
 Every literal, field access, destructuring and `match` of a type sits in a module where that type's shape is exposed. Every path that crosses a package boundary goes through an `export`.
