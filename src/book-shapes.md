@@ -168,7 +168,34 @@ An alias has a few rules, each with its own error:
 - The `!` is there exactly when the type is linear: `type alias Handles stands for a linear type; name it Handles!`, and `type alias Count! stands for a type that is not linear; name it Count`.
 - It is never exposed: `a type alias is never exposed: it has no representation of its own`.
 - It takes no premises or determined parameters: `type alias Twice takes no premises or determined parameters`.
-- It names a type only: `Bytes is a type alias; it stands only where a type is written`.
+- It names a type, or the methods of that type: in an expression, `Alias::method` is a method of the struct, enum or tuple the alias stands for. Variants, constants, imports, patterns and literals through an alias are rejected: `Bytes is a type alias; it stands only where a type is written`.
+
+A method path through an alias:
+
+```kursal
+use std::io::printf;
+
+struct Cell {
+    value: u32,
+}
+
+impl Cell {
+    fn new(value: u32) -> Cell {
+        Cell.{ value }
+    }
+}
+
+type Count = Cell;
+
+fn main() {
+    let c = Count::new(7u32);
+    printf(f"{c.value}\n");
+}
+```
+
+```text
+7
+```
 
 ## Check by hand
 
