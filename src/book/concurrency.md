@@ -70,7 +70,7 @@ use std::io::printf;
 use std::arena::Arena!;
 use std::cap::Tag!;
 use std::mem::Ref;
-use std::process::{hash_seed, trap};
+use std::process::trap;
 use std::thread;
 use std::thread::Thread!;
 
@@ -93,7 +93,7 @@ fn read_on_thread(node: Tag!['k, 'q], at: Ref[u32, 'k]) -> Thread![(u32, Tag!['k
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, 40u32);
     let b = arena.@alloc(@tag, 2u32);
     // The writer splits into two readers, one per thread.
@@ -144,7 +144,7 @@ use std::fmt::Write;
 use std::io::printf;
 use std::mem::Ref;
 use std::option::Result;
-use std::process::{hash_seed, trap};
+use std::process::trap;
 use std::sync::{Guarded!, Mutex, mutex};
 use std::thread::{spawn, Thread!};
 
@@ -181,7 +181,7 @@ fn run(lock: Mutex[Exclusive!['k], 'm], owner: Exclusive!['m], guarded: Guarded!
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let total = arena.@alloc(@tag, 0u64);
     let exists 'm. (lock, owner, guarded) = mutex(tag);
     let (seen, tag) = run(lock, owner, guarded, total);
@@ -254,11 +254,11 @@ Splitting a capability needs to know, when the code is written, how many readers
 use std::arena::Arena!;
 use std::fmt::Write;
 use std::io::printf;
-use std::process::{hash_seed, trap};
+use std::process::trap;
 use std::sync::shared;
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let r = arena.@alloc(@tag, 7u32);
     let first = shared(tag);
     let second = first.&share();

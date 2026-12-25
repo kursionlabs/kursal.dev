@@ -22,7 +22,6 @@ use std::cap::Exclusive!;
 use std::mem::Ref;
 use std::io::printf;
 use std::option::Option;
-use std::process::hash_seed;
 
 // A node points at another through a `Ref`: Copy, and no authority of its own.
 forall 'k.
@@ -50,7 +49,7 @@ fn walk(&tag: Exclusive!['k], at: Ref[Node['k], 'k], steps: u32) {
 
 fn main() {
     // A fresh brand 'k, the one capability for it, and an arena in it.
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, Node.{ id: 1, next: Option::None });
     let b = arena.@alloc(@tag, Node.{ id: 2, next: Option::Some.(a) });
     a.set(@tag, Node.{ id: 1, next: Option::Some.(b) });   // closes the cycle

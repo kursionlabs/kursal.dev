@@ -22,11 +22,10 @@ Because the capability is linear and the handle is not, copying handles is free 
 ```kursal
 use std::io::printf;
 use std::arena::Arena!;
-use std::process::hash_seed;
 
 fn main() {
     // An arena and the one Exclusive! capability of its fresh brand 'k.
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     // A Ref is Copy and grants nothing; each access shows the capability.
     let a = arena.@alloc(@tag, 10u32);
     let b = arena.@alloc(@tag, 20u32);
@@ -59,11 +58,10 @@ Writing needs a context that lends the writer, `Mutate[C -> R, 'k]` in `core::ca
 
 <!-- kursal-prelude
 use std::arena::Arena!;
-use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, 10u32);
     var exists 'l, 'r. (left, right, split) = tag.split();
     a.set(@left, 1u32);
@@ -72,8 +70,8 @@ fn main() {
 ```
 
 ```text
-lib.kur:7:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
-  7 |     a.set(@left, 1u32);
+lib.kur:6:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
+  6 |     a.set(@left, 1u32);
     |     ^
 ```
 
@@ -81,19 +79,18 @@ Discharging with anything but the pair that split made is an ordinary brand mism
 
 <!-- kursal-prelude
 use std::arena::Arena!;
-use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let exists 'l, 'r. (left, right, split) = tag.split();
     arena.dispose(split.discharge((right, left)));
 }
 ```
 
 ```text
-lib.kur:6:19: brand mismatch: (Tag!['k, 'l], Tag!['k, 'r]) and (Tag!['k, 'r], Tag!['k, 'l]); 'l was opened at 5:5, 'r at 5:5
-  6 |     arena.dispose(split.discharge((right, left)));
+lib.kur:5:19: brand mismatch: (Tag!['k, 'l], Tag!['k, 'r]) and (Tag!['k, 'r], Tag!['k, 'l]); 'l was opened at 4:5, 'r at 4:5
+  5 |     arena.dispose(split.discharge((right, left)));
     |                   ^
 ```
 
@@ -108,7 +105,6 @@ use std::io::printf;
 use std::arena::Arena!;
 use std::cap::Read;
 use std::mem::Ref;
-use std::process::hash_seed;
 
 // Reads through any capability of 'k: the writer or a reader.
 forall C, 'k where Read[C -> 'k].
@@ -117,7 +113,7 @@ fn total(&cx: C, a: Ref[u32, 'k], b: Ref[u32, 'k]) -> u32 {
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, 1u32);
     let b = arena.@alloc(@tag, 2u32);
     let before = total(&tag, a, b);
@@ -141,11 +137,10 @@ The capability types hide their shape. Only the module that declares them can bu
 <!-- kursal-prelude
 use std::arena::Arena!;
 use std::cap::Tag!;
-use std::process::hash_seed;
 -->
 ```kursal
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, 10u32);
     let brand = a.into_parts().1;
     arena.dispose(Tag!.{ marker: brand, node: brand });
@@ -154,8 +149,8 @@ fn main() {
 ```
 
 ```text
-lib.kur:8:19: the shape of core::cap::Tag! is not exposed here
-  8 |     arena.dispose(Tag!.{ marker: brand, node: brand });
+lib.kur:7:19: the shape of core::cap::Tag! is not exposed here
+  7 |     arena.dispose(Tag!.{ marker: brand, node: brand });
     |                   ^
 ```
 

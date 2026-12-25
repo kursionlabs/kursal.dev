@@ -17,7 +17,6 @@ use std::cap::{Exclusive!, Tag!};
 use std::mem::Ref;
 use std::io::stdout;
 use std::option::Option;
-use std::process::hash_seed;
 forall 'k. exposed struct Node { id: u64, next: Option[Ref[Node['k], 'k]] }
 -->
 ```kursal
@@ -42,7 +41,7 @@ fn walk(&view: Tag!['k, 'q], at: Ref[Node['k], 'k], steps: u32) -> u64 {
 }
 
 fn main() {
-    var exists 'k. (tag, arena) = Arena!::new(hash_seed());
+    var exists 'k. (tag, arena) = Arena!::new();
     let a = arena.@alloc(@tag, Node.{ id: 1, next: Option::None });
     let b = arena.@alloc(@tag, Node.{ id: 2, next: Option::Some.(a) });
     a.set(@tag, Node.{ id: 1, next: Option::Some.(b) });
@@ -70,8 +69,8 @@ The writer is a node of the tree too, `Tag!['k, 'k]`, so the same `walk` reads t
 Writing through a reader has no way to type-check. With the split bound by `var exists` and a write `a.set(@left, ...)` between the walks:
 
 ```
-lib.kur:35:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
-  35 |     a.set(@left, Node.{ id: 5, next: Option::None });
+lib.kur:34:5: no instance of Mutate[Tag!['k, 'l] -> _, 'k]
+  34 |     a.set(@left, Node.{ id: 5, next: Option::None });
      |     ^
 ```
 
@@ -80,8 +79,8 @@ In plain words: writing needs a context that lends the domain's `Exclusive!['k]`
 Getting the writer back from only one reader is also rejected, because the root's brand and the reader's are different. Disposing of the arena with `left` right after the walks, instead of discharging the split:
 
 ```
-lib.kur:37:5: brand mismatch: Tag!['k, 'l] and Tag!['k, 'k]; 'l was opened at 33:5, 'k at 27:5
-  37 |     arena.dispose(left);
+lib.kur:36:5: brand mismatch: Tag!['k, 'l] and Tag!['k, 'k]; 'l was opened at 32:5, 'k at 26:5
+  36 |     arena.dispose(left);
      |     ^
 ```
 
