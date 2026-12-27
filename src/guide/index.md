@@ -24,7 +24,7 @@ The guide borrows its method from [Austral](https://austral-lang.org/)'s tutoria
 
 ## What to expect from it
 
-In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The `unsafe` layer underneath, and the C beneath that, rest on contracts the library states and nothing checks. Only packages the build marks `trusted = true`, and the toolchain's own, may write `unsafe` or `extern`. The guide is honest about where that stops. Steps 6 and 7 are about exactly that boundary.
+In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The `unsafe` layer underneath, and the C beneath that, rest on contracts the library states and nothing checks. Only a trusted package may write `unsafe` or `extern`. A build trusts the package it is given (unless that package opts out with `trusted = false`) and the toolchain's own packages, and a trusted package may trust a dependency with `trusted = true`. `kursal trust` prints who is trusted and why. The guide is honest about where that stops. Steps 6 and 7 are about exactly that boundary.
 
 The thread through all eight steps is one test: *can I look at a piece of code and tell whether it will pass the checker?* Each step ends with a short hand check, the thing you would look at to answer that for the idea just introduced.
 
