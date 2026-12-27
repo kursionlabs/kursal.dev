@@ -59,6 +59,6 @@ The self-hosted compiler is the largest program written in kursal, and it eats i
 
 <h2 id="status">Where it stands</h2>
 
-kursal has not had a 1.0, and breaking changes are expected. It currently targets Linux and compiles through a C compiler. What is supported today, and what is known to be rough, changes quickly, so it lives in the [repository](https://github.com/kursionlabs/kursal) next to the code and the tests.
+kursal has not had a 1.0, and breaking changes are expected. It currently targets Linux and macOS and compiles through a C compiler. What is supported today, and what is known to be rough, changes quickly, so it lives in the [repository](https://github.com/kursionlabs/kursal) next to the code and the tests.
 
 Next: [where things live in the repository](/source/).

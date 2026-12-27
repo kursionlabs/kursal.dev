@@ -7,11 +7,11 @@ intro = "Build the compiler, run a program, and watch it refuse a bad one."
 permalink = "/start/"
 +++
 
-kursal is pre-1.0 and builds on **Linux** only. Expect rough edges and breaking changes.
+kursal is pre-1.0 and runs on **Linux** and, on the main branch, **macOS** (Apple silicon, macOS 26 or later, with Xcode's command line tools). Expect rough edges and breaking changes.
 
 ## Install a release
 
-Each release has a tarball for Linux on x86_64 and on aarch64 on the [Releases page](https://github.com/kursionlabs/kursal/releases), with its `SHA256SUMS`. The first release is 0.1.0. Unpack it anywhere. Its `bin/kursal` finds the standard library in the `lib/` beside it:
+Release 0.1.0 has tarballs for Linux on x86_64 and on aarch64 on the [Releases page](https://github.com/kursionlabs/kursal/releases), with its `SHA256SUMS`. macOS tarballs will come with the next release; until then, build from source on a Mac. Unpack it anywhere. Its `bin/kursal` finds the standard library in the `lib/` beside it:
 
 ```sh
 tar -xzf kursal-0.1.0-x86_64-linux.tar.gz
