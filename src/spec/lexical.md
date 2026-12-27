@@ -8,7 +8,9 @@ draft = true
 
 ## Character set
 
-Source is ASCII outside strings and comments. A letter is an ASCII letter. A kursal source file is read one token at a time with no further lookahead than the token itself, so the grammar that sits on top of these tokens is LL(1) (see the [grammar appendix](/book/grammar/)).
+Source is ASCII outside strings and comments. A letter is an ASCII letter. Whitespace is space, tab, newline, carriage return, vertical tab and form feed.
+
+Two facts about reading source are separate. The scanner takes the longest token that matches, with a lookahead of its own (a name's `!` is not taken before `=`, below). The grammar built on the tokens is LL(1): the current token alone decides each choice (see the [grammar appendix](/book/grammar/)).
 
 ## Comments
 
@@ -17,11 +19,11 @@ Source is ASCII outside strings and comments. A letter is an ASCII letter. A kur
 ## Names
 
 ```ebnf
-NAME  = letter { letter | digit | "_" } [ "!" ] ;
+NAME  = ( letter | "_" ) { letter | digit | "_" } [ "!" ] ;
 BRAND = "'" ( letter | digit | "_" ) { letter | digit | "_" } ;
 ```
 
-A name followed at once by `!` is one name: the name of a linear type. Three cases keep this from clashing with the operators.
+A name may start with `_`; `_` alone is the keyword. A name followed at once by `!` is one name: the name of a linear type. Three cases keep this from clashing with the operators.
 
 - If the `!` begins `!=`, it is not part of the name: `a!=b` is `a != b`.
 - A keyword never takes the `!`: `return!x` is `return !x`.
@@ -43,10 +45,10 @@ STRING    = '"' { char | escape } '"' ;
 FSTRING   = 'f"' { char | escape | "{{" | "}}" | "{" expr "}" } '"' ;
 ```
 
-- `_` separates digits in an integer.
+- `_` separates digits in an integer, and may follow a radix prefix (`0x_ff`). A prefix with only underscores is an error, `integer literal has no digits`, and a value past 64 bits is `integer literal out of range`, reported by the parser before any typing.
 - A floating-point literal has digits on both sides of its point.
 - The escapes are `\n`, `\t`, `\r`, `\0`, `\\`, `\'`, `\"` and `\xHH`.
-- A literal that does not fit its type is an error, not a wrap.
+- A literal that does not fit its type is an error, not a wrap: `let x: u8 = 300;` is `literal 300 does not fit u8`, and a float that would round to infinity is an error too (`literal 1e39 does not fit f32`). A negated literal is checked with its sign, so `-128i8` is accepted. This concerns literals only; arithmetic on integers wraps at run time (see Expressions).
 - An f-string `{x}` part is evaluated when the f-string, which is a closure, is called.
 - `#[` is one token and starts an attribute. Only `#[inline(never)]` and `#[inline(always)]` exist, and only before a function with a body.
 - `.N` after an expression is a tuple index token, and one tuple index never follows another directly: write `(p.0).1`.
@@ -59,10 +61,10 @@ These words are reserved everywhere. None can name a variable, field, function, 
 use      export   module   struct   tuple    enum     fn       extern   impl
 trait    instance const    forall   where    as       exposed  unsafe   closure
 exists   foreach  of       in       for      while    break    continue if
-else     match    let      var      return   pack     true     false    self
-_        type     premise
+else     match    let      var      mut      return   pack     true
+false    self     _        type     premise
 ```
 
-`module` is reserved and has no use. `package`, `Self` and the primitive type names are ordinary names, as are `Copy`, `Exposed`, `Sized` and `Never`, which are always in scope.
+`module` and `mut` are reserved and have no use (`let mut` became `var`). `package`, `Self` and the primitive type names are ordinary names, as are `Copy`, `Exposed`, `Sized` and `Never`, which are always in scope.
 
 Operator precedence is in [Appendix A](/book/keywords/); the [Expressions](/spec/) page will restate it normatively.
