@@ -26,15 +26,30 @@ render leaves the previous `dist/` intact.
 - `src/_data/site.toml` — shared site metadata
 - `src/assets/` — CSS, JavaScript, and favicon
 
-`src/assets/theme.css` defines the shared Kursion colors and the dark/light
-palette. Dark is the default; the visitor's choice is saved in the browser.
-Krayon supplies syntax token classes for fenced `kursal` code, which the theme
-styles in the same fixed dark code palette in both modes.
-The site uses Inter, JetBrains Mono, and Noto Sans Arabic, all available under
-the SIL Open Font License via Google Fonts.
+`src/assets/site.css` holds the whole look: the paper, ink and status colours
+(blue for owed, green for used up, red for rejected), the light and dark
+palettes, and the code styles. The theme follows the visitor's system setting
+until they choose one with the toggle, and the choice is saved in the browser.
+Krayon supplies syntax token classes for fenced `kursal` code, which the CSS
+styles. The site uses Bricolage Grotesque, Source Serif 4 and IBM Plex Mono,
+all available under the SIL Open Font License via Google Fonts.
 
-Language installation and syntax details are based on `../kursal` at the time
-this site was created. Update them when the compiler changes.
+## Scripts
+
+- `scripts/check_site.py` builds every complete `kursal` program on the site
+  with the compiler in `../kursal` (or `$KURSAL_REPO`) and checks that the
+  output or error a page quotes is what the compiler prints. The Pages workflow
+  runs it. `<!-- kursal-prelude ... -->` and `<!-- kursal-skip -->` steer it; see
+  its docstring.
+- `scripts/pair_cases.py` runs `kursal lower` on the home page's swap
+  experiment and writes `src/assets/pair.js`, so the page shows what the
+  compiler said, with its revision. It fails if a verdict is not the expected
+  one.
+
+The guide and the Book target kursal `main`. `checkedRevision` in
+`src/_data/site.toml` names the revision their examples were last checked at
+(the workflow sets it); the quick start's release instructions are tested
+separately against the release.
 
 ## Hosting on GitHub Pages
 

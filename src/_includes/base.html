@@ -20,11 +20,12 @@
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label="kursal home"><span class="brand-mark" aria-hidden="true"></span><span>kursal</span></a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="/start/" {% if page.section == 'start' %}aria-current="page"{% endif %}>Quick start</a>
+          <a href="/why/" {% if page.url == '/why/' %}aria-current="page"{% endif %}>Why kursal</a>
           <a href="/guide/" {% if page.section == 'guide' %}aria-current="page"{% endif %}>Guide</a>
           <a href="/book/" {% if page.section == 'book' %}aria-current="page"{% endif %}>Book</a>
-          <a href="/blog/" {% if page.section == 'blog' %}aria-current="page"{% endif %}>Blog</a>
-          <a class="nav-source" href="{{ site.sourceUrl }}">Source</a>
+          <a href="/start/" {% if page.section == 'start' %}aria-current="page"{% endif %}>Install</a>
+          {% for post in collections.posts %}{% if loop.first %}<a href="/blog/" {% if page.section == 'blog' %}aria-current="page"{% endif %}>Blog</a>{% endif %}{% endfor %}
+          <a class="nav-source" href="{{ site.sourceUrl }}">GitHub</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
           <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
@@ -36,7 +37,7 @@
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div><a class="footer-brand" href="/">kursal<span>.</span></a><p>Language, libraries, and compiler source.</p></div>
-        <div class="footer-links"><a href="/start/">Quick start</a><a href="/tour/">Tour</a><a href="/why/">Why</a><a href="/ideas/">Ideas</a><a href="/walkthroughs/">Walkthroughs</a><a href="/compiler/">Compiler</a><a href="/story/">Story</a><a href="/source/">Source map</a><a href="/blog/">Blog</a><a href="{{ site.sourceUrl }}">Repository</a></div>
+        <div class="footer-links"><a href="/compiler/">Compiler</a><a href="/story/">Story</a><a href="/source/">Source map</a><a href="{{ site.sourceUrl }}/blob/main/STATUS.md">Status</a><a href="{{ site.sourceUrl }}/blob/main/CHANGELOG.md">Changelog</a><a href="/tour/">Tour</a><a href="/walkthroughs/">Walkthroughs</a><a href="/ideas/">Ideas</a>{% for post in collections.posts %}{% if loop.first %}<a href="/blog/">Blog</a>{% endif %}{% endfor %}<a href="{{ site.sourceUrl }}">Repository</a></div>
         <p class="footer-note">kursal is part of the Kursion ecosystem.</p>
       </div>
     </footer>

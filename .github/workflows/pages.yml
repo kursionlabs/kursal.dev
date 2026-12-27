@@ -69,6 +69,15 @@ jobs:
           mkdir -p bin
           ../kursal/bin/kursal build krayon -o bin/krayon
 
+      # Every complete kursal program on the site is built with the compiler just made, and what a page
+      # quotes (output or error) has to match. The home page's swap experiment is generated the same way.
+      - name: Check the examples against the compiler
+        working-directory: kursal.dev
+        run: |
+          python3 scripts/check_site.py
+          python3 scripts/pair_cases.py ../kursal/bin/kursal
+          sed -i "s/^checkedRevision = .*/checkedRevision = \"$(git -C ../kursal rev-parse --short HEAD)\"/" src/_data/site.toml
+
       # Krayon fails the build on a broken local link or anchor.
       - name: Build the site
         working-directory: kursal.dev

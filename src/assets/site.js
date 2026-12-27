@@ -106,3 +106,11 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
   });
   show();
 })();
+
+/* The chapter list is open on large screens and folded away on small ones, so the article comes first. */
+document.querySelectorAll('.chapters').forEach((d) => {
+  const small = matchMedia('(max-width: 880px)');
+  const fit = () => { d.open = !small.matches; };
+  fit();
+  small.addEventListener('change', fit);
+});

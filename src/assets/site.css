@@ -328,3 +328,16 @@ h3 + p, h2 + p { margin-top: 0; }
 .x-compare { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; font-size: .95rem; }
 .x-compare th, .x-compare td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
 .x-projects a { text-decoration: none; } .x-projects a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Chapters: a disclosure on small screens, a scrolling sidebar on large ones */
+.page-sidebar { max-height: calc(100vh - 3rem); overflow-y: auto; }
+.chapter-list { display: grid; gap: .1rem; }
+.chapters > summary { cursor: pointer; padding: .6rem .85rem; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--panel); font: 600 .93rem var(--sans); color: var(--ink); margin-bottom: .5rem; }
+@media (min-width: 881px) { .chapters > summary { display: none; } }
+@media (max-width: 880px) {
+  .page-sidebar { max-height: none; overflow: visible; grid-template-columns: 1fr; }
+  .chapter-list { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+}
+@media (max-width: 540px) { .chapter-list { grid-template-columns: 1fr; } }
+.target-note { margin: 0 0 1.5rem; padding: .7rem .9rem; border: 1px solid var(--rule-strong); border-left: 3px solid var(--owed); border-radius: 6px; background: var(--panel); color: var(--slate); font: .9rem/1.5 var(--sans); }
+@media (max-width: 540px) { .header-inner { gap: .5rem; } .site-nav { gap: .6rem; font-size: .85rem; } }

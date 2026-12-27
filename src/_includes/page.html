@@ -10,6 +10,8 @@ layout = "base.html"
 </div>
 <div class="shell content-grid">
   <aside class="page-sidebar" aria-label="Section navigation">
+  <details class="chapters" open><summary>Chapters · {{ page.title }}</summary>
+  <div class="chapter-list">
     {% if page.section == "start" %}
     <span class="sidebar-label">Quick start</span>
     <a href="/start/" {% if page.url == '/start/' %}aria-current="page"{% endif %}>Build and run hello</a>
@@ -67,6 +69,11 @@ layout = "base.html"
     <a href="/tour/" {% if page.url == '/tour/' %}aria-current="page"{% endif %}>Language tour</a>
     <a href="/walkthroughs/" {% if page.url == '/walkthroughs/' %}aria-current="page"{% endif %}>Walkthroughs</a>
     {% endif %}
+  </div>
+  </details>
   </aside>
-  <article class="prose">{{ content | safe }}</article>
+  <article class="prose">
+    {% if page.section == "book" %}<p class="target-note"><strong>Examples target kursal main</strong>, checked at <code>{{ site.checkedRevision }}</code>. The 0.1.0 release differs in places (for example, <code>Arena!::new</code> took a seed). To run a release, use the <a href="/start/#install-a-release">quick start</a>; to run these examples, <a href="/start/#build-from-source">build from source</a>.</p>{% endif %}{% if page.section == "guide" %}<p class="target-note"><strong>Examples target kursal main</strong>, checked at <code>{{ site.checkedRevision }}</code>. The 0.1.0 release differs in places (for example, <code>Arena!::new</code> took a seed). To run a release, use the <a href="/start/#install-a-release">quick start</a>; to run these examples, <a href="/start/#build-from-source">build from source</a>.</p>{% endif %}
+    {{ content | safe }}
+  </article>
 </div>

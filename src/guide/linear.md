@@ -50,6 +50,49 @@ fn main() {
 
 It prints `open 1`, `open 2`, `close 1`, `close 2`, `open 3`, `close 3`, `open 4`, `close 4`, `open 5`, `close 5`, one per line. Both branches of the `if` close `b`. The loop closes the handle and opens a new one before the next turn, and the last one is closed after it.
 
+## The ledger
+
+The same idea as a ledger. Each row is a line of the program, and each column follows one value: blue while it is still owed, green once it is used up. Pick a program to see what the checker sees.
+
+<div class="ledger" data-ledger>
+      <div class="ledger-bar">
+        <button class="ledger-tab" type="button" aria-pressed="true">Hello, world</button>
+        <button class="ledger-tab" type="button" aria-pressed="false">Use every handle</button>
+        <button class="ledger-tab" type="button" aria-pressed="false">Forget one</button>
+        <span class="ledger-key"><span><i class="dot owed key-dot"></i>still owed</span><span><i class="dot used key-dot"></i>used up</span></span>
+      </div>
+      <div class="ledger-panel" aria-label="Hello, world: examples/hello/lib.kur">
+        <div class="l-row"><code><span class="tok-keyword">use</span> std::io::{Error!, print};</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code><span class="tok-keyword">use</span> std::option::Result;</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code><span class="tok-keyword">fn</span> main() -&gt; Result[(), Error!] {</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code>    print(<span class="tok-string">"Hello, world!\n"</span>)</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code>}</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-out"><span>prints</span>Hello, world!</div>
+      </div>
+      <div class="ledger-panel" aria-label="Two handles, both closed" hidden>
+        <div class="l-head"><span></span><span>a</span><span>b</span></div>
+        <div class="l-row"><code><span class="note">// Handle! is linear: open makes one, close uses it up</span></code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code><span class="tok-keyword">fn</span> main() {</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code>    <span class="tok-keyword">let</span> a = open(<span class="tok-number">1</span>);</code><span class="l-c" style="--i:1"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c"></span></div>
+        <div class="l-row"><code>    <span class="tok-keyword">let</span> b = open(<span class="tok-number">2</span>);</code><span class="l-c"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c" style="--i:2"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
+        <div class="l-row"><code>    close(a);</code><span class="l-c" style="--i:3"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
+        <div class="l-row"><code>    close(b);</code><span class="l-c"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c" style="--i:4"><i class="dot used" role="img" aria-label="b is used up"></i></span></div>
+        <div class="l-row"><code>}</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-foot ok">Nothing is owed at return, so the checker accepts it.</div>
+      </div>
+      <div class="ledger-panel" aria-label="Two handles, one forgotten" hidden>
+        <div class="l-head"><span></span><span>a</span><span>b</span></div>
+        <div class="l-row"><code><span class="note">// Handle! is linear: open makes one, close uses it up</span></code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code><span class="tok-keyword">fn</span> main() {</code><span class="l-c"></span><span class="l-c"></span></div>
+        <div class="l-row"><code>    <span class="tok-keyword">let</span> a = open(<span class="tok-number">1</span>);</code><span class="l-c" style="--i:1"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c"></span></div>
+        <div class="l-row"><code>    <span class="tok-keyword">let</span> b = open(<span class="tok-number">2</span>);</code><span class="l-c"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c" style="--i:2"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
+        <div class="l-row"><code>    close(a);</code><span class="l-c" style="--i:3"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
+        <div class="l-row is-bad"><code>}</code><span class="l-c"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c" style="--i:4"><i class="dot owed" role="img" aria-label="b is still owed"></i></span></div>
+        <div class="l-foot bad"><code>linear value 'b' is not consumed before return</code></div>
+      </div>
+    </div>
+<p class="ledger-note">For a linear type, that is the checker’s whole job: follow each value to the end of the function and see that nothing is still owed. The <a href="/guide/linear/">guide</a> builds up to it from a handle that is just a number.</p>
+
 ## The mistakes now fail
 
 If `close` keeps its old body, `let id = h.id;`, reading a field does not use the handle up:
