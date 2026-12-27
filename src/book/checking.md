@@ -11,7 +11,24 @@ The earlier chapters each ended with a short check by hand. This chapter says wh
 
 A function is checked from its own body and the **signatures** of what it calls, never their bodies. A call to `swap_token(@slot, t)` is checked against `(@s: Slot!, fresh: Token!) -> u32`: `slot` has to be a `var` and full, `t` is consumed, and `slot` is full again afterwards. Whatever `swap_token` does inside was checked once, when `swap_token` itself was checked.
 
-That is what lets you read code the way the checker does. Changing a function's body can never break a caller, and changing its signature is the only thing that can.
+That is what lets you read code the way the checker does. Changing a function's body does not break a caller, and changing its signature is what can, with one exception below.
+
+### The one exception
+
+Locality has one exception: specialization must terminate. A generic function is compiled once for each list of type arguments it is called at, so functions that call each other at ever larger types would never finish compiling. Here `grow` calls `shrink` at `(T, T)`, which calls `grow` again:
+
+<!-- kursal-skip -->
+```kursal
+forall T where Copy[T].
+fn grow(x: T, n: u32) -> u32 {
+    if n == 0u32 { 0u32 } else { shrink((x, x), n - 1u32) }
+}
+
+forall T where Copy[T].
+fn shrink(x: T, n: u32) -> u32 { grow(x, n) }
+```
+
+Across each group of mutually recursive functions, every call must pass each type parameter unchanged, or at types that don't depend on the caller's type parameters. This program breaks that, and the compiler rejects it with `recursive specialization`. So whether a function passes can depend on the bodies of the other functions in its recursive group. Like trait coherence, which compares instances across the program, it is a check of the whole program, and it is the only one that reads function bodies.
 
 ## Place state
 
@@ -93,6 +110,6 @@ To keep this true, the compiler rejects a type that stores an obligation inside 
 
 ## Check by hand
 
-Nothing extra. The point of the chapter is the locality test: from one function and the signatures it calls, a reader can tell whether it passes.
+Nothing extra. The point of the chapter is the locality test: from one function and the signatures it calls, a reader can tell whether it passes, apart from that one exception.
 
 The [source map](/source/) says where each stage lives in the repository, and the [compiler page](/compiler/) describes the pipeline.
