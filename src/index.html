@@ -3,126 +3,114 @@ layout = "base.html"
 permalink = "/"
 description = "kursal is a systems language that compiles to C. Linear types, lent places, brands, and capabilities let a library say who owns a resource and who may touch it, and each function is checked from its own body and the signatures it names."
 +++
-<div class="home">
+<div class="home x-home">
 
-<section class="h-hero shell">
-  <div class="h-hero-copy">
-    <h1>Each function is checked from its own body.</h1>
-    <p class="h-lede">kursal is a systems language that compiles to C. A few ideas let a library say who owns a resource and who may touch it, and the compiler holds every caller to it. Each check looks at one function and the signatures it calls, never another function’s body, so you can read code and know whether it will pass.</p>
-    <p class="h-actions"><a class="h-button h-primary" href="/guide/">Start the quick guide</a><a class="h-button" href="/start/">Build it in two commands</a></p>
-    <p class="h-fine">In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The <code>unsafe</code> layer underneath, and the C beneath that, rest on contracts the library states and nothing checks.</p>
+<section class="x-hero shell">
+  <div class="x-intro">
+    <p class="x-label">Experimental systems language</p>
+    <h1>Can we get memory safety <em>without a borrow checker?</em></h1>
+    <p class="x-lede">In <strong>kursal</strong>, you write the rules for using a resource in ordinary type signatures. <strong>Linearity</strong> lets you require that a value be consumed exactly once. <strong>Branding</strong> lets you specify which values belong together.</p>
+    <p class="x-guarantee">In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The <code>unsafe</code> layer underneath, and the C beneath that, rest on contracts the library states and nothing checks.</p>
   </div>
-  <div class="h-hero-demo">
-    <div class="ledger" data-ledger>
-      <div class="ledger-bar">
-        <button class="ledger-tab" type="button" aria-pressed="true">Hello, world</button>
-        <button class="ledger-tab" type="button" aria-pressed="false">Use every handle</button>
-        <button class="ledger-tab" type="button" aria-pressed="false">Forget one</button>
-        <span class="ledger-key"><span><i class="dot owed key-dot"></i>still owed</span><span><i class="dot used key-dot"></i>used up</span></span>
-      </div>
+  <div class="x-go">
+    <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
+    <p class="x-quiet">Compiles to C · Linux on x86_64 and aarch64 · Breaking changes expected</p>
+  </div>
 
-      <div class="ledger-panel" aria-label="Hello, world: examples/hello/lib.kur">
-        <div class="l-row"><code><span class="tok-keyword">use</span> std::io::{Error!, print};</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code><span class="tok-keyword">use</span> std::option::Result;</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code><span class="tok-keyword">fn</span> main() -&gt; Result[(), Error!] {</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code>    print(<span class="tok-string">"Hello, world!\n"</span>)</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code>}</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-out"><span>prints</span>Hello, world!</div>
+  <div class="x-demo" id="pair">
+    <div class="x-question"><strong>Can you swap the two inputs?</strong><small>example.kur</small></div>
+    <div class="x-panel">
+      <div class="x-bar">
+        <div class="x-choices" role="group" aria-label="Type declaration">
+          <button type="button" data-case="plain" aria-pressed="false">Copyable</button>
+          <button type="button" data-case="linear" aria-pressed="true">Linear</button>
+          <button type="button" data-case="branded" aria-pressed="false">Linear + branded</button>
+        </div>
+        <button type="button" class="x-copy" title="Copy program" hidden>Copy</button>
       </div>
+      <pre aria-label="example.kur"><code id="pair-program">struct Item! { id: u32 }
 
-      <div class="ledger-panel" aria-label="Two handles, both closed" hidden>
-        <div class="l-head"><span></span><span>a</span><span>b</span></div>
-        <div class="l-row"><code><span class="note">// Handle! is linear: open makes one, close uses it up</span></code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code><span class="tok-keyword">fn</span> main() {</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code>    <span class="tok-keyword">let</span> a = open(<span class="tok-number">1</span>);</code><span class="l-c" style="--i:1"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c"></span></div>
-        <div class="l-row"><code>    <span class="tok-keyword">let</span> b = open(<span class="tok-number">2</span>);</code><span class="l-c"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c" style="--i:2"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
-        <div class="l-row"><code>    close(a);</code><span class="l-c" style="--i:3"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
-        <div class="l-row"><code>    close(b);</code><span class="l-c"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c" style="--i:4"><i class="dot used" role="img" aria-label="b is used up"></i></span></div>
-        <div class="l-row"><code>}</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-foot ok">Nothing is owed at return, so the checker accepts it.</div>
+fn pair(a: Item!, b: Item!)
+    -&gt; (Item!, Item!) {
+    (b, a)
+}</code></pre>
+      <div class="x-return" role="group" aria-label="Choose a return expression" hidden>
+        <span>Return</span>
+        <button type="button" data-return="keep" aria-pressed="false">(a, b)</button>
+        <button type="button" data-return="swap" aria-pressed="true">(b, a)</button>
+        <button type="button" data-return="twice" aria-pressed="false">(a, a)</button>
       </div>
-
-      <div class="ledger-panel" aria-label="Two handles, one forgotten" hidden>
-        <div class="l-head"><span></span><span>a</span><span>b</span></div>
-        <div class="l-row"><code><span class="note">// Handle! is linear: open makes one, close uses it up</span></code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code><span class="tok-keyword">fn</span> main() {</code><span class="l-c"></span><span class="l-c"></span></div>
-        <div class="l-row"><code>    <span class="tok-keyword">let</span> a = open(<span class="tok-number">1</span>);</code><span class="l-c" style="--i:1"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c"></span></div>
-        <div class="l-row"><code>    <span class="tok-keyword">let</span> b = open(<span class="tok-number">2</span>);</code><span class="l-c"><i class="dot owed" role="img" aria-label="a is owed"></i></span><span class="l-c" style="--i:2"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
-        <div class="l-row"><code>    close(a);</code><span class="l-c" style="--i:3"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c"><i class="dot owed" role="img" aria-label="b is owed"></i></span></div>
-        <div class="l-row is-bad"><code>}</code><span class="l-c"><i class="dot used" role="img" aria-label="a is used up"></i></span><span class="l-c" style="--i:4"><i class="dot owed" role="img" aria-label="b is still owed"></i></span></div>
-        <div class="l-foot bad"><code>linear value 'b' is not consumed before return</code></div>
-      </div>
+      <div class="x-result" id="pair-result" aria-live="polite" aria-atomic="true"><span class="x-status">✓ Accepted</span> <span class="x-explain">Both inputs are consumed once. Their types allow either order.</span></div>
+      <button class="x-change" type="button" hidden>Reverse the brands in the result type →</button>
+      <details class="x-diag" hidden><summary>Compiler diagnostic</summary><code id="pair-error"></code></details>
     </div>
-    <p class="ledger-note">For a linear type, that is the checker’s whole job: follow each value to the end of the function and see that nothing is still owed. The <a href="/guide/linear/">guide</a> builds up to it from a handle that is just a number.</p>
+    <details class="x-table">
+      <summary>All the combinations</summary>
+      <table>
+        <thead><tr><th>Declaration</th><th><code>(a, b)</code></th><th><code>(b, a)</code></th><th><code>(a, a)</code></th></tr></thead>
+        <tbody>
+          <tr><th>Copyable</th><td>Accepted</td><td>Accepted</td><td>Accepted</td></tr>
+          <tr><th>Linear</th><td>Accepted</td><td>Accepted</td><td>Rejected</td></tr>
+          <tr><th>Linear + branded, result <code>(Item!['x], Item!['y])</code></th><td>Accepted</td><td>Rejected</td><td>Rejected</td></tr>
+          <tr><th>Linear + branded, result <code>(Item!['y], Item!['x])</code></th><td>Rejected</td><td>Accepted</td><td>Rejected</td></tr>
+        </tbody>
+      </table>
+      <p>With the result <code>(Item!['y], Item!['x])</code>, the swap passes: <code>forall 'k. struct Item! { id: u32 }</code>, <code>forall 'x, 'y. fn pair(a: Item!['x], b: Item!['y]) -&gt; (Item!['y], Item!['x])</code>, body <code>(b, a)</code>.</p>
+    </details>
+    <p class="x-meta">Every verdict here was produced by <code>kursal lower</code>, at <span id="pair-rev">main</span>. <a href="#why">Why it matters ↓</a></p>
   </div>
 </section>
 
-<section class="h-section shell">
-  <header class="h-head"><h2>Resource rules live in comments</h2></header>
-  <p class="h-intro">Close this exactly once. Don’t touch it after the callee frees it. One writer at a time. Every systems codebase has rules like these, and most of them are written in comments and enforced by whoever reviews the diff.</p>
-  <p>Checkers that enforce such rules exist, and some are very capable. The cost is that when one says no, working out why can take as long as the bug would have. kursal makes a different trade: fewer rules, each one checked locally, so the answer to “will this pass?” is something you can reach by reading.</p>
-  <p>The rest of this page is how that works, and what it costs.</p>
-</section>
-
-<section class="h-section shell">
-  <header class="h-head"><h2>Four ideas, each with one job</h2></header>
-  <div class="h-principles">
-    <div><h3><a href="/guide/linear/">Linear types</a></h3><p>A type whose name ends in <code>!</code> must be used exactly once, on every path that returns. Forgetting to close a handle is a compile error, and so is closing it twice. Letting go of ownership on purpose is explicit, never silent, and you can see which values carry an obligation from the type names alone.</p></div>
-    <div><h3><a href="/guide/places/">Places</a></h3><p>A parameter marked <code>&amp;</code> or <code>@</code> lends the caller’s place for one call: <code>&amp;</code> to read it, <code>@</code> (on a <code>var</code>) to change it. You can look at a resource without giving it up, and there are no lifetimes to infer, because a lend never outlives its call.</p></div>
-    <div><h3><a href="/guide/graph/">Brands and capabilities</a></h3><p>A brand names a domain, such as a region of memory or another resource. A capability grants access to it. References are copyable and do nothing alone, which is what lets a graph point at itself, or many readers share a structure, without the checker losing track of who may write.</p></div>
-    <div><h3><a href="/guide/resource/">Contracts</a></h3><p>Raw memory and calls into C are marked <code>unsafe</code>, with the promise written beside them. A module states that promise once, hides the representation, and every safe caller inherits it.</p></div>
+<section id="why" class="x-section shell">
+  <div><p class="x-counter">Language design</p><h2>Used exactly once. Still the wrong pair.</h2></div>
+  <div class="x-body">
+    <p>Try <strong>Linear</strong> with <code>(b, a)</code>. The function returns each input once. Now choose <strong>Linear + branded</strong>. The same expression fails. The first slot promises a value branded <code>'x</code>, and <code>b</code> carries <code>'y</code>.</p>
+    <p>Change the result type to <code>(Item!['y], Item!['x])</code>. Now the swap works. You chose the rule by writing the signature.</p>
+    <p>A brand is a name in a type. It has no duration. You can reuse that name across several signatures to connect values that belong together. The compiler checks those connections without inferring lifetimes. The signature says nothing about the numbers in the <code>id</code> fields.</p>
+    <p><a href="/book/brands/">Explore brands and existentials →</a></p>
   </div>
-  <p class="h-caption">Each idea fills a gap the previous one leaves. <a href="/guide/">The guide</a> takes them in that order, starting from a handle that is just a number. <a href="/ideas/">What each idea catches</a> lists the errors they produce.</p>
 </section>
 
-<section class="h-section shell">
-  <header class="h-head"><h2>What they look like together</h2></header>
-  <p class="h-intro">A heap-allocated counter, used from code that contains no <code>unsafe</code>. The module behind <code>new_counter</code> does the allocation and holds the unsafe contract. This is the application side.</p>
-  <div class="mc">
-    <div class="mc-row"><code><span class="tok-keyword">fn</span> main() {</code><p></p></div>
-    <div class="mc-row"><code>    <span class="tok-keyword">var exists</span> 'r. (owner, view, exclusive) = new_counter(<span class="tok-number">10</span>);</code><p>The counter’s module hands back three things under a fresh brand <code>'r</code>. <code>owner</code> is linear, so it must be closed. <code>view</code> is copyable. <code>exclusive</code> is the one right to write. It is a <code>var</code> because the next line lends it <code>@</code>.</p></div>
-    <div class="mc-row"><code>    view.write(@exclusive, <span class="tok-number">32</span>);</code><p>A write needs the capability for <code>'r</code>. The <code>@</code> lends it for the call and gets it back.</p></div>
-    <div class="mc-row"><code>    <span class="tok-keyword">let exists</span> 'a, 'b. (left, right, split) = exclusive.split();</code><p>Splitting the writer gives two readers, each with its own brand, and a receipt for putting them back. Nothing can write now, and the compiler knows it.</p></div>
-    <div class="mc-row"><code>    <span class="tok-keyword">let</span> a = view.read(&amp;left);<br>    <span class="tok-keyword">let</span> b = view.read(&amp;right);</code><p>Reading needs only a reader. <code>view</code> is the same copyable value in both lines.</p></div>
-    <div class="mc-row"><code>    <span class="tok-keyword">let</span> exclusive = split.discharge((left, right));</code><p>The writer comes back only after both readers are joined.</p></div>
-    <div class="mc-row"><code>    owner.close(exclusive);</code><p>Closing wants the write capability back, and uses up the linear owner.</p></div>
-    <div class="mc-row"><code>    printf(f"{a} + {b}\n");<br>}</code><p></p></div>
+<section class="x-section shell">
+  <div><p class="x-counter">Library design</p><h2>Who decides what a value means?</h2></div>
+  <div class="x-body">
+    <p>The library author does. In a graph, one brand can cover thousands of nodes, and a single capability lets you update any of them. A different library can pick different rules for sharing and cleanup, in the same ordinary types and functions.</p>
+    <p><a href="/guide/graph/">Walk a cyclic graph →</a> <a href="/guide/resource/">Split a counter between readers →</a></p>
   </div>
-  <p class="h-out-line"><span>prints</span>32 + 32</p>
-  <p>Try to close the counter while the readers are still out and the compiler refuses: the write capability hasn’t come back yet. Try to read through <code>view</code> without a capability and there is nothing to pass. The rules that stop you are all in signatures you can see, and none of them needed a lifetime.</p>
-  <p class="h-caption">The full program is in <a href="/guide/resource/">step 7 of the guide</a>, adapted from <code>examples/generic_capabilities</code>.</p>
 </section>
 
-<section class="h-section shell">
-  <header class="h-head"><h2>The checker is small, and it gets checked</h2></header>
-  <p class="h-intro">kursal lowers every program to KURS, a small core language in which each block states its complete contract: what is full, what is empty, what is lent. A separate checker re-verifies the KURS before any C is emitted. If the front end breaks one of these rules, the result is “front end accepted, checker rejected”, not a program that runs with the rule broken.</p>
-  <div class="h-principles">
-    <div><h3>Fuzzed against itself</h3><p>Generated and mutated programs turned up cases where the front end accepted what the checker rejected, among them an aliasing hole in <code>f(@x, @x)</code>. Each case found is kept as a regression test. The fuzzer also compares the two compilers and runs sanitizers.</p></div>
-    <div><h3>Two compilers</h3><p>A Python reference compiler and a self-hosted one, kept identical by differential tests. The self-hosted compiler reaches a bootstrap fixpoint: stage 1 and stage 2 emit byte-identical C.</p></div>
-    <div><h3>Checked again in a core language</h3><p>Every program is lowered to KURS, a small core language with every contract written out and nothing inferred, and checked again there, function by function, before any C is emitted. When the front end accepts what the core checker rejects, that is a compiler bug.</p></div>
+<section class="x-section shell">
+  <div><p class="x-counter">In practice</p><h2>Built with kursal</h2></div>
+  <div class="x-body x-projects">
+    <a href="https://github.com/kursionlabs/krayon"><strong>Krayon</strong><span>The static site generator that builds this website.</span><i>↗</i></a>
+    <a href="/compiler/"><strong>The compiler</strong><span>Written in kursal. It builds itself and emits the same C on two successive bootstrap stages.</span><i>→</i></a>
   </div>
-  <p class="h-caption">What the core checks, and how to read it by hand, is <a href="/guide/kurs/">step 8 of the guide</a>.</p>
 </section>
 
-{% for post in collections.posts %}{% if loop.first %}<section class="h-section shell">
+<section class="x-section shell">
+  <div><p class="x-counter">Code review</p><h2>What can you check from one function?</h2></div>
+  <div class="x-body">
+    <p>To review how a function uses a linear value, follow it through the body and read the signatures it calls. You can check each returning path without opening the callees. That works whether a person or a coding agent wrote the change.</p>
+    <p>The compiler lowers the program to KURS, a small core language, and checks it again there before C generation. Reviewers still have to examine unsafe contracts and the behaviour of the program. One check reads across function bodies: specialization of mutually recursive generic functions must terminate.</p>
+    <p><a href="/book/checking/">Read about local checks and their limits →</a></p>
+  </div>
+</section>
+
+<section class="x-section shell">
+  <div><p class="x-counter">Get started</p><h2>Try it on Linux</h2></div>
+  <div class="x-body">
+    <p>The guide follows the development version. Build from source, save a variation above as <code>example.kur</code> and try <code>bin/kursal lower example.kur</code>. For a first executable on the release, start with Hello World.</p>
+    <p class="x-actions"><a class="h-button" href="/start/#build-from-source">Build the development version →</a><a class="h-button" href="/start/">Install a release →</a></p>
+    <p class="x-fine">Needs Linux, <code>uv</code> (the first bootstrap stage runs the Python reference compiler), and clang or <code>$KURSAL_CC</code>. Release tarballs are on the <a href="https://github.com/kursionlabs/kursal/releases">releases page</a>; the <a href="https://github.com/kursionlabs/kursal/blob/main/CHANGELOG.md">changelog</a> lists what changed.</p>
+  </div>
+</section>
+
+{% for post in collections.posts %}{% if loop.first %}<section class="x-section shell">
   <header class="h-head"><h2>Latest from the blog</h2></header>
   <p class="h-intro"><a href="{{ post.url }}">{{ post.title }}</a><br>{{ post.summary }} <a href="/blog/">All posts</a>.</p>
 </section>
 
-{% endif %}{% endfor %}<section class="h-section shell">
-  <header class="h-head"><h2>Young, and open about it</h2></header>
-  <p class="h-intro">kursal has not had a 1.0, and breaking changes are expected. It targets Linux, compiles through a C compiler, and has no package manager yet. Some things you might expect are not there. <a href="/why/">Why kursal</a> says plainly what you give up, and the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> lists the supported platforms and what to expect.</p>
-</section>
-
-<section class="h-section shell">
-  <header class="h-head"><h2>Install it, or build it from source</h2></header>
-  <div class="h-code"><div class="h-code-head"><span>shell</span></div>
-<pre><code>git clone https://github.com/kursionlabs/kursal
-cd kursal
-scripts/bootstrap.sh
-bin/kursal build examples/hello -o /tmp/hello &amp;&amp; /tmp/hello</code></pre></div>
-  <p class="h-caption">Needs Linux, <code>uv</code> (the first bootstrap stage runs the Python reference compiler), and clang or <code>$KURSAL_CC</code>. Release tarballs for Linux on x86_64 and aarch64 are on the <a href="https://github.com/kursionlabs/kursal/releases">releases page</a>: see the <a href="/start/">quick start</a>, and the <a href="https://github.com/kursionlabs/kursal/blob/main/CHANGELOG.md">changelog</a>.</p>
-  <p class="h-actions"><a class="h-button h-primary" href="/guide/">Start the quick guide</a><a class="h-button" href="/tour/">Language tour</a><a class="h-button" href="https://github.com/kursionlabs/kursal">Source</a></p>
-</section>
+{% endif %}{% endfor %}
 
 </div>
+<script src="/assets/pair.js"></script>

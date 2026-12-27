@@ -50,3 +50,59 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
   show(0);
 });
+
+/* Home: the swap experiment. The page ships a default that needs no script; this makes it interactive. */
+(function () {
+  const root = document.getElementById('pair');
+  if (!root || !window.PAIR) return;
+  const { programs, errors, revision } = window.PAIR;
+  const explanations = {
+    reversed: "Same body. The signature now promises 'y first and 'x second. Both match.",
+    plain_keep: 'Both inputs fit the declared result.',
+    plain_swap: 'Both inputs have the same type. Either order works.',
+    plain_twice: 'Item is copyable. You can use a twice and leave b unused.',
+    linear_keep: 'Each input is consumed once, in the original order.',
+    linear_swap: 'Both inputs are consumed once. Their types allow either order.',
+    linear_twice: "The first a consumes it. There's no second a to return, and b is left over.",
+    branded_keep: 'Each input is consumed once and both brands match their result slots.',
+    branded_swap: "Both inputs are used once. The first slot requires 'x, but b carries 'y.",
+    branded_twice: "The second slot requires 'y, but a carries 'x. This also tries to use a twice.",
+  };
+  const $ = (s) => root.querySelector(s);
+  const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  let mode = 'linear', expr = 'swap', reversed = false, current;
+  $('#pair-rev') && ($('#pair-rev').textContent = 'main ' + revision);
+  root.querySelector('.x-return').hidden = false;
+  root.querySelector('.x-copy').hidden = false;
+  function show() {
+    current = reversed ? 'reversed' : mode + '_' + expr;
+    const bad = Boolean(errors[current]);
+    const lines = programs[current].trimEnd().split('\n');
+    const mark = lines.length - 2;
+    $('#pair-program').innerHTML = lines.map((l, i) => {
+      const h = esc(l).replace(/\b(forall|struct|fn|u32)\b/g, '<b>$1</b>').replace(/'[kxy]/g, '<i>$&</i>');
+      return '<span class="' + (i === mark ? (bad ? 'error' : 'focus') : '') + '">' + h + '</span>';
+    }).join('');
+    const result = $('#pair-result');
+    result.classList.toggle('bad', bad);
+    result.querySelector('.x-status').textContent = bad ? '× Rejected' : '✓ Accepted';
+    result.querySelector('.x-explain').textContent = explanations[current];
+    const change = $('.x-change');
+    change.hidden = !(mode === 'branded' && expr === 'swap');
+    change.textContent = reversed ? 'Restore the original result type ↩' : 'Reverse the brands in the result type →';
+    const diag = $('.x-diag');
+    diag.hidden = !bad;
+    $('#pair-error').textContent = errors[current] || '';
+    root.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.case === mode)));
+    root.querySelectorAll('[data-return]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.return === expr)));
+    $('.x-copy').textContent = 'Copy';
+  }
+  root.querySelectorAll('[data-case]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.case; reversed = false; show(); }));
+  root.querySelectorAll('[data-return]').forEach((b) => b.addEventListener('click', () => { expr = b.dataset.return; reversed = false; show(); }));
+  $('.x-change').addEventListener('click', () => { reversed = !reversed; show(); });
+  $('.x-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(programs[current]); $('.x-copy').textContent = 'Copied'; }
+    catch { $('.x-copy').textContent = 'Select text'; }
+  });
+  show();
+})();
