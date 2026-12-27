@@ -349,3 +349,10 @@ h3 + p, h2 + p { margin-top: 0; }
 .x-scroll { overflow-x: auto; }
 .prose code { overflow-wrap: anywhere; }
 .x-home code { overflow-wrap: anywhere; }
+
+/* Home type: serif for the prose a visitor reads (the lede, the section bodies); sans for headings, labels,
+   controls, notes and tables; mono for code and counters. */
+.x-question strong, .x-return span, .x-guarantee, .x-quiet, .x-fine, .x-meta, .x-table, .x-compare,
+.x-projects a, .x-projects span { font-family: var(--sans); }
+.x-guarantee, .x-fine { line-height: 1.55; }
+.x-projects strong { font-weight: 700; }

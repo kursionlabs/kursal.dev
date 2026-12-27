@@ -6,7 +6,7 @@ description = "Worked examples of kursal programs: a greeting, a cyclic graph, a
 permalink = "/walkthroughs/"
 +++
 
-The [ideas page](/ideas/) says what the pieces are. These pages show them working. Each one takes a real program from the repository and follows a single question through it.
+The [Why kursal page](/why/#what-each-idea-catches) says what the pieces are. These pages show them working. Each one takes a real program from the repository and follows a single question through it.
 
 ## The three walkthroughs
 
