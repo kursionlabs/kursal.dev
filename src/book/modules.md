@@ -211,6 +211,7 @@ exposed(package::engine) struct Gear {
 }
 ```
 
+<!-- kursal-skip -->
 ```kursal
 // lib.kur, outside engine
 let g = Gear.{ teeth: 12 };

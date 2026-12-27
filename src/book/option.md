@@ -86,6 +86,12 @@ So `two_digits` reads as a straight line, and each `?` is a visible place where 
 
 With `use std::option::{Option, Result};` and `half` from above at the top of the file:
 
+<!-- kursal-prelude
+use std::option::{Option, Result};
+fn half(n: u32) -> Option[u32] {
+    if n % 2 == 0 { Option::Some.(n / 2) } else { Option::None }
+}
+-->
 ```kursal
 fn checked(n: u32) -> Result[u32, u8] {
     let h = half(n)?;      // half returns an Option

@@ -141,6 +141,11 @@ lib.kur:7:20: demo::main: value 't' has been moved or is only partially availabl
 
 An early return that skips the use:
 
+<!-- kursal-prelude
+struct Ticket! { seat: u32 }
+fn issue(seat: u32) -> Ticket! { Ticket!.{ seat } }
+fn redeem(t: Ticket!) -> u32 { let { seat } = t; seat }
+-->
 ```kursal
 fn early(t: Ticket!) -> u32 {
     if t.seat > 10 {
