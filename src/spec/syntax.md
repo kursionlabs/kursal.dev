@@ -12,17 +12,17 @@ The productions themselves are in the [grammar summary](/book/grammar/). This pa
 
 The grammar is LL(1): the current token alone decides every choice, and the parser never backtracks. Where two forms share a beginning, the grammar is left-factored and the choice is made by the token after the shared part. `(` begins unit, grouping and tuples; the token after it decides which.
 
-`.{` and `.(` are single tokens that start a struct literal or a construction. They are what keep `if x { ... }` and `match x { ... }` unambiguous, since a block never follows a name directly with a dot.
+A struct literal is `P.{ fields }` and a construction is `P.(args)`; `.{` and `.(` are single tokens. Because a struct literal never begins with a bare `{`, the `{` after `if x` or `match x` always opens a block. A construction is told from a call by its token, not by what `P` names.
 
 ## Items
 
 A file is a sequence of items, each with any attributes before it. An item is a `use` or `export`, a `const`, or a declaration: `struct`, `tuple`, `enum`, `type`, `premise`, `fn`, `extern`, `impl`, `trait` or `instance`.
 
-- **`forall`** comes before the declaration it binds. It binds type parameters and brands, then optional premises after `where`, ended by a `.`. It comes before a struct, tuple, enum, type alias, premise, function, impl, trait or instance, not before a `use` or a `const`. In an impl it comes before a method.
-- **Attributes.** `#[` starts one. Only `#[inline(never)]` and `#[inline(always)]` exist, only before a function with a body, and at most one of them. Any other name is `unknown attribute`.
+- **`forall`** comes before the declaration it binds. It binds type parameters and brands, then optional premises after `where`, ended by a `.`. It comes before a struct, tuple, enum, type alias, premise, function, impl, trait or instance. Before a `use`, `export` or `const` it is an error: ``` `forall` comes before a struct, tuple, enum, type alias, premise, function, impl, trait or instance ```. In an impl it comes before a method.
+- **Attributes.** `#[` starts one. Today only `#[inline(never)]` and `#[inline(always)]` exist. They go before a function with a body, including a method in an impl, a trait or an instance. The rules are per name: an attribute written twice is ``the attribute `inline` is written twice``; a wrong argument is ``the attribute `inline` is written `#[inline(never)]` or `#[inline(always)]` ``; an attribute anywhere else is ``` `#[inline(never)]` goes before a function with a body ```; any other name is ``unknown attribute``.
 - **A function** has a body, except a method in a trait and a function in an `extern` block, which end with `;`. A trait method is a signature, and its body belongs in each instance.
 - **`self`** is a function's first parameter only, as `self`, `&self`, `@self` or `self: T`. In a trait or an instance it is written with its type.
-- **`exposed`** before an aggregate makes its layout visible to C (see Types).
+- **`exposed`** before a struct, tuple or enum makes its shape (its fields or variants: construction, field access, patterns) visible to every module; `exposed(path)` makes it visible to that module and those below it. Without it only the declaring module sees the shape, and elsewhere it is an error, `the shape of X is not exposed here`. `exposed` also goes on impls (see [Traits](/spec/)). A type given to the C type header must be exposed, as a consequence.
 - **`extern`** declares a C function, and the only ABI is `"C"`.
 
 ## Statements and blocks

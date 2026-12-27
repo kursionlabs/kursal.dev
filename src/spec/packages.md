@@ -33,13 +33,13 @@ path = "../util"
 | `source_root` | the directory of the sources, relative to the manifest; the default is `"src"` |
 | `link_flags` | an array of nonempty strings, each passed as one argument to the C compiler after the generated C and C sources, without a shell. The flags of every dependency are passed too |
 | `c_sources` | an array of C source paths, relative to the package, compiled with the generated C into every executable that depends on the package |
-| `[package.runtime]` | the C functions an executable's C `main` calls, each optional: `start` first; `exit`, called with the exit status instead of returning it; `trap`, called when a check fails, instead of the trap instruction alone. At most one package of a build has one |
-| `[package.heap]` | the C functions `alloc` allocates, resizes and frees with: `allocate`, `reallocate` and `free`, all three, called as C's `malloc`, `realloc` and `free` are. At most one package of a build has one |
+| `[package.runtime]` | the C functions an executable's C `main` calls, each optional: `start` first; `exit`, called with the exit status instead of returning it; `trap`, called with the failing function's name when a check fails, instead of the trap instruction alone. At most one package of a build has one. The toolchain's `libc` has the build's runtime, so a program on `std` gets its start-up and trap report, and a program on `core` alone gets none |
+| `[package.heap]` | the C functions `alloc` allocates, resizes and frees with: `allocate`, `reallocate` and `free`, all three, called as C's `malloc`, `realloc` and `free` are: `allocate` is called with a size, never 0, and returns a block aligned for any type, or null; `reallocate` is called with such a block and a new size, never 0, and returns the block (moved or not), or null with the block left as it was; `free` takes such a block. At most one package of a build has one. The toolchain's `libc` names C's own, so a program on `std` allocates with C's `malloc`, `realloc` and `free`; a freestanding program that uses `alloc` must name its own heap |
 | `trusted` | `false` gives up trust: the package is untrusted in every build, its own included; `true` is not allowed |
 | `[dependencies.NAME]` | a dependency, imported as `NAME` (`use NAME::module::Item;`). `path` is its directory or its `kur.toml`, relative to the manifest; without it the package is found by name. `trusted = true` trusts it, and is not allowed for a toolchain package |
 | `[packages]` `roots` | directories, relative to the manifest, where dependencies written by name are found; read only from the manifest of the package a build is given |
 
-A manifest is checked when it is read, before its sources or its dependencies. These are errors: any other key (`unknown manifest key version`), a `kind` other than the two, and an `entry` in a library.
+A manifest is checked when it is read, before its sources or its dependencies. These are errors: any other key, at the top, in `[package]` or in a dependency's table (`unknown manifest key version`), a `kind` other than the two (`manifest kind must be "library" or "executable"`), and an `entry` in a library (`manifest entry is only for kind "executable"`). A package that needs only `core` depends on it directly.
 
 ## Finding a dependency
 
@@ -56,18 +56,26 @@ A package is trusted or untrusted. Only a trusted package may contain the `unsaf
 A build trusts:
 
 - the package it is given, unless its manifest says `trusted = false`;
-- the toolchain packages `core`, `alloc`, `libc` and `std` (another library installed beside them, such as `toml`, is not part of the toolchain);
+- the toolchain packages `core`, `alloc`, `libc` and `std`: trust follows the resolved directory, the packages in those directories of `$KURSAL_LIB`, not a package that happens to carry one of the names (another library installed beside them, such as `toml`, is not part of the toolchain);
 - each dependency that a trusted package's manifest trusts with `trusted = true`, unless the dependency gives up trust.
 
-Trust belongs to a package, not to the dependency that reaches it: a package that two others depend on is trusted when either trusted package trusts it. An untrusted package's `trusted = true` counts for nothing.
+Trust belongs to a package, not to the dependency that reaches it: a package that two others depend on is trusted when either trusted package trusts it. An untrusted package's `trusted = true` counts for nothing. A trusted package can already do anything through `unsafe`, so its trust in its own dependencies grants nothing more.
 
-The first `unsafe` or `extern` in an untrusted package, or its first hook, is an error that names the manifest that would trust it:
+The first `unsafe` or `extern` in an untrusted package is an error at that token. When a trusted package depends on it, the error names the manifest that would trust it:
 
 ```text
 fastmap/lib.kur:3:9: package fastmap is not trusted, so it cannot use `unsafe`; set trusted = true under [dependencies.fastmap] in app/kur.toml
 ```
 
-Trust is a boundary of memory safety, not a sandbox. An untrusted package cannot break what the checker proves, but it can still read files, start processes or threads, allocate and exit, through safe APIs. Whether a caller may do those things is decided by the capabilities those APIs ask for. `kursal trust PATH` prints a build's packages as a tree, with why each is trusted or not and what in it needs trust.
+Otherwise the note says why not: `no trusted package depends on it, and A and B are not trusted`, or `<manifest> gives up trust with trusted = false`. A hook is an error at the manifest, not at a source position (`<manifest>: package X is not trusted, so it cannot use link_flags; set trusted = true under ...`, likewise for `[package.runtime]`, `[package.heap]` and `c_sources`). Dependency names in the note are written as TOML keys, quoted when they cannot be bare (`[dependencies."leaf.v1"]`).
+
+Manifest errors about trust itself:
+
+- `trusted = true` in `[package]`: `a package cannot trust itself; [package] trusted can only be false`;
+- `trusted = true` on a toolchain dependency: `std is a toolchain package, which is always trusted; remove its trusted = true`;
+- a value that is not a boolean: `manifest trusted must be true or false`.
+
+Trust is a boundary of memory safety, not a sandbox. An untrusted package cannot break what the checker proves, but it can still read files, start processes or threads, allocate and exit, through safe APIs. Whether a caller may do those things is decided by the capabilities those APIs ask for. `kursal trust PATH` prints a build's packages as a tree of dependencies, with each package's directory, why it is trusted or not, and what in it needs trust. A trusted package that trusts others is marked `delegates trust to` them, since removing its trust would remove theirs; one that neither needs trust nor delegates it is marked `uses none of it`; an untrusted one that uses what it may not is marked `which it may not`. A library's author can write `trusted = false` in the manifest to learn, at their own build, that a change made it need trust.
 
 ## The program entry
 
@@ -78,7 +86,7 @@ the entry app::main must be safe, not generic and without premises, and take not
 the entry app::main returns u32, for which no instance of core::process::ExitStatus holds
 ```
 
-`core` and `std` provide these entries (each with or without a parameter `args: std::process::Args`):
+`core` and `std` provide these entries. The table lists the common forms; each also exists with a parameter `args: std::process::Args`, which needs `std`, since `FromArgs` has one instance, for `std::process::Args`, and `core` alone gives no args form:
 
 | Entry | Exit status |
 |---|---|
@@ -86,9 +94,10 @@ the entry app::main returns u32, for which no instance of core::process::ExitSta
 | `fn main() -> i32` | the result |
 | `fn main() -> Result[T, E]` | what `T` or `E` exits as |
 | `fn main() -> Result[(), std::io::Error!]` | 0 for `Ok`; for `Err`, 1, after `error: DESCRIPTION (error ERRNO)` is written to standard error |
+| `fn main() -> std::io::Error!` | always 1, after the same message |
 
 A package may give its own types these instances too.
 
 ## Output files
 
-A build of `OUTPUT` writes `OUTPUT`, `OUTPUT.c` or what is under `OUTPUT.build`, and stops before it writes anything if one of those is a module's file, a manifest or a C source of the build. In `OUTPUT.build` it removes only files an earlier build listed there as its own.
+A build of `OUTPUT` writes `OUTPUT`, `OUTPUT.c` or what is under `OUTPUT.build`, and stops before it writes anything if one of those is a module's file, a manifest or a C source of the build. `kursal c FILE --type-header HEADER` likewise stops if `HEADER` is `FILE`, as the system resolves them. In `OUTPUT.build` it removes only files an earlier build listed there as its own.
