@@ -11,10 +11,10 @@ The `unsafe` contract in the last step is stated at each use. A resource module 
 - **A sealed brand.** A function returning `exists 'r. ...` and finishing with `pack 'r.` hands back a brand that nobody can name in advance.
 - **`close` wants the capability back.** To free the resource, you have to hand over the capability for its brand, which means nobody else holds it.
 
-The package has two modules. `kur.toml` sets `entry = "app::main"`, and `lib.kur` is `use package::counter; use package::app;`. The counter module is `examples/generic_capabilities/lib.kur`, trimmed:
+The package has two modules. `kur.toml` sets `entry = "app::main"`, and `lib.kur` is `use package::counter; use package::app;`. The counter module is modelled on `examples/generic_capabilities/lib.kur`, simplified:
 
 ```kursal
-// ... (from examples/generic_capabilities/lib.kur, trimmed)
+// ... (modelled on examples/generic_capabilities/lib.kur, simplified: `close` stands in for its `Discharge` instance)
 forall 'r.
 struct CounterOwner! {
     storage: Uninit!,
@@ -34,12 +34,12 @@ fn new_counter(initial: u32) -> exists 'r. (CounterOwner!['r], CounterView['r], 
 }
 
 forall 'r.
-impl CounterOwner!['r] {
+exposed impl CounterOwner!['r] {
     fn close(self, exclusive: Exclusive!['r]) -> () { /* ... frees, disposes of the capability */ }
 }
 
 forall 'r.
-impl CounterView['r] {
+exposed impl CounterView['r] {
     forall 'q.
     fn read(self, &node: Tag!['r, 'q]) -> u32 { /* ... unsafe *ptr */ }
     fn write(self, @exclusive: Exclusive!['r], value: u32) -> () { /* ... */ }
@@ -98,11 +98,11 @@ app.kur:10:17: step7c::app::main: value 'exclusive' has been moved or is only pa
 
 The repository has more such programs: `examples/bad/implicit_package_open.kur` (`pattern does not match exists '1. (Tag!['1], u32)`), `unbound_result_brand.kur` (`brand '1 is not in scope`) and `release_linear.kur`.
 
-The same pattern, in the standard library, is `Owned!`, then `open`, which gives an `Allocation!`, the `Exclusive!` of a fresh brand and a `Ref` to the value, then the `Allocation!`'s `discharge(tag)`, which gives back the `Owned!`, and `into_value`.
+The same pattern, in the standard library, is `Box!`, then `bind`, which gives the `Exclusive!` of a fresh brand, a `Ref` to the value and a `BoundBox!`, then the `BoundBox!`'s `discharge(tag)`, which gives back the `Box!`, and `into_value`.
 
 ## What it is not
 
-- Privacy covers struct shapes and modules. There is no item-level privacy. A module's internal raw-pointer helpers are guarded by being `unsafe fn`, not by being hidden.
+- Privacy covers struct shapes, the members of an `impl` block (bare, `exposed(path)` or `exposed`) and modules. Free functions are always reachable. A module's internal raw-pointer helpers are guarded by being `unsafe fn`, not by being hidden.
 - Capabilities prove how access tokens are used. They do not prove that a pointer or an OS object was uniquely owned when it was branded. The resource module's unsafe constructor still has to establish that, which is the contract from the last step.
 - `Tag!::fresh` is the only way to mint a token. `split` and `discharge` only rearrange the tree of one that exists.
 

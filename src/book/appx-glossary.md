@@ -59,13 +59,13 @@ take it apart with a pattern. Reading a field of it does not consume it.
 
 **Parked.** A linear value stored where nothing reaches it again, for example one stored in a heap block whose owner is never ended because the program calls `exit` first. A parked value is never consumed, and the frame that held it last never returns, so parking counts as divergence, like `trap`. Nothing it owns is freed and nothing is reached without its capability.
 
-**Ownership and Obligation markers.** The zero-size `Copy` values `Ownership[T]` and `Obligation[T]` in `core::marker`. A library type that owns or owes a `T` behind a pointer must carry one: a missing marker is a cycle the check cannot see. A type that reaches itself through an `Obligation` is rejected (`... cannot be stored inside ...; break the cycle`), and one that reaches itself through `Ownership` alone is a tree. `Owned!`, `Array!`, `Vec!`, `HashMap!`, `Drain!` and `Thread!` own, and are called fused owners: they carry `Ownership` where their parts would carry `Obligation`, which is why a tree may hold them. `Allocation!`, `Guarded!` and `HashMap!` owe, and so does `Vec!` through its `Allocation!`.
+**Ownership and Obligation markers.** The zero-size `Copy` values `Ownership[T]` and `Obligation[T]` in `core::marker`. A library type that owns or owes a `T` behind a pointer must carry one: a missing marker is a cycle the check cannot see. A type that reaches itself through an `Obligation` is rejected (`... cannot be stored inside ...; break the cycle`), and one that reaches itself through `Ownership` alone is a tree. `Box!`, `Array!`, `Vec!`, `HashMap!`, `Drain!` and `Thread!` own, and are called fused owners: they carry `Ownership` where their parts would carry `Obligation`, which is why a tree may hold them. `Allocation!`, `Guarded!` and the bound forms `BoundVec!` and `BoundMap!` owe: they carry an `Obligation` besides owning.
 
 **Dispose.** The trait that ends a value's life: `value.dispose()`, under `Dispose[T -> R]`, gives
 back what is left, `()` for most types and a `Result` for an ending that can fail, such as closing a
 file. It is in scope everywhere. Every `Copy` type disposes with nothing to do.
 
-**Discharge.** The trait that pays back a receipt: `receipt.discharge(owed)`, under `Discharge[Self -> O, R]`. A `Split!` receipt takes its two children as a tuple and gives back their parent; an `OpenBuffer!` takes the token and gives back the buffer. It is in scope everywhere, like `Dispose`.
+**Discharge.** The trait that pays back a receipt: `receipt.discharge(owed)`, under `Discharge[Self -> O, R]`. A `Split!` receipt takes its two children as a tuple and gives back their parent; a `BoundBuffer!` takes the token and gives back the buffer. It is in scope everywhere, like `Dispose`.
 
 **Copy.** A built-in premise, `Copy[T]`, that says a `T` may be duplicated and dropped. Every type
 without a linear part satisfies it. A type parameter does not, unless the function says
@@ -78,8 +78,8 @@ or assigned.
 caller has it back afterwards. `&x` lends it shared: the callee only reads it, and any binding can be
 lent this way (`f(&x)`, `x.&m()`, `match &x`, `{&x}` in an f-string). `@x` lends it exclusively:
 the callee may also change it, and its root must be a `var` (`f(@x)`, `x.@m()`,
-`match @x`, `for v in @it`). A lend is not a reference. It cannot be stored, returned or
-captured.
+`match @x`, `for v in @it`). A lend is not a reference. It cannot be stored or returned, and it cannot be
+captured except by a closure that is itself lent to the call.
 
 **Place parameter.** A parameter declared with `&` or `@`, as in `fn f(&c: Counter)`,
 `fn g(@c: Counter)`, `&self` or `@self`. Inside the function it is the caller's place. A
@@ -90,12 +90,11 @@ value is back before it returns.
 by `&` (`self` included) and a `for` binder cannot be. `var x = x;` makes one from any of them.
 
 **Capture.** A local that a closure or `foreach` body mentions. A closure copies a `Copy` capture and
-moves a linear one in, which makes the closure linear. Neither body can assign or lend what it
-captures, and a `foreach` body's captures must be `Copy`, because it runs once per component.
+moves a linear one in, which makes the closure linear. A closure passed by value cannot assign or lend what it captures. A closure lent to a call may assign what it captures (a `var`), and the callee may call it any number of times. A `foreach` body's captures must be `Copy`, because it runs once per component.
 
 **Closure.** A function value with an environment, written `|x| x + 1`. Its type is
-`closure[Env](A) -> R`, or `closure(A) -> R` as a parameter that leaves `Env` unnamed. Calling it
-twice needs `Copy[Env]`.
+`closure[Env](A) -> R`, or `closure(A) -> R` as a parameter that leaves `Env` unnamed. Calling a
+closure twice needs `Copy[Env]`, unless it is lent to the call.
 
 **Function value.** A named function used as a value, of type `fn(A) -> R` or `unsafe fn(A) -> R`.
 It carries no environment. The two types do not convert into each other.

@@ -37,19 +37,19 @@ printed
 
 Passing `line` to `capitalize` **transfers** ownership. That function builds a capitalized copy, releases the original, and returns the new buffer as `name`. Using `line` again here would be a compile error.
 
-Formatting needs to read the bytes, so `&name` inside the format string **lends** the buffer for that one operation. Afterwards the caller owns the name and the formatted text and can release them independently. `name.dispose()` **consumes** the name, and `write` hands the formatted text to standard output and frees it.
+Formatting needs to read the bytes, so `&name` inside the format string **lends** the buffer for that one operation. `writef` writes the formatted text into standard output as it goes and allocates no buffer for it; `.dispose()` ends the writer. Afterwards the caller still owns `name`, and `name.dispose()` **consumes** it.
 
 Delete the `name.dispose()` line and the compiler rejects the program, because a live linear value remains at return. You don't have to run the program to see the leak. You can read it off the function.
 
 ## Inside `capitalize`
 
-From outside it is a simple exchange: a buffer in, a buffer out. Inside, the function has to look at the input one byte at a time. This is the line that opens it:
+From outside it is a simple exchange: a buffer in, a buffer out. Inside, the function has to look at the input one byte at a time. This is the line that binds it:
 
 ```kursal
-var exists 'open1. (tag, bytes, open) = name.open();
+var exists 'open1. (tag, bytes, open) = name.bind();
 ```
 
-Read the three names left to right. The `tag` is permission to read. The `bytes` view says where to read. The `open` value lets the function put the owner back together. The name `'open1` ties those three together for this particular opening, so if the function opened a second buffer, the first buffer's tag would be the wrong one for the second view.
+Read the three names left to right. The `tag` is the capability for this binding, the permission to read through it. The `bytes` view says where to read. The `open` value lets the function put the owner back together. The name `'open1` ties those three together for this particular binding, so if the function bound a second buffer, the first buffer's tag would be the wrong one for the second view.
 
 The loop reads each byte through the tag and appends it to a fresh output buffer, uppercasing only the first byte. When the copy is done, `open.discharge(tag).dispose()` recovers the input buffer and frees it. Returning the output hands that allocation to the caller. That is why the returned name has its own storage and the function can release the original before returning.
 

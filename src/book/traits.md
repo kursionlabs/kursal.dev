@@ -198,10 +198,26 @@ You can always write the trait's name instead of a dot: `Measure::measure(Rope.{
 
 ## Only what is imported
 
-A method call through a trait works when the trait is visible where you call it. If the trait lives in another module, import it:
+A method call through a trait works when the trait is visible where you call it. If the trait lives in another module, import it. Here `geo` declares `Area` and an `exposed` `Square`, so other modules may build one:
 
 <!-- kursal-skip -->
 ```kursal
+// geo.kur
+forall Self.
+trait Area {
+    fn area(self: Self) -> u32;
+}
+
+exposed struct Square { side: u32 }
+
+instance Area[Square] {
+    fn area(self: Square) -> u32 { self.side * self.side }
+}
+```
+
+<!-- kursal-skip -->
+```kursal
+// lib.kur
 use std::io::printf;
 use package::geo::Square;
 

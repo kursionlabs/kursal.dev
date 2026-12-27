@@ -15,10 +15,11 @@ use      export   module   struct   tuple    enum     fn       extern   impl
 trait    instance const    forall   where    as       exposed  unsafe   closure
 exists   foreach  of       in       for      while    break    continue if
 else     match
-let      var      return   pack     true     false    self     _
-type     premise
+let      var      mut      return   pack     true     false    self
+_        type     premise
 ```
 
+- **`mut` is reserved and has no use.** `let mut` became `var`, and `mut` is still a keyword.
 - **`module` is reserved and has no use.** No form of the language contains it. As an item it gives
   ``lib.kur:1:1: `module` is a reserved keyword``, and as a name (`let module = 1u32;`) it is a
   syntax error.
@@ -30,7 +31,7 @@ type     premise
 - A keyword never takes the `!` of a linear type's name. `return!x` reads as `return !x`.
 - These are ordinary names, not keywords: `package` (the root of the current package in a path),
   `Self` (a conventional trait parameter name), the primitive type names, and `Copy`, `Exposed`,
-  `Sized` and `Never`, which are always in scope, and the trait `Dispose`, which is in every module unless the module binds the name. `let package = 1u32;` compiles.
+  `Sized`, `Atomic`, `AtomicInteger` and `Never`, which are always in scope, and the traits `Dispose` and `Discharge`, which is in every module unless the module binds the name. `let package = 1u32;` compiles.
 - The brand `'static` is predefined. It cannot be a brand parameter: `forall 'static.` is rejected
   with `type formation: static is not a parameter name`.
 

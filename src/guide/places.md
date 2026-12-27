@@ -100,9 +100,9 @@ Returning a lend is not possible. `-> &Handle!` is a syntax error. And `&x` is a
 Lending a `let` exclusively is refused, because an exclusive lend may change what it lends. With `let (h, before) = ...` in `main`:
 
 ```
-lib.kur:38:18: h is not mutable; a place lent @ must be a `var`
+lib.kur:38:14: h is not mutable; a place lent @ must be a `var`
   38 |     advance(@h, 5);
-     |                  ^
+     |              ^
 ```
 
 A shared lend stays read only inside the callee. A `tell` that assigned `h` is rejected with `h is lent shared (&) and cannot be assigned; take it `@h` to change it`. And the mode at the call has to match: `tell(@h)` is refused with ``an & parameter takes `&place` ``.

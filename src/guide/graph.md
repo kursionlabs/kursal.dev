@@ -80,7 +80,7 @@ lib.kur:8:13: demo::main: value 'tag' has been moved and cannot be lent
     |             ^
 ```
 
-The repository has failing versions. `examples/bad/ref_after_remove.kur` reports `16:20: brand mismatch: 'b and 'a; 'b was opened at 14:5, 'a at 12:5`. `examples/bad/linear_in_arena.kur` reports `type argument must satisfy Copy`, since the arena holds copyable values. `examples/bad/function_value_at_two_brands.kur` reports `22:36: brand mismatch: Tag!['b] and Tag!['a]; 'b was opened at 20:5, 'a at 19:5`.
+The repository has failing versions. `examples/bad/ref_after_remove.kur` reports `21:28: brand mismatch: 'b and 'a; 'b was opened at 19:5, 'a at 15:5`. `examples/bad/linear_in_arena.kur` reports `type argument must satisfy Copy`, since the arena holds copyable values. `examples/bad/function_value_at_two_brands.kur` reports `22:36: brand mismatch: Tag!['b] and Tag!['a]; 'b was opened at 20:5, 'a at 19:5`.
 
 ## What it costs and what it doesn't
 

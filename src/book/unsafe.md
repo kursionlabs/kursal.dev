@@ -9,6 +9,8 @@ Everything so far has been checked. A library like the arena in chapter 14 sits 
 
 ## One operation at a time
 
+Only a trusted package may use `unsafe` at all: the toolchain's packages, the package a build is given, and dependencies a trusted manifest trusts with `trusted = true`. In any other package the first `unsafe` is an error naming the manifest that would trust it (the modules chapter's Trust section has the rules, and `kursal trust` shows them for a build).
+
 There are no unsafe blocks. `unsafe` prefixes a single operation:
 
 ```kursal
@@ -111,6 +113,10 @@ lib.kur:13:13: type mismatch: unsafe fn(u32) -> u32 and fn(u32) -> u32
 ```
 
 and so is passing a safe function where an `unsafe fn` type is expected.
+
+## unsafe trait and unsafe instance
+
+A trait can be written `unsafe trait` when unsafe code relies on what its instances do (the standard library's `MemorySource` and `Park` are two). An instance of an unsafe trait has to be written `unsafe instance`, which takes on the trait's obligations the way calling an `unsafe fn` takes on the function's. The compiler rejects an instance of an unsafe trait written without `unsafe`, and an `unsafe instance` of a safe trait. Under a safe trait unsafe code stays sound whatever an instance does.
 
 ## Sizes, zero-size types and NonNull
 

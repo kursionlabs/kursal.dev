@@ -202,7 +202,7 @@ fn main() {
 ## Rules for names
 
 - Every opening (`let exists` or `var exists`) and every `exists` binder is a **new** name: never `'static`, a brand parameter, an earlier opening still in scope, or an enclosing binder. One name then means one brand inside a function, which is what lets the messages say where each was opened. `forall 'k. fn rewrap(t: Ticket['k]) -> exists 'k. Ticket['k]` is rejected at the binder with `exists binder 'k shadows a brand in scope`, and `exists 'k, 'k. ...` with `an exists type repeats a binder`.
-- `exists` appears only in a result type.
+- `exists` may stand in a result type, a parameter type, a type argument (`Option[exists 'k. Brand['k]]`) and a struct field. It is opened with `let exists` or `var exists`.
 - A function value's type (`fn(..) -> R`) quantifies no brands. Using a function as a value fixes its brands once.
 - **A closure cannot mention a brand that its own block opened.** The closure may run later, or on another thread, and nothing in its type could say which brand it means:
 

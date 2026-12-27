@@ -7,7 +7,7 @@ permalink = "/book/extern/"
 
 ## Declaring, linking, calling
 
-`extern "C" fn name(params) -> R;` declares a function defined in C. A package brings C into the build with `c_sources` (C files compiled into every executable that depends on the package) and `link_flags` (arguments given to the C compiler after the generated code, one each, with no shell involved). A dependency's flags are passed too.
+`extern "C" fn name(params) -> R;` declares a function defined in C. Like `unsafe`, `extern` is for trusted packages only, as are `c_sources` and `link_flags`. A package brings C into the build with `c_sources` (C files compiled into every executable that depends on the package) and `link_flags` (arguments given to the C compiler after the generated code, one each, with no shell involved). A dependency's flags are passed too.
 
 ```toml
 [package]

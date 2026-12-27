@@ -117,7 +117,7 @@ There is no reference type. `&` and `@` appear at a call to say "lend this", and
 
 An `impl` for a named type has to be in the same package as the type, so you cannot add inherent methods to another package's type: `impl Buffer! { ... }` in your package gives `an inherent impl of Buffer! belongs in the package that declares it`. (Impls over a type parameter work differently, and chapter 7 covers them.) The primitive types get theirs from the core library, and `impl u32` gives `an inherent impl of u32 belongs in core`. To give someone else's type new behaviour, write a trait (chapter 7).
 
-`self` can only be the first parameter. A generic type's methods are written in an `impl` with a `forall` in front, and chapter 7 shows that. There is no method privacy: every function in an `impl` can be called wherever the type's name is visible.
+`self` can only be the first parameter. A generic type's methods are written in an `impl` with a `forall` in front, and chapter 7 shows that. A bare `impl` gives its functions only to its own module; `exposed(path) impl` gives them to that module and those below it, and `exposed impl` to every module (the [modules chapter](/book/modules/) covers it). Examples here are in one module, so they use bare blocks.
 
 ## Check by hand
 

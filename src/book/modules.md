@@ -28,7 +28,7 @@ A name that two globs bring in, naming different things, is an error where it is
 
 ## Packages
 
-A manifest is checked when it is read, before its sources or dependencies are. A `[dependencies.NAME]` table has at most one key, `path`: the dependency's directory, or its `kur.toml`, relative to the manifest. Without a `path`, the dependency is found by its name, as the next section describes. An executable needs an `entry`, and a library may not have one. Any other key is rejected:
+A manifest is checked when it is read, before its sources or dependencies are. A `[dependencies.NAME]` table has two keys: `path`, the dependency's directory or its `kur.toml`, relative to the manifest, and `trusted`, covered under "Manifests are trusted". Without a `path`, the dependency is found by its name, as the next section describes. An executable needs an `entry`, and a library may not have one. Any other key is rejected:
 
 ```text
 .../kur.toml: unknown manifest key version
@@ -72,7 +72,7 @@ struct Stock! {
     log: Record,
 }
 
-impl Stock! {
+exposed impl Stock! {
     fn new() -> Stock! {
         Stock!.{ total: 0, log: Record.{ entries: 0 } }
     }
@@ -155,7 +155,7 @@ So `KURSAL_PATH=$HOME/src kursal build app` builds `app` against a checkout of `
 
 There are two separate questions, and they have separate answers.
 
-**Which names can you reach?** Declarations (functions, structs, traits, constants) are always members of their module. You cannot mark one private.
+**Which names can you reach?** Free functions, structs, traits and constants are always members of their module. You cannot mark one private. The members of an `impl` block are the exception, and are covered below.
 
 - Inside one package, every module, its child modules and everything it imports can be reached by path.
 - From another package, you can reach only a module's own declarations and what it `export`s. A child module has to be exported to be reachable, as `inventory` exports `stock` above. `stock` does not export `audit` in turn, so `use inventory::stock::audit::Record;` fails with `unknown or private member audit of stock`. Without the `export package::stock;` line, even `use inventory::stock::Stock!;` fails, with `unknown or private member stock of inventory`.
@@ -184,7 +184,23 @@ src/lib.kur:4:13: the shape of inventory::stock::Stock! is not exposed here
     |             ^
 ```
 
-This is what makes a linear type a real guarantee. Nobody outside `stock` can build a `Stock!` that skips `new`, and nobody can take one apart and keep the pieces, so the only things that can happen to a `Stock!` are the things `stock` offers. You can see that from the declaration's modifier and the `impl` block, without looking at the callers.
+**Which modules can name an impl's methods?** An `impl` block is exposed the way a type is, and the block's module decides, not the type's:
+
+- A bare `impl T { ... }` gives its methods and constants to its own module alone, not even the modules inside it.
+- `exposed(path) impl T { ... }` gives them to `path` and the modules inside it. The path has to enclose the block's module.
+- `exposed impl T { ... }` gives them to every module of every package.
+
+Every way of naming a member is checked where it is written: a dot call, `T::method`, a method value, an associated constant. A bare `impl` in another module's way gives:
+
+```text
+src/lib.kur:4:13: Counter::new is exposed only to demo::counter
+  4 |     let c = Counter::new();
+    |             ^
+```
+
+A call with a dot passes over a method its module may not name, so adding a private helper never breaks a caller. A trait's methods have no exposure of their own, and an `instance` takes none: its methods are the trait's.
+
+This is what makes a linear type a real guarantee. Nobody outside `stock` can build a `Stock!` that skips `new`, and nobody can take one apart and keep the pieces, so the only things that can happen to a `Stock!` are the things `stock` offers. You can see that from the declaration's modifier and the `impl` block's, without looking at the callers.
 
 The same rule applies inside a package. Here `Gear` is exposed only under `engine`:
 
@@ -253,9 +269,25 @@ An executable's C `main` can call into a package's C. A manifest table `[package
 
 Allocation is the same kind of choice. A manifest table `[package.heap]` names the three C functions that `alloc` allocates, resizes and frees with: `allocate`, `reallocate` and `free`, all required, called as C's `malloc`, `realloc` and `free` are. `allocate` takes a size, never 0, and returns a block aligned for any type, or null. `reallocate` takes such a block and a new size, never 0, and returns the block moved or not, or null with the block left as it was. `free` takes such a block. At most one package in a build may have one. The toolchain's `libc` names C's own, so a program on `std` allocates with them and needs nothing more. A freestanding program that uses `alloc` names its own.
 
-### Manifests are trusted
+### Trust
 
-A manifest is trusted as `unsafe` code is. `[package.runtime]` and `[package.heap]` name C functions that the generated C calls with the hooks' and the heap's signatures, whatever the functions are. `link_flags` and `c_sources` go to the C compiler of every executable that depends on the package, after the flags the compiler itself passes, so they can override them. The checker sees none of it, so review a dependency's manifest as you review its `unsafe` blocks.
+A package is trusted or untrusted. Only a trusted package may contain the `unsafe` or `extern` token, or use a manifest's C hooks. `[package.runtime]` and `[package.heap]` name C functions that the generated C calls with the hooks' and the heap's signatures, whatever the functions are. `link_flags` and `c_sources` go to the C compiler of every executable that depends on the package, after the flags the compiler itself passes, so they can override them. The checker sees none of it, so a reviewer of a trusted package reads what it says.
+
+A build trusts the package it is given (unless its manifest says `trusted = false`), the toolchain's `core`, `alloc`, `libc` and `std`, and each dependency that a trusted package's manifest trusts:
+
+```toml
+[dependencies.fastmap]
+path = "../fastmap"
+trusted = true
+```
+
+The first `unsafe` in an untrusted package is an error that names the manifest that would trust it:
+
+```text
+fastmap/lib.kur:3:9: package fastmap is not trusted, so it cannot use `unsafe`; set trusted = true under [dependencies.fastmap] in app/kur.toml
+```
+
+`kursal trust PATH` prints a build's packages as a tree, with why each is trusted and what in it needs trust. Trust is a boundary of memory safety, not a sandbox: an untrusted package cannot break what the checker proves, but it can still read files and start processes through safe APIs, as far as the capabilities they ask for allow.
 
 Every `.kur` file under the source root is a module, except in a directory reached through a symbolic link, which is not followed. A build stays off its inputs. A build of `OUTPUT` writes only `OUTPUT`, `OUTPUT.c` and what is under `OUTPUT.build`, stops before it writes anything if one of those is a module file, a manifest or a C source of the build, and cleans only the files an earlier build listed there as its own.
 

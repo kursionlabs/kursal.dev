@@ -55,12 +55,12 @@ item_body   = aggregate
             | "type" NAME "=" type ";"                    (* a type alias; the rules are in chapter 4 *)
             | fn_decl
             | extern
-            | "impl" type "{" { { attribute } [ forall ] ( const | fn_decl ) } "}"
-            | "trait" NAME "{" { { attribute } [ forall ] fn_decl } "}"
+            | [ "exposed" [ "(" path ")" ] ] "impl" type "{" { { attribute } [ forall ] ( const | fn_decl ) } "}"
+            | [ "unsafe" ] "trait" NAME "{" { { attribute } [ forall ] fn_decl } "}"
               (* a method's own forall takes only Copy premises; a body, or an attribute, is (later) *)
-            | "instance" type "{" { { attribute } [ forall ] fn_decl } "}"
+            | [ "unsafe" ] "instance" type "{" { { attribute } [ forall ] fn_decl } "}"
             ;
-            (* "module": a reserved keyword. "unsafe instance": "`unsafe` marks a function, not an instance" *)
+            (* "module": a reserved keyword. An `unsafe trait` takes `unsafe instance`s, and only those: `trait Park is unsafe: its instance is written unsafe instance`; an instance has no exposure *)
 
 use_tree    = NAME { "::" NAME } [ "::" ( "*" | "{" list(use_tree) "}" ) ] [ "as" NAME ] ;
 
