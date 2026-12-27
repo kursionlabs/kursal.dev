@@ -31,8 +31,9 @@ render leaves the previous `dist/` intact.
 palettes, and the code styles. The theme follows the visitor's system setting
 until they choose one with the toggle, and the choice is saved in the browser.
 Krayon supplies syntax token classes for fenced `kursal` code, which the CSS
-styles. The site uses Bricolage Grotesque, Source Serif 4 and IBM Plex Mono,
-all available under the SIL Open Font License via Google Fonts.
+styles. The site uses Bricolage Grotesque for all text and IBM Plex Mono for
+code, both under the SIL Open Font License. The files are served from
+`src/assets/fonts/`, so pages load no third-party fonts.
 
 ## Scripts
 
