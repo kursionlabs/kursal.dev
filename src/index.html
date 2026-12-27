@@ -47,7 +47,7 @@ fn pair(a: Item!, b: Item!)
     </div>
     <details class="x-table">
       <summary>All the combinations</summary>
-      <table>
+      <div class="x-scroll"><table>
         <thead><tr><th>Declaration</th><th><code>(a, b)</code></th><th><code>(b, a)</code></th><th><code>(a, a)</code></th></tr></thead>
         <tbody>
           <tr><th>Copyable</th><td>Accepted</td><td>Accepted</td><td>Accepted</td></tr>
@@ -55,7 +55,7 @@ fn pair(a: Item!, b: Item!)
           <tr><th>Linear + branded, result <code>(Item!['x], Item!['y])</code></th><td>Accepted</td><td>Rejected</td><td>Rejected</td></tr>
           <tr><th>Linear + branded, result <code>(Item!['y], Item!['x])</code></th><td>Rejected</td><td>Accepted</td><td>Rejected</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p>With the result <code>(Item!['y], Item!['x])</code>, the swap passes: <code>forall 'k. struct Item! { id: u32 }</code>, <code>forall 'x, 'y. fn pair(a: Item!['x], b: Item!['y]) -&gt; (Item!['y], Item!['x])</code>, body <code>(b, a)</code>.</p>
     </details>
     <p class="x-meta">Every verdict here was produced by <code>kursal lower</code>, at <span id="pair-rev">main</span>. <a href="#why">Why it matters ↓</a></p>
@@ -75,13 +75,13 @@ fn pair(a: Item!, b: Item!)
   <div><p class="x-counter">2</p><h2>How far can they take us?</h2></div>
   <div class="x-body">
     <p>Ask the same two questions of each example: what must be accounted for, and what must match.</p>
-    <table class="x-compare">
+    <div class="x-scroll"><table class="x-compare">
       <thead><tr><th>The programmer wants to</th><th>What must be accounted for</th><th>What must match</th></tr></thead>
       <tbody>
         <tr><td>Update a cyclic graph</td><td>The exclusive capability for mutation</td><td>The capability and the node belong to the same graph domain</td></tr>
         <tr><td>Collect a task in Kable</td><td>Collecting a job consumes its handle</td><td>The job belongs to the collecting scope</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>In the graph, many edges can point to one node, and the API asks for a matching capability to change it. The programmer chose how many nodes share a brand. In <a href="https://github.com/kursionlabs/kable/blob/main/lib/runtime/lib.kur">Kable</a> the same idea relates jobs to a scope: a job cannot be dropped, so every job is collected before its scope closes. Neither example needs a language rule specific to graphs or schedulers.</p>
     <p><a href="/guide/graph/">Walk a cyclic graph →</a> <a href="/guide/resource/">Split a counter between readers →</a></p>
   </div>

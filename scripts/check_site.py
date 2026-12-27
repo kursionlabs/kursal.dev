@@ -3,9 +3,11 @@
 
     scripts/check_site.py [SITE_SRC] [--verbose] [--diff]      (KURSAL_REPO names the kursal checkout)
 
-A complete program is a ```kursal block that declares `fn main`. Each is built alone as an executable
+A complete program is a ```kursal block that declares `fn main`. Each is built alone, and run, as an executable
 package named `demo` (so messages read `demo::main`) whose source file is `lib.kur`, depending on std
 (and toml if it names it).
+
+A program that exits with a status other than 0 (or runs past 20 seconds) fails, unless `<!-- kursal-exit N -->` says what it exits with.
 
 If the block is followed directly (only blank lines between) by a ```text block, that block is what the
 program should produce:
@@ -48,8 +50,9 @@ EXIT = re.compile(r"<!--\s*kursal-exit\s+(\d+)\s*-->")
 ENV = {"KURSAL_LIB": str(KURSAL / "lib"), "PATH": "/usr/bin:/bin"}
 
 
-def build_and_run(source: str, run: bool, status: int = 0) -> tuple[bool, str]:
-    """(built, text): the compiler's message if the build failed, else the program's stdout (when run)."""
+def build_and_run(source: str, status: int = 0) -> tuple[bool, str, str]:
+    """(built, text, run_error): the compiler's message if the build failed, else the program's stdout;
+    run_error says how a run that built went wrong (a timeout, or an exit status other than `status`), or is empty."""
     with tempfile.TemporaryDirectory(prefix="kursal-site-") as d:
         pkg = Path(d)
         (pkg / "lib.kur").write_text(source)
@@ -61,14 +64,12 @@ def build_and_run(source: str, run: bool, status: int = 0) -> tuple[bool, str]:
         r = subprocess.run(["timeout", "120", str(KURSAL / "bin/kursal"), "build", str(pkg), "-o", str(pkg / "a.out")],
                            capture_output=True, text=True, env=ENV, cwd=pkg)
         if r.returncode != 0:
-            return False, (r.stderr + r.stdout).replace(str(pkg) + "/", "").strip("\n")
-        if not run:
-            return True, ""
+            return False, (r.stderr + r.stdout).replace(str(pkg) + "/", "").strip("\n"), ""
         p = subprocess.run(["timeout", "20", str(pkg / "a.out")], capture_output=True, text=True, cwd=pkg, stdin=subprocess.DEVNULL)
         if p.returncode != status:
             why = "timed out after 20 seconds" if p.returncode == 124 else f"exited with status {p.returncode}, not {status}"
-            return True, f"RUN-FAIL: the program {why}\n" + p.stdout.rstrip("\n")
-        return True, p.stdout.rstrip("\n")
+            return True, p.stdout.rstrip("\n"), f"the program {why}"
+        return True, p.stdout.rstrip("\n"), ""
 
 
 counts: dict[str, int] = {}
@@ -103,11 +104,12 @@ for md in sorted(site.rglob("*.md")):
         prelude = PRELUDE.search(before)
         source = (prelude.group(1) if prelude else "") + body
         exit_note = EXIT.search(before)
-        built, actual = build_and_run(source, run=expected is not None, status=int(exit_note.group(1)) if exit_note else 0)
-        if expected is None:
-            status = "OK" if built else "FAIL"
-        elif built and actual.startswith("RUN-FAIL: "):
+        built, actual, run_error = build_and_run(source, status=int(exit_note.group(1)) if exit_note else 0)
+        if built and run_error:
             status = "RUN-FAIL"
+            actual = run_error
+        elif expected is None:
+            status = "OK" if built else "FAIL"
         elif built:
             status = "OK" if actual == expected else "OUTPUT-DIFF"
         else:

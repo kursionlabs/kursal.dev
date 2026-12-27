@@ -48,7 +48,8 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
     panels.forEach((p, j) => { p.hidden = i !== j; });
   };
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
-  show(0);
+  const first = tabs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
+  show(first < 0 ? 0 : first);
 });
 
 /* Home: the swap experiment. The page ships a default that needs no script; this makes it interactive. */
