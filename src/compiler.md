@@ -18,7 +18,7 @@ kursal has two implementations of the same pipeline: a [Python reference compile
 | Signatures and inference | Declaration types, expression types, call targets, and captures. |
 | Lower | Control flow, places, and operations in KURS. |
 | Check | A verdict on the core program's types, uses, and place contracts. |
-| Inline | Before any C is written, a call of a forwarder (a function whose body only passes its own parameters, and `()`, on to one call) and the code of an f-string's closure are expanded into their caller. The result is KURS the checker accepts again. A copy-propagation pass over the same KURS then removes the copies this leaves. |
+| Inline | Before any C is written, a call of a forwarder (a function whose body only passes its own parameters, and `()`, on to one call) and the code of an f-string's closure are expanded into their caller. A copy-propagation pass over the same KURS then removes the copies this leaves. The checker runs before these passes. The test suite checks their output, and `kursal build --paranoid` runs the core checker again after each pass and stops before any C if one breaks the program. The C is identical with and without the flag. |
 | C backend | GNU C, a file per module linked with ThinLTO (`--full-lto` for Clang's full LTO, or one file with `--single-c`), then a native build by your C compiler. |
 
 The [compiler module map](https://github.com/kursionlabs/kursal/blob/main/compiler/README.md) names the modules behind each stage. The [reference compiler's package section](https://github.com/kursionlabs/kursal/blob/main/reference-compiler/README.md#packages) gives the accepted `kur.toml` shape.
