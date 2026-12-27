@@ -91,7 +91,7 @@ The same idea as a ledger. Each row is a line of the program, and each column fo
 <div class="l-foot bad"><code>linear value 'b' is not consumed before return</code></div>
 </div>
 </div>
-<p class="ledger-note">For a linear type, that is the checker’s whole job: follow each value to the end of the function and see that nothing is still owed. The <a href="/guide/linear/">guide</a> builds up to it from a handle that is just a number.</p>
+<p class="ledger-note">For a linear type, that is the checker’s whole job: follow each value to the end of the function and see that nothing is still owed.</p>
 
 ## The mistakes now fail
 

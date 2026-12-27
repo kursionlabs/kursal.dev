@@ -341,3 +341,5 @@ h3 + p, h2 + p { margin-top: 0; }
 @media (max-width: 540px) { .chapter-list { grid-template-columns: 1fr; } }
 .target-note { margin: 0 0 1.5rem; padding: .7rem .9rem; border: 1px solid var(--rule-strong); border-left: 3px solid var(--owed); border-radius: 6px; background: var(--panel); color: var(--slate); font: .9rem/1.5 var(--sans); }
 @media (max-width: 540px) { .header-inner { gap: .5rem; } .site-nav { gap: .6rem; font-size: .85rem; } }
+.prose .ledger code { background: none; border: 0; padding: 0; border-radius: 0; font-size: inherit; }
+.prose .ledger-note { margin-top: .75rem; }
