@@ -102,7 +102,7 @@ Each linear value is consumed once. Every jump matches its target's empty-set ex
 
 Be careful what "checked" covers.
 
-- The checker is tested and fuzzed, and it is trusted code: a bug in it could let a bad program through. That is why it is small, and independent of the front end.
+- The checker is tested and fuzzed, and it is trusted code: a bug in it could let a bad program through. That is why it is small, and why every contract in the program it reads is written out.
 - Unsafe operations (`NonNull`, atomics, volatile access, broader casts, extern calls) rest on the contracts their modules state, which nothing checks.
 - The fuzzer finds bugs; a clean run does not show there are none.
 - Blocks can in principle be checked independently, but parallel checking is not implemented. And KURS output is larger than the source, and grows faster than the size of a function.

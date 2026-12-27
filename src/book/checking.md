@@ -17,7 +17,6 @@ That is what lets you read code the way the checker does. Changing a function's 
 
 Locality has one exception: specialization must terminate. A generic function is compiled once for each list of type arguments it is called at, so functions that call each other at ever larger types would never finish compiling. Here `grow` calls `shrink` at `(T, T)`, which calls `grow` again:
 
-<!-- kursal-skip -->
 ```kursal
 forall T where Copy[T].
 fn grow(x: T, n: u32) -> u32 {
@@ -26,9 +25,19 @@ fn grow(x: T, n: u32) -> u32 {
 
 forall T where Copy[T].
 fn shrink(x: T, n: u32) -> u32 { grow(x, n) }
+
+fn main() -> i32 {
+    grow(1u8, 3u32) as i32
+}
 ```
 
-Across each group of mutually recursive functions, every call must pass each type parameter unchanged, or at types that don't depend on the caller's type parameters. This program breaks that, and the compiler rejects it with `recursive specialization`. So whether a function passes can depend on the bodies of the other functions in its recursive group. Like trait coherence, which compares instances across the program, it is a check of the whole program, and it is the only one that reads function bodies.
+```text
+lib.kur:3:34: recursive specialization grow -> shrink: (T, T) must be an unchanged parameter or independent of the caller's parameters
+  3 |     if n == 0u32 { 0u32 } else { shrink((x, x), n - 1u32) }
+    |                                  ^
+```
+
+Across each group of mutually recursive functions, every call must pass each type parameter unchanged, or at types that don't depend on the caller's type parameters. This program breaks that, and the compiler rejects it with `recursive specialization`, when lowering ends and before any C is written. So whether a function passes can depend on the bodies of the other functions in its recursive group. Like trait coherence, which compares instances across the program, it is a check of the whole program, and it is the only one that reads function bodies.
 
 ## Place state
 
@@ -71,7 +80,7 @@ lib.kur:11:18: type argument must satisfy Copy
 
 The compiler reads your program in a front end: parsing, name resolution, type inference, and lowering to a small core language called KURS. A separate checker then checks the KURS against the core rules **before any C is written**. KURS makes control flow, evaluation order and each block's place state explicit, and the checker works on that and nothing else.
 
-The front end is meant to reject a bad program first, with a message about your source. The core checker is a second line of defence, independent of the front end. Compiler testing counts "the front end accepted it and the checker rejected it" as a bug, and that is how holes like the `f(@x, @x)` overlap of chapter 12 were found.
+The front end is meant to reject a bad program first, with a message about your source. The core checker is a second line of defence: it works on the lowered program, where every contract is written out. It shares some rules with the front end, including declaration formation, coherence, termination, unification and the place rules. Compiler testing counts "the front end accepted it and the checker rejected it" as a bug, and that is how holes like the `f(@x, @x)` overlap of chapter 12 were found.
 
 You can run the stages yourself. For the `swap_token` program of chapter 12, in a package directory `kursdemo` whose package is also named `kursdemo`:
 
@@ -98,7 +107,7 @@ The diagnostics are the compiler's text and may be reworded. They are for readin
 
 ## What this does and does not claim
 
-Every program is re-checked in the core language by a checker independent of the front end, before C is emitted. The compilers and the checker are tested and fuzzed, and the checker is trusted code. Unsafe code and extern declarations carry obligations that are stated in [`CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) and are not checked.
+Every program is lowered to KURS and checked again there, function by function, before C is emitted. The compilers and the checker are tested and fuzzed, and the checker is trusted code. Unsafe code and extern declarations carry obligations that are stated in [`CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) and are not checked.
 
 What kursal gives you is tools for building abstractions that are resource-safe, linearity, places, brands and capabilities, and rules local enough that you can apply them by hand. There is no whole-program analysis and no inference across function boundaries.
 

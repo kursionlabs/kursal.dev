@@ -4,7 +4,7 @@ section = "more"
 title = "Why kursal"
 eyebrow = "Understand"
 intro = "The case for a smaller checker, and an honest account of what it costs."
-description = "Why kursal exists: a resource checker small enough to run in your head, what that buys, and what you give up."
+description = "Why kursal exists: a resource checker that reads one function at a time, what that buys, and what you give up."
 permalink = "/why/"
 +++
 
@@ -24,7 +24,7 @@ kursal started from a narrower question: how much of this checking can a person 
 
 ## What you get
 
-- **Resources you can't forget or reuse.** A type ending in `!` must be used exactly once on every path. A leak and a double close are compile errors, not review comments.
+- **Resources you can't forget or reuse.** A type ending in `!` must be used exactly once on every path. On every path that returns, forgetting to close a file, free a buffer or release a lock is a compile error, and so is closing it twice. Letting go of ownership on purpose is explicit, never silent. `exit`, `trap` and endless loops park values instead of releasing them.
 - **Lending without lifetimes.** A `&` or `@` parameter lends your value for one call and must be handed back. You can inspect a resource without giving it up, and there is nothing to infer across function boundaries.
 - **Sharing you can reason about.** Brands name memory and capabilities grant access. Cyclic graphs and many-readers-then-one-writer are expressible without reference counting, and a stale reference into a structure fails to type-check instead of crashing.
 - **Unsafe code with a stated contract.** Raw memory and C calls carry `unsafe` at the site, with the promise written beside them. A module states its promise once and hides the representation, so safe callers inherit it.
@@ -38,7 +38,7 @@ kursal makes trades, and some are real costs.
 
 - **Lends can't be stored.** A lend lasts one call. It can't sit in a struct, be returned, or be captured, except by a closure that is itself lent to the call. Structures whose parts point at each other go through arenas and brands, which asks more of you than a pointer does.
 - **More ceremony.** `!` in type names, `exists` to open a brand, `var` on whatever you lend exclusively, explicit capabilities. It is visible on purpose, and it is more to write.
-- **Contracts aren't checked.** `unsafe` marks where a human must be sure. Nothing verifies that the promise is kept, and kursal is not memory safe by default.
+- **Contracts aren't checked.** `unsafe` marks where a human must be sure. Nothing verifies that the promise is kept. In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability; the `unsafe` layer underneath, and the C beneath that, rest on contracts the library states.
 - **It's young.** Linux only, no package manager, no 1.0, and breaking changes ahead. The [repository](https://github.com/kursionlabs/kursal) tracks what is supported today.
 
 ## Who it's for
