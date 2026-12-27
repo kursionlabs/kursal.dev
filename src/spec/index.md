@@ -6,7 +6,7 @@ permalink = "/spec/"
 draft = true
 +++
 
-This is the reference for kursal v0.1. It states the rules; the [Book](/book/) teaches them. Every rule below is one the [reference compiler](https://github.com/kursionlabs/kursal/tree/main/reference-compiler) enforces. Quoted error messages are illustrative: the wording changes between releases, and the rule is what counts.
+This is the reference for kursal v0.1. It states the rules; the [Book](/book/) teaches them. For now the standard is the [reference compiler](https://github.com/kursionlabs/kursal/tree/main/reference-compiler): where this text and the compiler disagree, the compiler is right and the text has a bug. Every rule below is one the [reference compiler](https://github.com/kursionlabs/kursal/tree/main/reference-compiler) enforces. Quoted error messages are illustrative: the wording changes between releases, and the rule is what counts.
 
 <!-- Outline for review. Each line becomes a page under src/spec/. -->
 
