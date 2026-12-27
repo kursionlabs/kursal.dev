@@ -8,13 +8,14 @@ description = "kursal is a systems language that compiles to C. Linear types, le
 <section class="x-hero shell">
   <div class="x-intro">
     <p class="x-label">Experimental systems language</p>
-    <h1>Can we get memory safety <em>without a borrow checker?</em></h1>
-    <p class="x-lede">In <strong>kursal</strong>, you write the rules for using a resource in ordinary type signatures. <strong>Linearity</strong> lets you require that a value be consumed exactly once. <strong>Branding</strong> lets you specify which values belong together.</p>
+    <h1>Less is more.</h1>
+    <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
+    <p class="x-lede"><strong>kursal</strong> is built around two ideas, <strong>linearity</strong> and <strong>branding</strong>. Together they let you express rules for ownership, sharing and synchronization in ordinary types and functions, without lifetime annotations or lifetime inference.</p>
     <p class="x-guarantee">In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The <code>unsafe</code> layer underneath, and the C beneath that, rest on contracts the library states and nothing checks.</p>
   </div>
   <div class="x-go">
     <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
-    <p class="x-quiet">Compiles to C · Linux on x86_64 and aarch64 · Breaking changes expected</p>
+    <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux on x86_64 and aarch64 · Breaking changes expected</p>
   </div>
 
   <div class="x-demo" id="pair">
@@ -62,44 +63,56 @@ fn pair(a: Item!, b: Item!)
 </section>
 
 <section id="why" class="x-section shell">
-  <div><p class="x-counter">Language design</p><h2>Used exactly once. Still the wrong pair.</h2></div>
+  <div><p class="x-counter">1</p><h2>Two simple ideas</h2></div>
   <div class="x-body">
-    <p>Try <strong>Linear</strong> with <code>(b, a)</code>. The function returns each input once. Now choose <strong>Linear + branded</strong>. The same expression fails. The first slot promises a value branded <code>'x</code>, and <code>b</code> carries <code>'y</code>.</p>
-    <p>Change the result type to <code>(Item!['y], Item!['x])</code>. Now the swap works. You chose the rule by writing the signature.</p>
-    <p>A brand is a name in a type. It has no duration. You can reuse that name across several signatures to connect values that belong together. The compiler checks those connections without inferring lifetimes. The signature says nothing about the numbers in the <code>id</code> fields.</p>
-    <p><a href="/book/brands/">Explore brands and existentials →</a></p>
+    <p><strong>Linearity</strong> asks where each input went. <strong>Branding</strong> asks which input types fit each result position. Try <strong>Linear</strong> with <code>(b, a)</code>: the function returns each input once, and it passes. Now choose <strong>Linear + branded</strong>. The same expression fails, because the first slot promises a value branded <code>'x</code> and <code>b</code> carries <code>'y</code>.</p>
+    <p>Change the result type to <code>(Item!['y], Item!['x])</code> and the swap works. You chose the rule by writing the signature. A brand names a domain, not a duration: you can reuse the name across signatures to connect values that belong together, and the compiler matches brands by equality. It says nothing about the numbers in the <code>id</code> fields.</p>
+    <p><a href="/book/linear/">Linear types →</a> <a href="/book/brands/">Brands and existentials →</a></p>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">Library design</p><h2>Who decides what a value means?</h2></div>
+  <div><p class="x-counter">2</p><h2>How far can they take us?</h2></div>
   <div class="x-body">
-    <p>The library author does. In a graph, one brand can cover thousands of nodes, and a single capability lets you update any of them. A different library can pick different rules for sharing and cleanup, in the same ordinary types and functions.</p>
+    <p>Ask the same two questions of each example: what must be accounted for, and what must match.</p>
+    <table class="x-compare">
+      <thead><tr><th>The programmer wants to</th><th>What must be accounted for</th><th>What must match</th></tr></thead>
+      <tbody>
+        <tr><td>Update a cyclic graph</td><td>The exclusive capability for mutation</td><td>The capability and the node belong to the same graph domain</td></tr>
+        <tr><td>Collect a task in Kable</td><td>Collecting a job consumes its handle</td><td>The job belongs to the collecting scope</td></tr>
+      </tbody>
+    </table>
+    <p>In the graph, many edges can point to one node, and the API asks for a matching capability to change it. The programmer chose how many nodes share a brand. In <a href="https://github.com/kursionlabs/kable/blob/main/lib/runtime/lib.kur">Kable</a> the same idea relates jobs to a scope: a job cannot be dropped, so every job is collected before its scope closes. Neither example needs a language rule specific to graphs or schedulers.</p>
     <p><a href="/guide/graph/">Walk a cyclic graph →</a> <a href="/guide/resource/">Split a counter between readers →</a></p>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">In practice</p><h2>Built with kursal</h2></div>
+  <div><p class="x-counter">3</p><h2>What can you check from one function?</h2></div>
+  <div class="x-body">
+    <p>To review a function's use of a linear value, follow it through the body and read the signatures it calls. You can check each returning path without opening the callees. That works whether a person or a coding agent wrote the change: if an early return leaves a value outstanding, the checker says which.</p>
+    <p>It cannot tell you that a patch is right. Swap the order of two unbranded results and the compiler accepts it. Only the reviewer knows whether the order matters to the application.</p>
+    <p>The compiler lowers the program, places included, to KURS, a small core language, and checks it again there before generating C. One check reads across function bodies: specialization of mutually recursive generic functions must terminate. Checking resource use, trusting unsafe implementations and verifying behaviour are three different things.</p>
+    <p><a href="/book/checking/">Local checks and their limits →</a> <a href="/compiler/">The compiler →</a></p>
+  </div>
+</section>
+
+<section class="x-section shell">
+  <div><p class="x-counter">4</p><h2>Does it scale?</h2></div>
   <div class="x-body x-projects">
+    <a href="/compiler/"><strong>The compiler</strong><span>Written in kursal. It builds itself, and two successive bootstrap stages emit byte-identical C.</span><i>→</i></a>
+    <a href="https://github.com/kursionlabs/kable/blob/main/lib/sync/lib.kur"><strong>Kable</strong><span>An async framework. A lock hands the task the capability it needs to change shared state.</span><i>↗</i></a>
     <a href="https://github.com/kursionlabs/krayon"><strong>Krayon</strong><span>The static site generator that builds this website.</span><i>↗</i></a>
-    <a href="/compiler/"><strong>The compiler</strong><span>Written in kursal. It builds itself and emits the same C on two successive bootstrap stages.</span><i>→</i></a>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">Code review</p><h2>What can you check from one function?</h2></div>
+  <div><p class="x-counter">5</p><h2>What's the catch?</h2></div>
   <div class="x-body">
-    <p>To review how a function uses a linear value, follow it through the body and read the signatures it calls. You can check each returning path without opening the callees. That works whether a person or a coding agent wrote the change.</p>
-    <p>The compiler lowers the program to KURS, a small core language, and checks it again there before C generation. Reviewers still have to examine unsafe contracts and the behaviour of the program. One check reads across function bodies: specialization of mutually recursive generic functions must terminate.</p>
-    <p><a href="/book/checking/">Read about local checks and their limits →</a></p>
-  </div>
-</section>
-
-<section class="x-section shell">
-  <div><p class="x-counter">Get started</p><h2>Try it on Linux</h2></div>
-  <div class="x-body">
-    <p>The guide follows the development version. Build from source, save a variation above as <code>example.kur</code> and try <code>bin/kursal lower example.kur</code>. For a first executable on the release, start with Hello World.</p>
+    <p>Go back to the pair. The brand-free signature is short, and it lets the swap through. The one that spells out both brands twice rejects it. The extra information is what lets the compiler reject the swap, and the author has to decide when that guarantee is worth spelling out. A language with fewer special cases can still ask for longer signatures.</p>
+    <p>Places make everyday mutation convenient: <code>@</code> lends a variable for one call, and a lend can't be stored or returned. They are designed as ergonomics over passing values. In the reference compiler's tests, every place program the checker accepts translates to a value-only program the checker also accepts, across the library, the examples and the compiler itself. That is evidence for the design, not a proof.</p>
+    <p>Protocols still need careful design, and <code>unsafe</code> implementations still need review. kursal has no 1.0 and breaking changes are expected; the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> says what works today.</p>
+    <p>To try it: build from source, save any variation above as <code>example.kur</code> and run <code>bin/kursal lower example.kur</code> (these are functions without an entry point). For a first executable on the release, start with Hello World.</p>
     <p class="x-actions"><a class="h-button" href="/start/#build-from-source">Build the development version →</a><a class="h-button" href="/start/">Install a release →</a></p>
     <p class="x-fine">Needs Linux, <code>uv</code> (the first bootstrap stage runs the Python reference compiler), and clang or <code>$KURSAL_CC</code>. Release tarballs are on the <a href="https://github.com/kursionlabs/kursal/releases">releases page</a>; the <a href="https://github.com/kursionlabs/kursal/blob/main/CHANGELOG.md">changelog</a> lists what changed.</p>
   </div>

@@ -324,3 +324,7 @@ h3 + p, h2 + p { margin-top: 0; }
 }
 @media (max-width: 540px) { .x-choices { gap: .9rem; } .x-choices button { font-size: .82rem; } .x-question small { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .x-panel pre code > span { transition: background .15s; } }
+.x-question-line { margin: 0 0 1.25rem; font: 600 1.15rem/1.4 var(--sans); max-width: 34rem; }
+.x-compare { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; font-size: .95rem; }
+.x-compare th, .x-compare td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+.x-projects a { text-decoration: none; } .x-projects a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
