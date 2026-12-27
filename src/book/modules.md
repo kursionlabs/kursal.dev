@@ -287,7 +287,7 @@ The first `unsafe` in an untrusted package is an error that names the manifest t
 fastmap/lib.kur:3:9: package fastmap is not trusted, so it cannot use `unsafe`; set trusted = true under [dependencies.fastmap] in app/kur.toml
 ```
 
-`kursal trust PATH` prints a build's packages as a tree, with why each is trusted and what in it needs trust. Trust is a boundary of memory safety, not a sandbox: an untrusted package cannot break what the checker proves, but it can still read files and start processes through safe APIs, as far as the capabilities they ask for allow.
+`kursal trust PATH` prints a build's packages as a tree, with why each is trusted and what in it needs trust. Trust is a boundary of memory safety, not a sandbox: an untrusted package cannot break what the checker guarantees, but it can still read files and start processes through safe APIs, as far as the capabilities they ask for allow.
 
 Every `.kur` file under the source root is a module, except in a directory reached through a symbolic link, which is not followed. A build stays off its inputs. A build of `OUTPUT` writes only `OUTPUT`, `OUTPUT.c` and what is under `OUTPUT.build`, stops before it writes anything if one of those is a module file, a manifest or a C source of the build, and cleans only the files an earlier build listed there as its own.
 

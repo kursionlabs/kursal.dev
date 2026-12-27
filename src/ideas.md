@@ -39,7 +39,7 @@ The ideas aren't a menu. Each one is there because the one before it leaves a ga
 
 **Encapsulation keeps the brand honest.** A module returns its brand sealed in `exists`, so no caller can name it in advance, and hides the struct shapes, its own and `Tag!`’s, that would let a caller forge a handle or a capability. That is how a resource module makes its guarantees hold for every caller instead of only the careful ones.
 
-**`unsafe` is where the contract is stated.** Under every safe abstraction there is a small amount of raw memory work, marked at each site. The module states its promise once. Capabilities then prove how access tokens are used, and the module's constructor is what establishes that the underlying pointer really was uniquely owned.
+**`unsafe` is where the contract is stated.** Under every safe abstraction there is a small amount of raw memory work, marked at each site. The module states its promise once. Capabilities then check how access tokens are used, and the module's constructor is what establishes that the underlying pointer really was uniquely owned.
 
 **KURS checks all of it again.** Every idea lowers to the same small core, where each block says what is full, empty and lent. A front-end bug that lets a bad program through shows up as a disagreement with the core checker, not as a miscompiled program.
 

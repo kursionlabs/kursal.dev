@@ -63,7 +63,7 @@ That is for calling `read_u32(p)` bare. Reading `*p` bare in its place gets `rea
 
 ## What it does not
 
-Nothing checks that a contract is kept. [`lib/std/CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) says it itself: a signature classification is not a proof of its implementation. `unsafe` is a way to **find** the places that need a human, and a place to **write down** what that human must be sure of.
+Nothing checks that a contract is kept. [`lib/std/CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) says it itself: a signature classification says nothing about whether its implementation keeps the contract. `unsafe` is a way to **find** the places that need a human, and a place to **write down** what that human must be sure of.
 
 - `unsafe` marks one operation. There are no `unsafe { }` blocks.
 - Inside an `unsafe fn`, each unsafe operation still carries its own `unsafe`. The `unsafe fn` only says that callers take on an obligation.

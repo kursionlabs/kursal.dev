@@ -320,7 +320,7 @@ The standard library writes down what each unsafe operation promises in [`lib/st
 
 ## What this does and does not give you
 
-kursal gives you tools, namely linearity, places, brands and capabilities, for building abstractions that are safe to use. The checker holds safe code to the rules in this book. Unsafe code carries obligations that are stated and not checked, and a mistake in one is not caught by anything. The Lean proof mentioned in the [guide](/guide/kurs/) covers a restricted, single-threaded, value-only core, with no place parameters, no atomics, no volatile, no `NonNull` and no extern callbacks. So lending a pointer's target, `f(unsafe &*p)`, is outside it, and so are every cast except a pointer to a pointer, `usize` or `isize`, and everything in the atomics section. The compilers and the checker are not proven either.
+kursal gives you tools, namely linearity, places, brands and capabilities, for building abstractions that are safe to use. The checker holds safe code to the rules in this book. Unsafe code carries obligations that are stated and not checked, and a mistake in one is not caught by anything. What the checker does not cover is the unsafe operations themselves: lending a pointer's target, `f(unsafe &*p)`, casts other than a pointer to a pointer, `usize` or `isize`, and everything in the atomics section rest on their stated contracts. The compilers and the checker are tested and fuzzed, and they are trusted code.
 
 The discipline is to put each obligation in one place: next to the `unsafe` operation, in a comment a reviewer can hold the code to. Then wrap it, so that safe callers cannot get it wrong.
 

@@ -174,11 +174,6 @@ complete place state: what is full, what is empty, what is lent. `kursal lower` 
 
 **Checker.** The core checker, which checks KURS against the core rules before any C is written,
 independently of the front end. `kursal check` runs it. Front end accepted, checker rejected counts
-as a compiler bug. The checker is tested and fuzzed, not proven.
-
-**Lean proof.** A mechanized soundness proof (`kursal-proof`, in Lean 4) of the design of a
-restricted core: value-only KURS on a single thread, without places, atomics, volatile accesses,
-`NonNull` or extern callbacks. It proves neither compiler nor the checker. The surface language and
-the extensions listed are outside it.
+as a compiler bug. The checker is tested and fuzzed, and it is trusted code.
 
 Back to the [book contents](/book/).

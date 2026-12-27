@@ -103,7 +103,7 @@ The same pattern, in the standard library, is `Box!`, then `bind`, which gives t
 ## What it is not
 
 - Privacy covers struct shapes, the members of an `impl` block (bare, `exposed(path)` or `exposed`) and modules. Free functions are always reachable. A module's internal raw-pointer helpers are guarded by being `unsafe fn`, not by being hidden.
-- Capabilities prove how access tokens are used. They do not prove that a pointer or an OS object was uniquely owned when it was branded. The resource module's unsafe constructor still has to establish that, which is the contract from the last step.
+- Capabilities check how access tokens are used. They do not check that a pointer or an OS object was uniquely owned when it was branded. The resource module's unsafe constructor still has to establish that, which is the contract from the last step.
 - `Tag!::fresh` is the only way to mint a token. `split` and `discharge` only rearrange the tree of one that exists.
 
 So this does not make a resource correct. It makes **one small place** responsible for it, and makes the rest of the program unable to get it wrong in the ways this page lists.

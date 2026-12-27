@@ -97,9 +97,9 @@ description = "kursal is a systems language that compiles to C. Linear types, le
   <header class="h-head"><h2>The checker is small, and it gets checked</h2></header>
   <p class="h-intro">kursal lowers every program to KURS, a small core language in which each block states its complete contract: what is full, what is empty, what is lent. A separate checker re-verifies the KURS before any C is emitted. If the front end breaks one of these rules, the result is “front end accepted, checker rejected”, not a program that runs with the rule broken.</p>
   <div class="h-principles">
-    <div><h3>Fuzzed against itself</h3><p>Generated and mutated programs turned up cases where the front end accepted what the checker rejected, among them an aliasing hole in <code>f(@x, @x)</code>. All are fixed and kept as regression tests. The fuzzer also compares the two compilers and runs sanitizers.</p></div>
+    <div><h3>Fuzzed against itself</h3><p>Generated and mutated programs turned up cases where the front end accepted what the checker rejected, among them an aliasing hole in <code>f(@x, @x)</code>. Each case found is kept as a regression test. The fuzzer also compares the two compilers and runs sanitizers.</p></div>
     <div><h3>Two compilers</h3><p>A Python reference compiler and a self-hosted one, kept identical by differential tests. The self-hosted compiler reaches a bootstrap fixpoint: stage 1 and stage 2 emit byte-identical C.</p></div>
-    <div><h3>A proof of the design</h3><p>The soundness of the core’s design rules is proven in Lean, for a single-threaded core without a few extensions such as atomics. The compilers and the checker are not proven, which is why an independent checker re-checks the compilers’ output.</p></div>
+    <div><h3>An independent checker</h3><p>Every program is re-checked in the core language by a checker that does not share the front end, before any C is emitted. When the front end accepts what the checker rejects, that counts as a compiler bug.</p></div>
   </div>
   <p class="h-caption">What the core checks, and how to read it by hand, is <a href="/guide/kurs/">step 8 of the guide</a>.</p>
 </section>

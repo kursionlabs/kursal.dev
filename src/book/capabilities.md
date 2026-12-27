@@ -170,7 +170,7 @@ from node 0, once 3 -> 4 is added: 5 nodes
 
 ## What the language does not do
 
-The types prove how access tokens are used. They do not prove that a pointer or an operating-system object was uniquely owned when it was branded. **A resource's own module must make every safe access path demand the capability.** That is the library author's obligation, and it is checked by hand. A shape visible only inside a package, written `exposed(package)`, is how a library keeps its own capability internals out of reach.
+The types check how access tokens are used. They do not check that a pointer or an operating-system object was uniquely owned when it was branded. **A resource's own module must make every safe access path demand the capability.** That is the library author's obligation, and it is checked by hand. A shape visible only inside a package, written `exposed(package)`, is how a library keeps its own capability internals out of reach.
 
 Capabilities are not a runtime mechanism either. They take no space, and nothing is checked when the program runs.
 

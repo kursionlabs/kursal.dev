@@ -81,7 +81,7 @@ The diagnostics are the compiler's text and may be reworded. They are for readin
 
 ## What this does and does not claim
 
-Every program is re-checked in the core language by a checker independent of the front end, before C is emitted. A Lean proof covers the design of a restricted, single-threaded, value-only core, without place parameters, atomics, volatile accesses, `NonNull` or extern callbacks. The compilers and the checker are not proven, and the checker is trusted code. Unsafe code and extern declarations carry obligations that are stated in [`CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) and are not checked.
+Every program is re-checked in the core language by a checker independent of the front end, before C is emitted. The compilers and the checker are tested and fuzzed, and the checker is trusted code. Unsafe code and extern declarations carry obligations that are stated in [`CONTRACTS.md`](https://github.com/kursionlabs/kursal/blob/main/lib/std/CONTRACTS.md) and are not checked.
 
 What kursal gives you is tools for building abstractions that are resource-safe, linearity, places, brands and capabilities, and rules local enough that you can apply them by hand. There is no whole-program analysis and no inference across function boundaries.
 

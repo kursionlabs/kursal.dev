@@ -289,7 +289,7 @@ fn main() {
 
 ## What this says, and what it does not
 
-For safe code, the claim is this: a thread receives values by move or capabilities by move, and safe code has no shared mutable access without a capability. What the project does not claim is freedom from data races for programs that use raw pointers or atomics across threads. Those are unsafe obligations, as in chapter 15, and the [`examples/atomics`](https://github.com/kursionlabs/kursal/tree/main/examples/atomics) program shows how one is written down. The Lean proof mentioned in the guide covers a single-threaded core. Atomics are outside it.
+For safe code, the claim is this: a thread receives values by move or capabilities by move, and safe code has no shared mutable access without a capability. What the project does not claim is freedom from data races for programs that use raw pointers or atomics across threads. Those are unsafe obligations, as in chapter 15, and the [`examples/atomics`](https://github.com/kursionlabs/kursal/tree/main/examples/atomics) program shows how one is written down.
 
 The language itself has no thread pool, channel or mutex. `std::sync` has a `Mutex` and a `Condvar`, built from the same pieces. There is no thread pool or channel yet.
 

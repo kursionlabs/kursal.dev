@@ -20,7 +20,7 @@ So the question became how small a checker can be, and still let you build memor
 
 [Austral](https://austral-lang.org/) felt like recognition, and then I ran into its limits. Wadler's ["Theorems for free!"](https://dl.acm.org/doi/10.1145/99370.99404) pointed me straight at the type system, and System F came after. I kept trying to build the smallest subset I could think of that did the job.
 
-That is how KURS, the core language, and kursal, the surface language, came to be. In spirit it is proof-carrying code, in a friendlier shape: the library states the contract, and a small checker verifies that callers keep it. The compiler's KURS output carries its own evidence for that check, in the complete place contracts on every block. The `unsafe` layer beneath states its obligations rather than proving them.
+That is how KURS, the core language, and kursal, the surface language, came to be. The library states the contract, and a small checker verifies that callers keep it. The compiler's KURS output carries what that check needs, in the complete place contracts on every block. The `unsafe` layer beneath states its obligations; nothing checks them.
 
 ## How the compiler grew
 
