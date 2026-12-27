@@ -178,6 +178,7 @@ There is no `loop` keyword. You can also leave a loop early with `return`, as `s
 
 The type `!`, also spelled `Never`, belongs to an expression that never produces a value. `trap()` stops the program, and so does `std::process::exit(status)`. Because such a call never comes back, it fits anywhere a value of any type is expected, including the `else` branch below:
 
+<!-- kursal-exit 2 -->
 ```kursal
 use std::io::{printf, stderr};
 use std::fmt::Write;

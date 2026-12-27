@@ -35,7 +35,7 @@ The ideas aren't a menu. Each one is there because the one before it leaves a ga
 
 **Linear types are what make capabilities mean something.** The right to write a memory domain, `Exclusive!`, is itself linear. Splitting it into readers consumes it, and the only way to get it back is to discharge each split's receipt with its two readers. If it were an ordinary copyable value, anyone could keep a spare and the rest of the scheme would fall apart.
 
-**Brands make copying safe.** A `Ref` can be copied freely because it carries a brand and grants nothing. The brand ties it to a capability for the same domain. When a container hands itself back under a new brand, every old `Ref` stops type-checking, which is how a stale pointer becomes a compile error.
+**Brands make copying safe.** A `Ref` can be copied freely because it carries a brand and grants nothing. The brand ties it to a capability for the same domain. When a container hands itself back under a new brand, an old `Ref` can still exist, but the capability that could use it is gone, which is how a stale pointer becomes a compile error at the use.
 
 **Encapsulation keeps the brand honest.** A module returns its brand sealed in `exists`, so no caller can name it in advance, and hides the struct shapes, its own and `Tag!`’s, that would let a caller forge a handle or a capability. That is how a resource module makes its guarantees hold for every caller instead of only the careful ones.
 

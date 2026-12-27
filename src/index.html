@@ -1,7 +1,7 @@
 +++
 layout = "base.html"
 permalink = "/"
-description = "kursal is a systems language that compiles to C. Linear types, lent places, brands, and capabilities let a library say who owns a resource and who may touch it, and each function is checked from its own body and the signatures it names."
+description = "kursal is an experimental systems language that compiles to C. How little does it need to know to make memory safety possible? Two ideas, linearity and branding, let libraries express ownership, sharing and synchronization in ordinary types."
 +++
 <div class="home x-home">
 
@@ -11,7 +11,7 @@ description = "kursal is a systems language that compiles to C. Linear types, le
     <h1>Less is more.</h1>
     <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
     <p class="x-lede"><strong>kursal</strong> is built around two ideas, <strong>linearity</strong> and <strong>branding</strong>. Together they let you express rules for ownership, sharing and synchronization in ordinary types and functions, without lifetime annotations or lifetime inference.</p>
-    <p class="x-guarantee">In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that shared mutable access needs a capability. The <code>unsafe</code> layer underneath, and the C beneath that, rest on contracts the library states and nothing checks.</p>
+    <p class="x-guarantee">Memory safety here is something libraries build from these rules. <code>unsafe</code> code, and the C beneath it, rest on contracts that are stated and not checked.</p>
   </div>
   <div class="x-go">
     <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>

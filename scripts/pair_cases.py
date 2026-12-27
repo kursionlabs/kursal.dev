@@ -12,7 +12,7 @@ import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KURSAL = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kursal" / "bin" / "kursal"
+KURSAL = (Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kursal" / "bin" / "kursal").resolve()
 
 def plain(t, f, e): return f"struct Item {{ id: u32 }}\n\nfn pair(a: Item, b: Item)\n    -> (Item, Item) {{\n    {e}\n}}\n"
 def linear(e): return f"struct Item! {{ id: u32 }}\n\nfn pair(a: Item!, b: Item!)\n    -> (Item!, Item!) {{\n    {e}\n}}\n"
@@ -23,6 +23,8 @@ CASES = {
     "linear_keep": (linear("(a, b)"), True), "linear_swap": (linear("(b, a)"), True), "linear_twice": (linear("(a, a)"), False),
     "branded_keep": (branded(XY, "(a, b)"), True), "branded_swap": (branded(XY, "(b, a)"), False), "branded_twice": (branded(XY, "(a, a)"), False),
     "reversed": (branded("(Item!['y], Item!['x])", "(b, a)"), True),
+    # The two cells of the table that the page does not show as a program of their own.
+    "reversed_keep": (branded("(Item!['y], Item!['x])", "(a, b)"), False), "reversed_twice": (branded("(Item!['y], Item!['x])", "(a, a)"), False),
 }
 
 def lower(source):

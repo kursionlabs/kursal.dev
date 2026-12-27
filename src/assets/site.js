@@ -78,7 +78,8 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
     current = reversed ? 'reversed' : mode + '_' + expr;
     const bad = Boolean(errors[current]);
     const lines = programs[current].trimEnd().split('\n');
-    const mark = lines.length - 2;
+    const arrow = lines.findIndex((l) => l.trim().startsWith('->'));
+    const mark = reversed ? arrow : lines.length - 2;
     $('#pair-program').innerHTML = lines.map((l, i) => {
       const h = esc(l).replace(/\b(forall|struct|fn|u32)\b/g, '<b>$1</b>').replace(/'[kxy]/g, '<i>$&</i>');
       return '<span class="' + (i === mark ? (bad ? 'error' : 'focus') : '') + '">' + h + '</span>';
@@ -99,7 +100,10 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
   }
   root.querySelectorAll('[data-case]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.case; reversed = false; show(); }));
   root.querySelectorAll('[data-return]').forEach((b) => b.addEventListener('click', () => { expr = b.dataset.return; reversed = false; show(); }));
-  $('.x-change').addEventListener('click', () => { reversed = !reversed; show(); });
+  $('.x-change').addEventListener('click', () => {
+    if (mode !== 'branded' || expr !== 'swap') return;
+    reversed = !reversed; show();
+  });
   $('.x-copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(programs[current]); $('.x-copy').textContent = 'Copied'; }
     catch { $('.x-copy').textContent = 'Select text'; }
@@ -109,7 +113,7 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
 
 /* The chapter list is open on large screens and folded away on small ones, so the article comes first. */
 document.querySelectorAll('.chapters').forEach((d) => {
-  const small = matchMedia('(max-width: 880px)');
+  const small = matchMedia('(max-width: 62rem)');
   const fit = () => { d.open = !small.matches; };
   fit();
   small.addEventListener('change', fit);

@@ -56,12 +56,12 @@ The same idea as a ledger. Each row is a line of the program, and each column fo
 
 <div class="ledger" data-ledger>
 <div class="ledger-bar">
-<button class="ledger-tab" type="button" aria-pressed="true">Hello, world</button>
-<button class="ledger-tab" type="button" aria-pressed="false">Use every handle</button>
+<button class="ledger-tab" type="button" aria-pressed="false">Hello, world</button>
+<button class="ledger-tab" type="button" aria-pressed="true">Use every handle</button>
 <button class="ledger-tab" type="button" aria-pressed="false">Forget one</button>
 <span class="ledger-key"><span><i class="dot owed key-dot"></i>still owed</span><span><i class="dot used key-dot"></i>used up</span></span>
 </div>
-<div class="ledger-panel" aria-label="Hello, world: examples/hello/lib.kur">
+<div class="ledger-panel" aria-label="Hello, world: examples/hello/lib.kur" hidden>
 <div class="l-row"><code><span class="tok-keyword">use</span> std::io::{Error!, print};</code><span class="l-c"></span><span class="l-c"></span></div>
 <div class="l-row"><code><span class="tok-keyword">use</span> std::option::Result;</code><span class="l-c"></span><span class="l-c"></span></div>
 <div class="l-row"><code><span class="tok-keyword">fn</span> main() -&gt; Result[(), Error!] {</code><span class="l-c"></span><span class="l-c"></span></div>
@@ -69,7 +69,7 @@ The same idea as a ledger. Each row is a line of the program, and each column fo
 <div class="l-row"><code>}</code><span class="l-c"></span><span class="l-c"></span></div>
 <div class="l-out"><span>prints</span>Hello, world!</div>
 </div>
-<div class="ledger-panel" aria-label="Two handles, both closed" hidden>
+<div class="ledger-panel" aria-label="Two handles, both closed">
 <div class="l-head"><span></span><span>a</span><span>b</span></div>
 <div class="l-row"><code><span class="note">// Handle! is linear: open makes one, close uses it up</span></code><span class="l-c"></span><span class="l-c"></span></div>
 <div class="l-row"><code><span class="tok-keyword">fn</span> main() {</code><span class="l-c"></span><span class="l-c"></span></div>

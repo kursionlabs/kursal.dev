@@ -21,6 +21,7 @@ Markdown renders neither:
                              (line numbers in messages count it)
 
     <!-- kursal-skip -->     do not build this block (a sketch, or one file of several)
+    <!-- kursal-exit N -->    the program is expected to exit with status N (default 0), after the output quoted
 
 Statuses: OK (built, and matched any quoted output), ERROR-OK (a quoted error, matched exactly),
 OUTPUT-DIFF / ERROR-DIFF (quoted text differs: actual and quoted are printed with --diff),
@@ -43,10 +44,11 @@ site = Path(args[0]) if args else Path(__file__).resolve().parent.parent / "src"
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```[ \t]*$", re.S | re.M)
 PRELUDE = re.compile(r"<!--\s*kursal-prelude\s*\n(.*?)-->\s*$", re.S)
 SKIP = re.compile(r"<!--\s*kursal-skip\s*-->\s*$")
+EXIT = re.compile(r"<!--\s*kursal-exit\s+(\d+)\s*-->")
 ENV = {"KURSAL_LIB": str(KURSAL / "lib"), "PATH": "/usr/bin:/bin"}
 
 
-def build_and_run(source: str, run: bool) -> tuple[bool, str]:
+def build_and_run(source: str, run: bool, status: int = 0) -> tuple[bool, str]:
     """(built, text): the compiler's message if the build failed, else the program's stdout (when run)."""
     with tempfile.TemporaryDirectory(prefix="kursal-site-") as d:
         pkg = Path(d)
@@ -63,6 +65,9 @@ def build_and_run(source: str, run: bool) -> tuple[bool, str]:
         if not run:
             return True, ""
         p = subprocess.run(["timeout", "20", str(pkg / "a.out")], capture_output=True, text=True, cwd=pkg, stdin=subprocess.DEVNULL)
+        if p.returncode != status:
+            why = "timed out after 20 seconds" if p.returncode == 124 else f"exited with status {p.returncode}, not {status}"
+            return True, f"RUN-FAIL: the program {why}\n" + p.stdout.rstrip("\n")
         return True, p.stdout.rstrip("\n")
 
 
@@ -97,9 +102,12 @@ for md in sorted(site.rglob("*.md")):
             body = body + "\nfn main() {}\n"
         prelude = PRELUDE.search(before)
         source = (prelude.group(1) if prelude else "") + body
-        built, actual = build_and_run(source, run=expected is not None)
+        exit_note = EXIT.search(before)
+        built, actual = build_and_run(source, run=expected is not None, status=int(exit_note.group(1)) if exit_note else 0)
         if expected is None:
             status = "OK" if built else "FAIL"
+        elif built and actual.startswith("RUN-FAIL: "):
+            status = "RUN-FAIL"
         elif built:
             status = "OK" if actual == expected else "OUTPUT-DIFF"
         else:
@@ -108,9 +116,9 @@ for md in sorted(site.rglob("*.md")):
         if status in ("OK", "ERROR-OK") and not verbose:
             continue
         first = actual.splitlines()[0] if actual else ""
-        print(f"{status:<11} {rel}" + (f": {first}" if status == "FAIL" or (status == "ERROR-DIFF" and not show_diff) else ""))
+        print(f"{status:<11} {rel}" + (f": {first}" if status == "FAIL" or (status == "ERROR-DIFF" and not show_diff) or status == "RUN-FAIL" else ""))
         if show_diff and status.endswith("DIFF"):
             print("    actual:\n" + "\n".join("      | " + l for l in actual.splitlines()))
             print("    quoted:\n" + "\n".join("      | " + l for l in expected.splitlines()))
 print("  ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-sys.exit(1 if any(k in counts for k in ("OUTPUT-DIFF", "ERROR-DIFF", "FAIL")) else 0)
+sys.exit(1 if any(k in counts for k in ("OUTPUT-DIFF", "ERROR-DIFF", "FAIL", "RUN-FAIL")) else 0)
