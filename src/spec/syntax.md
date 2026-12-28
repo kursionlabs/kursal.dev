@@ -47,6 +47,10 @@ A `let` or `var` binds a pattern. An assignment's left side is a place, a name o
 
 The binary operators and their levels are in [Appendix A](/book/keywords/). Comparisons do not chain. A tuple index cannot follow another directly (`(p.0).1`, not `p.0.1`). A `match` arm's `,` may be left out after a block-like body, or before the closing `}` unless the body is a `return`, `break` or `continue`.
 
+## Never and divergence
+
+The type `!` (`Never`) is admissible wherever a value is expected, including as the value of an assignment. A statement diverges exactly when its value's type is `!`; the test is on the type alone, so `let t = (1u32, return 3u32);` does not diverge, because the tuple's type is not `!`. A block with a diverging statement has type `!` whatever its tail, and the tail is still type-checked, without an expected type: in `{ return 1u32; 0 }` the `0` is rejected (`an integer literal's type is not determined; write a suffix`) while `{ return 1u32; 0u32 }` is accepted. A `while` has type `()` whatever its condition, so `fn f() -> u32 { while true { } }` is rejected.
+
 ## What the grammar accepts and a later phase rejects
 
 Some forms parse and are rejected afterwards, with a message from the phase that rejects them. The grammar summary lists them. They are part of the language's rules, not of its syntax: a program that parses is not thereby valid.
