@@ -51,6 +51,15 @@ The binary operators and their levels are in [Appendix A](/book/keywords/). Comp
 
 The type `!` (`Never`) is admissible wherever a value is expected, including as the value of an assignment. A statement diverges exactly when its value's type is `!`; the test is on the type alone, so `let t = (1u32, return 3u32);` does not diverge, because the tuple's type is not `!`. A block with a diverging statement has type `!` whatever its tail, and the tail is still type-checked, without an expected type: in `{ return 1u32; 0 }` the `0` is rejected (`an integer literal's type is not determined; write a suffix`) while `{ return 1u32; 0u32 }` is accepted. A `while` has type `()` whatever its condition, so `fn f() -> u32 { while true { } }` is rejected.
 
+## Type arguments
+
+A generic path written in an expression (a function, a constructor, a trait path, or the type before a method) takes no type arguments or all of them. `_` stands for one that inference fills in: `mk[_, u8](a, b)`, `Pair[u32, _].{ a, b }`, `Duo[_, u32]::new(x, y)`. A count that is neither none nor all is an error, as in ``mk takes 2 type arguments``.
+
+- A trait path's arguments are all of the trait's inputs, optionally followed by `->` and all of its outputs. A partial list of inputs is rejected, and a `->` appears only on the trait's own name.
+- `_` is the only placeholder, for a type or a brand. `'_` is an ordinary brand name and is never inferred.
+- In a type, nothing is inferred: every argument is written, and `_` is an error (``_ stands for a type argument only in an expression, where inference fills it in``).
+- A local value takes no type arguments, wherever it is used: ``explicit type arguments on local values are not supported; specialize the named function before binding``.
+
 ## What the grammar accepts and a later phase rejects
 
 Some forms parse and are rejected afterwards, with a message from the phase that rejects them. The grammar summary lists them. They are part of the language's rules, not of its syntax: a program that parses is not thereby valid.
