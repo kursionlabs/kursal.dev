@@ -52,70 +52,31 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
   show(first < 0 ? 0 : first);
 });
 
-/* Home: the swap experiment. The page ships a default that needs no script; this makes it interactive. */
+/* Home: the capability demo. The page ships the first case without script; this makes the rest selectable.
+   The programs, verdicts and messages in window.CAP were produced by the compiler (scripts/cap_cases.py). */
 (function () {
-  const root = document.getElementById('pair');
-  if (!root || !window.PAIR) return;
-  const { programs, errors, revision } = window.PAIR;
-  const explanations = {
-    reversed: "Same body. The signature now promises 'y first and 'x second. Both match.",
-    plain_keep: 'Both inputs fit the declared result.',
-    plain_swap: 'Both inputs have the same type. Either order works.',
-    plain_twice: 'Item is copyable. You can use a twice and leave b unused.',
-    linear_keep: 'Each input is consumed once, in the original order.',
-    linear_swap: 'Both inputs are consumed once. Their types allow either order.',
-    linear_twice: "The first a consumes it. There's no second a to return, and b is left over.",
-    branded_keep: 'Each input is consumed once and both brands match their result slots.',
-    branded_swap: "Both inputs are used once. The first slot requires 'x, but b carries 'y.",
-    branded_twice: "The second slot requires 'y, but a carries 'x. This also tries to use a twice.",
-  };
-  const $ = (s) => root.querySelector(s);
-  const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  let mode = 'linear', expr = 'swap', reversed = false, current;
-  $('#pair-rev') && ($('#pair-rev').textContent = 'main ' + revision);
-  root.querySelector('.x-return').hidden = false;
-  root.querySelector('.x-copy').hidden = false;
-  function show() {
-    current = reversed ? 'reversed' : mode + '_' + expr;
-    const bad = Boolean(errors[current]);
-    const lines = programs[current].trimEnd().split('\n');
-    const arrow = lines.findIndex((l) => l.trim().startsWith('->'));
-    const mark = reversed ? arrow : lines.length - 2;
-    $('#pair-program').innerHTML = lines.map((l, i) => {
-      const h = esc(l).replace(/\b(forall|struct|fn|u32)\b/g, '<b>$1</b>').replace(/'[kxy]/g, '<i>$&</i>');
-      return '<span class="' + (i === mark ? (bad ? 'error' : 'focus') : '') + '">' + h + '</span>';
+  const root = document.getElementById('cap');
+  if (!root || !window.CAP) return;
+  const { cases, revision } = window.CAP;
+  const code = document.getElementById('cap-program');
+  const result = document.getElementById('cap-result');
+  const buttons = [...root.querySelectorAll('[data-case]')];
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rev = document.getElementById('cap-rev');
+  if (rev && revision) rev.textContent = revision;
+  const show = (id) => {
+    const c = cases.find((x) => x.id === id);
+    if (!c) return;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.case === id)));
+    code.innerHTML = c.program.replace(/\n$/, '').split('\n').map((l, i) => {
+      const cls = i + 1 === c.line ? (c.accepted ? ' class="focus"' : ' class="error"') : '';
+      return '<span' + cls + '><i>' + (i + 1) + '</i>' + esc(l) + '</span>';
     }).join('');
-    const result = $('#pair-result');
-    result.classList.toggle('bad', bad);
-    result.querySelector('.x-status').textContent = bad ? '× Rejected' : '✓ Accepted';
-    result.querySelector('.x-explain').textContent = explanations[current];
-    const change = $('.x-change');
-    change.hidden = !(mode === 'branded' && expr === 'swap');
-    change.textContent = reversed ? 'Restore the original result type ↩' : 'Reverse the brands in the result type →';
-    const diag = $('.x-diag');
-    diag.hidden = !bad;
-    $('#pair-error').textContent = errors[current] || '';
-    root.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.case === mode)));
-    root.querySelectorAll('[data-return]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.return === expr)));
-    $('.x-copy').textContent = 'Copy';
-  }
-  root.querySelectorAll('[data-case]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.case; reversed = false; show(); }));
-  root.querySelectorAll('[data-return]').forEach((b) => b.addEventListener('click', () => { expr = b.dataset.return; reversed = false; show(); }));
-  $('.x-change').addEventListener('click', () => {
-    if (mode !== 'branded' || expr !== 'swap') return;
-    reversed = !reversed; show();
-  });
-  $('.x-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(programs[current]); $('.x-copy').textContent = 'Copied'; }
-    catch { $('.x-copy').textContent = 'Select text'; }
-  });
-  show();
+    result.className = 'c-result' + (c.accepted ? '' : ' bad');
+    result.innerHTML = c.accepted
+      ? '<span class="c-status">✓ Accepted</span> <span class="c-explain">' + esc(c.why) + '</span>'
+      : '<span class="c-status">✗ Rejected</span> <span class="c-explain">' + esc(c.why) + '</span><code class="c-msg">' + esc(c.message) + '</code>';
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.case)));
+  show('read');
 })();
-
-/* The chapter list is open on large screens and folded away on small ones, so the article comes first. */
-document.querySelectorAll('.chapters').forEach((d) => {
-  const small = matchMedia('(max-width: 62rem)');
-  const fit = () => { d.open = !small.matches; };
-  fit();
-  small.addEventListener('change', fit);
-});

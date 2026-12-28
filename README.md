@@ -42,10 +42,10 @@ code, both under the SIL Open Font License. The files are served from
   output or error a page quotes is what the compiler prints. The Pages workflow
   runs it. `<!-- kursal-prelude ... -->` and `<!-- kursal-skip -->` steer it; see
   its docstring.
-- `scripts/pair_cases.py` runs `kursal lower` on the home page's swap
-  experiment and writes `src/assets/pair.js`, so the page shows what the
-  compiler said, with its revision. It fails if a verdict is not the expected
-  one.
+- `scripts/cap_cases.py` runs `kursal lower` on each caller program of the home
+  page's capability demo and writes `src/assets/cap.js`, so the page shows what
+  the compiler said, with its revision. It fails if a verdict, or the line the
+  error points at, is not the expected one.
 
 The guide and the Book target kursal `main`. `checkedRevision` in
 `src/_data/site.toml` names the revision their examples were last checked at

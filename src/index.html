@@ -1,118 +1,116 @@
 +++
 layout = "base.html"
 permalink = "/"
-description = "kursal is an experimental systems language that compiles to C. How little does it need to know to make memory safety possible? Two ideas, linearity and branding, let libraries express ownership, sharing and synchronization in ordinary types."
+description = "kursal is an experimental systems language that compiles to C. Its compiler has no notion of capabilities, readers or writers. Linear types and branding, held together by encapsulation, are enough for libraries to define those protocols."
 +++
 <div class="home x-home">
 
 <section class="x-hero shell">
-  <div class="x-intro">
-    <p class="x-label">Experimental systems language</p>
-    <h1>Less is more.</h1>
-    <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
-    <p class="x-lede"><strong>kursal</strong> is built around two ideas, <strong>linearity</strong> and <strong>branding</strong>. Together they let you express rules for ownership, sharing and synchronization in ordinary types and functions, without lifetime annotations or lifetime inference.</p>
-    <p class="x-guarantee">Memory safety here is something libraries build from these rules. <code>unsafe</code> code, and the C beneath it, rest on contracts that are stated and not checked.</p>
-  </div>
-  <div class="x-go">
-    <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
-    <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux and macOS · Breaking changes expected</p>
-  </div>
+  <p class="x-label">Experimental systems language</p>
+  <h1>Less is more.</h1>
+  <p class="x-lede">The compiler has no notion of capabilities, readers or writers. <strong>Linear types</strong> and <strong>branding</strong> are the only primitives, and <strong>encapsulation</strong> holds them together. Ownership, sharing and synchronization are libraries, and the compiler enforces whatever protocol a library writes.</p>
+  <p class="x-for">For people who like to see how far a few ideas go. No lifetime annotations, no lifetime inference.</p>
+  <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
+  <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux and macOS · Breaking changes expected</p>
+</section>
 
-  <div class="x-demo" id="pair">
-    <div class="x-question"><strong>Can you swap the two inputs?</strong><small>example.kur</small></div>
-    <div class="x-panel">
-      <div class="x-bar">
-        <div class="x-choices" role="group" aria-label="Type declaration">
-          <button type="button" data-case="plain" aria-pressed="false">Copyable</button>
-          <button type="button" data-case="linear" aria-pressed="true">Linear</button>
-          <button type="button" data-case="branded" aria-pressed="false">Linear + branded</button>
-        </div>
-        <button type="button" class="x-copy" title="Copy program" hidden>Copy</button>
-      </div>
-      <pre aria-label="example.kur"><code id="pair-program">struct Item! { id: u32 }
+<section id="try" class="c-demo shell">
+  <h2>Try to break a capability</h2>
+  <p class="c-intro">This is the library: a token <code>Tag!</code> for authority over a domain <code>'k</code>, held at one node <code>'p</code> of a tree of readers. The writer is the root. It is ordinary kursal in the standard library's <a href="https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur"><code>core::cap</code></a>, shortened here. Pick something a caller might try.</p>
+  <div class="c-grid">
+    <div class="c-lib">
+      <p class="c-cap">The library <small>core::cap, excerpt</small></p>
+<pre class="c-code"><code>forall 'k, 'p.
+struct Tag! {
+    marker: Brand['k],
+    node: Brand['p],
+}
 
-fn pair(a: Item!, b: Item!)
-    -&gt; (Item!, Item!) {
-    (b, a)
+forall 'k.
+type Exclusive! = Tag!['k, 'k];
+
+forall 'k, 'p.
+exposed impl Tag!['k, 'p] {
+    fn split(self) -&gt; exists 'a, 'b.
+        (Tag!['k, 'a], Tag!['k, 'b],
+         Split!['k, 'p, 'a, 'b]) {
+        let { marker, node: parent } = self;
+        let exists 'a. left: Brand['a] = fresh();
+        let exists 'b. right: Brand['b] = fresh();
+        pack 'a, 'b.
+            (Tag!.{ marker, node: left },
+             Tag!.{ marker, node: right },
+             Split!.{ marker, parent, left, right })
+    }
 }</code></pre>
-      <div class="x-return" role="group" aria-label="Choose a return expression" hidden>
-        <span>Return</span>
-        <button type="button" data-return="keep" aria-pressed="false">(a, b)</button>
-        <button type="button" data-return="swap" aria-pressed="true">(b, a)</button>
-        <button type="button" data-return="twice" aria-pressed="false">(a, a)</button>
-      </div>
-      <div class="x-result" id="pair-result" aria-live="polite" aria-atomic="true"><span class="x-status">✓ Accepted</span> <span class="x-explain">Both inputs are consumed once. Their types allow either order.</span></div>
-      <button class="x-change" type="button" hidden>Reverse the brands in the result type →</button>
-      <details class="x-diag" hidden><summary>Compiler diagnostic</summary><code id="pair-error"></code></details>
+      <ul class="c-parts">
+        <li><strong>Linear.</strong> <code>Tag!</code> is used once, so <code>split</code> consumes the writer.</li>
+        <li><strong>Branded.</strong> A writer is <code>Tag!['k, 'k]</code>. Each reader's <code>'p</code> is minted fresh by <code>split</code>.</li>
+        <li><strong>Encapsulated.</strong> Outside <code>core</code> nobody can build or open a <code>Tag!</code>.</li>
+      </ul>
     </div>
-    <details class="x-table">
-      <summary>All the combinations</summary>
-      <div class="x-scroll"><table>
-        <thead><tr><th>Declaration</th><th><code>(a, b)</code></th><th><code>(b, a)</code></th><th><code>(a, a)</code></th></tr></thead>
-        <tbody>
-          <tr><th>Copyable</th><td>Accepted</td><td>Accepted</td><td>Accepted</td></tr>
-          <tr><th>Linear</th><td>Accepted</td><td>Accepted</td><td>Rejected</td></tr>
-          <tr><th>Linear + branded, result <code>(Item!['x], Item!['y])</code></th><td>Accepted</td><td>Rejected</td><td>Rejected</td></tr>
-          <tr><th>Linear + branded, result <code>(Item!['y], Item!['x])</code></th><td>Rejected</td><td>Accepted</td><td>Rejected</td></tr>
-        </tbody>
-      </table></div>
-      <p>With the result <code>(Item!['y], Item!['x])</code>, the swap passes: <code>forall 'k. struct Item! { id: u32 }</code>, <code>forall 'x, 'y. fn pair(a: Item!['x], b: Item!['y]) -&gt; (Item!['y], Item!['x])</code>, body <code>(b, a)</code>.</p>
-    </details>
-    <p class="x-meta">Every verdict here was produced by <code>kursal lower</code>, at <span id="pair-rev">main</span>. <a href="#why">Why it matters ↓</a></p>
+    <div class="c-try" id="cap" aria-label="Capability demo">
+      <p class="c-cap">A caller <small>of std::arena, which gates every access by a capability</small></p>
+      <div class="c-choices" role="group" aria-label="What the caller tries">
+        <button type="button" data-case="read" aria-pressed="true">Read through both readers</button>
+        <button type="button" data-case="write" aria-pressed="false">Write through a reader</button>
+        <button type="button" data-case="spare" aria-pressed="false">Write after splitting</button>
+        <button type="button" data-case="dispose" aria-pressed="false">Dispose while readers are out</button>
+        <button type="button" data-case="other" aria-pressed="false">Read with another arena's capability</button>
+        <button type="button" data-case="forge" aria-pressed="false">Forge a capability</button>
+      </div>
+      <div class="c-panel">
+        <pre aria-label="caller.kur"><code id="cap-program">use std::arena::Arena!;
+
+fn caller() -&gt; u32 {
+    var exists 'k. (tag, arena) = Arena!::new();
+    let a = arena.@alloc(@tag, 10u32);
+    let exists 'l, 'r. (left, right, split) = tag.split();
+    let sum = a.copy(&amp;left) + a.copy(&amp;right);
+    let tag = split.discharge((left, right));
+    arena.dispose(tag);
+    sum
+}</code></pre>
+        <div class="c-result" id="cap-result" aria-live="polite" aria-atomic="true"><span class="c-status">✓ Accepted</span> <span class="c-explain">Both readers read at once. The writer comes back only when the split is joined.</span></div>
+      </div>
+      <p class="c-meta">Every verdict here was produced by <code>kursal lower</code>, at main <span id="cap-rev">main</span>. <a href="/guide/readers/">Build this step by step →</a></p>
+    </div>
   </div>
+  <p class="c-after">The compiler never heard of readers or writers. It checked a linear value, two brands and a hidden shape, and the protocol followed.</p>
 </section>
 
-<section id="why" class="x-section shell">
-  <div><p class="x-counter">1</p><h2>Two simple ideas</h2></div>
-  <div class="x-body">
-    <p><strong>Linearity</strong> asks where each input went. <strong>Branding</strong> asks which input types fit each result position. Try <strong>Linear</strong> with <code>(b, a)</code>: the function returns each input once, and it passes. Now choose <strong>Linear + branded</strong>. The same expression fails, because the first slot promises a value branded <code>'x</code> and <code>b</code> carries <code>'y</code>.</p>
-    <p>Change the result type to <code>(Item!['y], Item!['x])</code> and the swap works. You chose the rule by writing the signature. A brand names a domain, not a duration: you can reuse the name across signatures to connect values that belong together, and the compiler matches brands by equality. It says nothing about the numbers in the <code>id</code> fields.</p>
-    <p><a href="/book/linear/">Linear types →</a> <a href="/book/brands/">Brands and existentials →</a></p>
+<section class="x-section shell">
+  <div><p class="x-counter">1</p><h2>More protocols from the same parts</h2></div>
+  <div class="x-body x-projects">
+    <a href="/guide/graph/"><strong>A cyclic graph</strong><span>Many edges point at one node. Changing a node asks for the graph's exclusive capability, and the node and capability must share a brand.</span><i>→</i></a>
+    <a href="https://github.com/kursionlabs/kable/blob/main/lib/sync/lib.kur"><strong>Kable's locks</strong><span>A lock hands the task the capability it needs to change shared state, and no other way to reach it.</span><i>↗</i></a>
+    <a href="https://github.com/kursionlabs/kable/blob/main/lib/runtime/lib.kur"><strong>Kable's scopes</strong><span>A job cannot be dropped, so every job is collected before its scope closes, and a job belongs to the scope that collects it.</span><i>↗</i></a>
+    <a href="/guide/resource/"><strong>Your own resource</strong><span>Wrap a heap counter once behind a module, and every safe caller is correct.</span><i>→</i></a>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">2</p><h2>How far can they take us?</h2></div>
+  <div><p class="x-counter">2</p><h2>What's the catch?</h2></div>
   <div class="x-body">
-    <p>Ask the same two questions of each example: what must be accounted for, and what must match.</p>
-    <div class="x-scroll"><table class="x-compare">
-      <thead><tr><th>The programmer wants to</th><th>What must be accounted for</th><th>What must match</th></tr></thead>
-      <tbody>
-        <tr><td>Update a cyclic graph</td><td>The exclusive capability for mutation</td><td>The capability and the node belong to the same graph domain</td></tr>
-        <tr><td>Collect a task in Kable</td><td>Collecting a job consumes its handle</td><td>The job belongs to the collecting scope</td></tr>
-      </tbody>
-    </table></div>
-    <p>In the graph, many edges can point to one node, and the API asks for a matching capability to change it. The programmer chose how many nodes share a brand. In <a href="https://github.com/kursionlabs/kable/blob/main/lib/runtime/lib.kur">Kable</a> the same idea relates jobs to a scope: a job cannot be dropped, so every job is collected before its scope closes. Neither example needs a language rule specific to graphs or schedulers.</p>
-    <p><a href="/guide/graph/">Walk a cyclic graph →</a> <a href="/guide/resource/">Split a counter between readers →</a></p>
+    <p>The rules are small and the signatures are not. Spelling out brands and capabilities is more to write than a borrow, and the author decides when a guarantee is worth stating. <code>@</code> lends a variable for one call and a lend can't be stored or returned, so structures that point at each other go through arenas and brands.</p>
+    <p>The checker cannot tell you that a patch is right. It enforces the protocols a library wrote. <code>unsafe</code> code and the C beneath it rest on contracts that are stated and not checked, and protocols still need careful design. kursal has no 1.0 and breaking changes are expected; the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> says what works today.</p>
+    <p><a href="/why/">The case for it, what you give up, and how it compares →</a></p>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">3</p><h2>What can you check from one function?</h2></div>
-  <div class="x-body">
-    <p>To review a function's use of a linear value, follow it through the body and read the signatures it calls. You can check each returning path without opening the callees. That works whether a person or a coding agent wrote the change: if an early return leaves a value outstanding, the checker says which.</p>
-    <p>It cannot tell you that a patch is right. Swap the order of two unbranded results and the compiler accepts it. Only the reviewer knows whether the order matters to the application.</p>
-    <p>The compiler lowers the program, places included, to KURS, a small core language, and checks it again there before generating C. One check reads across function bodies: specialization of mutually recursive generic functions must terminate. Checking resource use, trusting unsafe implementations and verifying behaviour are three different things.</p>
-    <p><a href="/book/checking/">Local checks and their limits →</a> <a href="/compiler/">The compiler →</a></p>
-  </div>
-</section>
-
-<section class="x-section shell">
-  <div><p class="x-counter">4</p><h2>Does it scale?</h2></div>
+  <div><p class="x-counter">3</p><h2>Is it real?</h2></div>
   <div class="x-body x-projects">
     <a href="/compiler/"><strong>The compiler</strong><span>Written in kursal. It builds itself, and two successive bootstrap stages emit byte-identical C.</span><i>→</i></a>
-    <a href="https://github.com/kursionlabs/kable/blob/main/lib/sync/lib.kur"><strong>Kable</strong><span>An async framework. A lock hands the task the capability it needs to change shared state.</span><i>↗</i></a>
+    <a href="https://github.com/kursionlabs/kable"><strong>Kable</strong><span>An async framework built on the same capabilities.</span><i>↗</i></a>
     <a href="https://github.com/kursionlabs/krayon"><strong>Krayon</strong><span>The static site generator that builds this website.</span><i>↗</i></a>
   </div>
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">5</p><h2>What's the catch?</h2></div>
+  <div><p class="x-counter">4</p><h2>Try it</h2></div>
   <div class="x-body">
-    <p>Go back to the pair. The brand-free signature is short, and it lets the swap through. The one that spells out both brands twice rejects it. The extra information is what lets the compiler reject the swap, and the author has to decide when that guarantee is worth spelling out. A language with fewer special cases can still ask for longer signatures.</p>
-    <p>Places make everyday mutation convenient: <code>@</code> lends a variable for one call, and a lend can't be stored or returned. They are designed as ergonomics over passing values. In the reference compiler's tests, every place program the checker accepts translates to a value-only program the checker also accepts, across the library, the examples and the compiler itself. That is evidence for the design, not a proof.</p>
-    <p>Protocols still need careful design, and <code>unsafe</code> implementations still need review. kursal has no 1.0 and breaking changes are expected; the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> says what works today.</p>
-    <p>To try it: build from source, save any variation above as <code>example.kur</code> and run <code>bin/kursal lower example.kur</code> (these are functions without an entry point). For a first executable on the release, start with Hello World.</p>
+    <p>Build from source, save a caller as <code>example.kur</code> and run <code>bin/kursal lower example.kur</code>. For a first executable on the release, start with Hello World.</p>
     <p class="x-actions"><a class="h-button" href="/start/#build-from-source">Build the development version →</a><a class="h-button" href="/start/">Install a release →</a></p>
     <p class="x-fine">Needs Linux or macOS, <code>uv</code> (the first bootstrap stage runs the Python reference compiler), and clang or <code>$KURSAL_CC</code>. Release tarballs are on the <a href="https://github.com/kursionlabs/kursal/releases">releases page</a>; the <a href="https://github.com/kursionlabs/kursal/blob/main/CHANGELOG.md">changelog</a> lists what changed.</p>
   </div>
@@ -126,4 +124,4 @@ fn pair(a: Item!, b: Item!)
 {% endif %}{% endfor %}
 
 </div>
-<script src="/assets/pair.js"></script>
+<script src="/assets/cap.js"></script>
