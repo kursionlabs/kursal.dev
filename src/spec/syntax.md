@@ -10,7 +10,7 @@ The productions themselves are in the [grammar summary](/book/grammar/). This pa
 
 ## The parser
 
-The grammar is LL(1): the current token alone decides every choice, and the parser never backtracks. Where two forms share a beginning, the grammar is left-factored and the choice is made by the token after the shared part. `(` begins unit, grouping and tuples; the token after it decides which.
+The grammar is LL(1): the current token alone decides every choice, and the parser never backtracks. Where two forms share a beginning, the grammar is left-factored and the choice is made by the token after the shared part. `(` begins unit, grouping and tuples; the token after it decides which. Parentheses only group, in expressions and in patterns: `let (x) = e;` is `let x = e;`.
 
 A struct literal is `P.{ fields }` and a construction is `P.(args)`; `.{` and `.(` are single tokens. Because a struct literal never begins with a bare `{`, the `{` after `if x` or `match x` always opens a block. A construction is told from a call by its token, not by what `P` names.
 
@@ -25,6 +25,14 @@ A file is a sequence of items, each with any attributes before it. An item is a 
 - **`exposed`** before a struct, tuple or enum makes its shape (its fields or variants: construction, field access, patterns) visible to every module; `exposed(path)` makes it visible to that module and those below it. Without it only the declaring module sees the shape, and elsewhere it is an error, `the shape of X is not exposed here`. `exposed` also goes on impls (see [Traits](/spec/)). A type given to the C type header must be exposed, as a consequence.
 - **`extern`** declares a C function, and the only ABI is `"C"`.
 
+## Lists and commas
+
+Every comma-separated list accepts an optional trailing comma, and only right before its closing token. That covers parameters, arguments, tuple elements, struct fields and variants, attribute arguments, positioned brands, and the parameters and premises of a `forall`. A comma anywhere else, or a second one, is a syntax error.
+
+## Patterns and binders
+
+A variant without a payload is matched by its name alone: `A`. Writing `A()` in a case is a syntax error. `_` is accepted wherever a value binder is: a function or closure parameter, a `for` or `foreach` binder, and a `let`. It binds nothing. Binding a linear (non-Copy) value to `_` is an error, because the value would be dropped unused; take it by name and consume it.
+
 ## Statements and blocks
 
 A block is `{ statement* expr? }`. A bare expression last in a block is the block's value. A block-like statement (`if`, `match`, `while`, `for`, `foreach`, a block) needs no `;`, and without one right before `}` it is the tail, except `while` and `for`. A `return`, `break` or `continue` at the end of a block ends with `;`.
@@ -33,7 +41,7 @@ A `let` or `var` binds a pattern. An assignment's left side is a place, a name o
 
 ## Lending in syntax
 
-`&` lends a place shared and `@` lends it exclusively. Each is written in only two positions: as a call argument (`f(&x)`, `f(@x)`) or as a `match` scrutinee (`match &x`, `match @x`). A method's receiver is lent on the dot: `x.&peek()`, `x.@tick()`. Everything else that looks like a lend is an error, with a message that names the form that is allowed. `&mut` is not syntax.
+`&` lends a place shared and `@` lends it exclusively. Each is written in only two positions: as a call argument (`f(&x)`, `f(@x)`) or as a `match` scrutinee (`match &x`, `match @x`). A method's receiver is lent on the dot: `x.&peek()`, `x.@tick()`. `&` also lends a temporary, shared only: `&f(x)` and `&x.m()` lend the result of the call for the duration of the enclosing call. `@` of a temporary is an error. Everything else that looks like a lend is an error, with a message that names the form that is allowed. `&mut` is not syntax.
 
 ## Expressions
 

@@ -47,8 +47,9 @@ FSTRING   = 'f"' { char | escape | "{{" | "}}" | "{" expr "}" } '"' ;
 
 - `_` separates digits in an integer, and may follow a radix prefix (`0x_ff`). A prefix with only underscores is an error, `integer literal has no digits`, and a value past 64 bits is `integer literal out of range`, reported by the parser before any typing.
 - A floating-point literal has digits on both sides of its point.
+- A numeric literal ends at a word boundary: a name may not continue it. `123abc`, `0x1g`, `1u32as` and `p.0a` are errors ("a literal ends where a name may not continue it"), so a literal is never read as a number followed by a name.
 - The escapes are `\n`, `\t`, `\r`, `\0`, `\\`, `\'`, `\"` and `\xHH`.
-- A literal that does not fit its type is an error, not a wrap: `let x: u8 = 300;` is `literal 300 does not fit u8`, and a float that would round to infinity is an error too (`literal 1e39 does not fit f32`). A negated literal is checked with its sign, so `-128i8` is accepted. This concerns literals only; arithmetic on integers wraps at run time (see Expressions).
+- A literal that does not fit its type is an error, not a wrap: `let x: u8 = 300;` is `literal 300 does not fit u8`, and a float that would round to infinity is an error too (`literal 1e39 does not fit f32`). A negated literal is checked with its sign, so `-128i8` is accepted. A minus belongs only to a numeric literal: a minus before a byte literal is a syntax error. Negating a float is IEEE negation, a sign flip that includes NaN, not multiplication by -1. This concerns literals only; arithmetic on integers wraps at run time (see Expressions).
 - An f-string `{x}` part is evaluated when the f-string, which is a closure, is called.
 - `#[` is one token and starts an attribute. Only `#[inline(never)]` and `#[inline(always)]` exist, and only before a function with a body.
 - `.N` after an expression is a tuple index token, and one tuple index never follows another directly: write `(p.0).1`.
