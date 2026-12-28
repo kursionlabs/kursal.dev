@@ -6,18 +6,22 @@ description = "kursal is an experimental systems language that compiles to C. It
 <div class="home x-home">
 
 <section class="x-hero shell">
-  <p class="x-label">Experimental systems language</p>
-  <h1>Less is more.</h1>
-  <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
-  <p class="x-lede"><strong>kursal</strong> explores that question with <strong>linearity</strong> and <strong>branding</strong>. Together with <strong>encapsulation</strong>, they let you express ownership, sharing and synchronization in ordinary types and functions.</p>
-  <p class="x-lede">The compiler knows nothing about the reader-writer protocol below. A library defines it, and the type checker enforces it. No lifetime annotations. No lifetime inference.</p>
-  <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
-  <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux and macOS · Breaking changes expected</p>
+  <div class="x-hero-head">
+    <p class="x-label">Experimental systems language</p>
+    <h1>Less is more.</h1>
+    <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
+  </div>
+  <div class="x-hero-copy">
+    <p class="x-lede"><strong>kursal</strong> explores that question with <strong>linearity</strong> and <strong>branding</strong>. Together with <strong>encapsulation</strong>, they let you express ownership, sharing and synchronization in ordinary types and functions.</p>
+    <p class="x-lede">The compiler knows nothing about the reader-writer protocol below. A library defines it, and the type checker enforces it. No lifetime annotations. No lifetime inference.</p>
+    <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
+    <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux and macOS · Breaking changes expected</p>
+  </div>
 </section>
 
 <section id="try" class="c-demo shell">
-  <h2>Try to break a capability</h2>
-  <p class="c-intro">The library is ordinary kursal in the standard library's <a href="https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur"><code>core::cap</code></a>: a token <code>Tag!</code> for authority over a domain <code>'k</code>, held at one node <code>'p</code> of a tree of readers, with the writer at the root. Pick something a caller might try.</p>
+  <div class="c-top"><h2>Try to break a capability</h2>
+  <p class="c-intro">The library is ordinary kursal in the standard library's <a href="https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur"><code>core::cap</code></a>: a token <code>Tag!</code> for authority over a domain <code>'k</code>, held at one node <code>'p</code> of a tree of readers, with the writer at the root. Pick something a caller might try.</p></div>
   <div class="c-grid">
     <details class="c-lib" open>
       <summary class="c-cap">How the library works <small>core::cap, excerpt</small></summary>
@@ -45,11 +49,6 @@ instance Read[Tag!['k, 'p] -&gt; 'k] { ... }
 // Only the root may write: its node brand is 'k itself.
 forall 'k.
 instance Mutate[Tag!['k, 'k] -&gt; (), 'k] { ... }</code></pre>
-      <ul class="c-parts">
-        <li><strong>Linear.</strong> <code>Tag!</code> is used once, so <code>split</code> consumes the writer.</li>
-        <li><strong>Branded.</strong> A reader's <code>'p</code> is fresh, so it never equals <code>'k</code> and <code>Mutate</code> has no instance for it.</li>
-        <li><strong>Encapsulated.</strong> Outside <code>core</code> nobody can build or open a <code>Tag!</code>.</li>
-      </ul>
     </details>
     <div class="c-try" id="cap" aria-label="Capability demo">
       <div class="c-head"><p class="c-cap">A caller <small>of std::arena, which gates every access by a capability</small></p><button type="button" class="c-copy" title="Copy program" hidden>Copy</button></div>
@@ -80,11 +79,16 @@ fn caller() -&gt; u32 {
       <p class="c-meta">Every verdict here was produced by <code>kursal lower</code>, at main <span id="cap-rev">main</span>. <a href="/guide/readers/">Build this step by step →</a></p>
     </div>
   </div>
+  <ul class="c-parts">
+    <li><strong>Linear.</strong> <code>Tag!</code> is used once, so <code>split</code> consumes the writer.</li>
+    <li><strong>Branded.</strong> A reader's <code>'p</code> is fresh, so it never equals <code>'k</code>, and <code>Mutate</code> has no instance for it.</li>
+    <li><strong>Encapsulated.</strong> Outside <code>core</code> nobody can build or open a <code>Tag!</code>.</li>
+  </ul>
   <p class="c-after">The compiler never heard of readers or writers. It checked a linear value, two brands and a hidden shape, and the protocol followed.</p>
 </section>
 
-<section class="x-section shell">
-  <div><p class="x-counter">1</p><h2>More protocols from the same parts</h2></div>
+<section class="x-section x-wide shell">
+  <div><h2>More protocols from the same parts</h2></div>
   <div class="x-body x-projects">
     <a href="/guide/graph/"><strong>A cyclic graph</strong><span>Many edges point at one node. Changing a node asks for the graph's exclusive capability, and the node and capability must share a brand.</span><i>→</i></a>
     <a href="https://github.com/kursionlabs/kable/blob/main/lib/sync/lib.kur"><strong>Kable's locks</strong><span>A lock hands the task the capability it needs to change shared state, and no other way to reach it.</span><i>↗</i></a>
@@ -94,7 +98,7 @@ fn caller() -&gt; u32 {
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">2</p><h2>What's the catch?</h2></div>
+  <div><h2>What's the catch?</h2></div>
   <div class="x-body">
     <p>The rules are small and the signatures are not. Spelling out brands and capabilities is more to write than a borrow, and the author decides when a guarantee is worth stating. <code>@</code> lends a variable for one call and a lend can't be stored or returned, so structures that point at each other go through arenas and brands.</p>
     <p>The checker cannot tell you that a patch is right. It enforces the protocols a library wrote. <code>unsafe</code> code and the C beneath it rest on contracts that are stated and not checked, and protocols still need careful design. kursal has no 1.0 and breaking changes are expected; the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> says what works today.</p>
@@ -102,8 +106,8 @@ fn caller() -&gt; u32 {
   </div>
 </section>
 
-<section class="x-section shell">
-  <div><p class="x-counter">3</p><h2>Is it real?</h2></div>
+<section class="x-section x-wide shell">
+  <div><h2>Is it real?</h2></div>
   <div class="x-body x-projects">
     <a href="/compiler/"><strong>The compiler</strong><span>Written in kursal. It builds itself, and two successive bootstrap stages emit byte-identical C.</span><i>→</i></a>
     <a href="https://github.com/kursionlabs/kable"><strong>Kable</strong><span>An async framework built on the same capabilities.</span><i>↗</i></a>
@@ -112,7 +116,7 @@ fn caller() -&gt; u32 {
 </section>
 
 <section class="x-section shell">
-  <div><p class="x-counter">4</p><h2>Try it</h2></div>
+  <div><h2>Try it</h2></div>
   <div class="x-body">
     <p>Build from source, save a caller as <code>example.kur</code> and run <code>bin/kursal lower example.kur</code>. For a first executable on the release, start with Hello World.</p>
     <p class="x-actions"><a class="h-button" href="/start/#build-from-source">Build the development version →</a><a class="h-button" href="/start/">Install a release →</a></p>

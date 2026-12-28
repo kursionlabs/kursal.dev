@@ -324,8 +324,11 @@ h3 + p, h2 + p { margin-top: 0; }
 .x-projects strong { font-weight: 700; }
 
 /* Home: the capability demo */
-.x-home .x-hero { display: block; padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem; }
-.x-home .x-hero .x-lede { max-width: 44rem; }
+.x-home .x-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4rem; align-items: start; padding-block: clamp(2.5rem, 6vw, 4.5rem) 3rem; }
+.x-hero-head h1 { margin-bottom: 1rem; }
+.x-hero-copy .x-lede { max-width: 40rem; }
+.x-hero-copy .x-lede:first-child { font-size: 1.3rem; }
+.x-hero-head .x-question-line { font-size: 1.05rem; }
 .x-question-line { margin: 0 0 1.25rem; font: 600 1.15rem/1.4 var(--sans); max-width: 40rem; }
 .c-demo { padding-block: 2rem 3rem; border-top: 1px solid var(--rule); }
 .c-demo h2 { margin: 0 0 .75rem; font: 700 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--sans); letter-spacing: -.02em; }
@@ -364,3 +367,16 @@ h3 + p, h2 + p { margin-top: 0; }
 .c-lib summary::before { content: "▸ "; color: var(--slate); }
 .c-lib[open] summary::before { content: "▾ "; }
 @media (max-width: 62rem) { .c-try { order: -1; } .c-panel pre { font-size: .78rem; } }
+.c-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4rem; align-items: start; margin-bottom: 2rem; }
+.c-top h2 { margin: 0; }
+.c-top .c-intro { margin: 0; max-width: 40rem; }
+.c-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 1.75rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--rule); list-style: none; font: .95rem/1.55 var(--sans); }
+.c-parts li { margin: 0; }
+.c-after { margin: 1.5rem 0 0; max-width: 46rem; }
+.x-wide { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.x-wide .x-projects { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.x-wide .x-projects a { align-content: start; }
+@media (max-width: 62rem) {
+  .x-home .x-hero, .c-top { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .c-parts { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}
