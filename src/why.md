@@ -134,7 +134,7 @@ The test is about locality, not simplicity. Whether a line is legal can depend o
 
 kursal makes trades, and some are real costs.
 
-- **Lends can't be stored.** A lend lasts one call. It can't sit in a struct, be returned, or be captured, except by a closure that is itself lent to the call. Structures whose parts point at each other go through arenas and brands, which asks more of you than a pointer does.
+- **Lends can't be stored.** A lend lasts one call. It can't sit in a struct, be returned, or be captured, except by a closure that is itself lent to the call. Structures whose parts point at each other go through branded references, which asks more of you than a pointer does.
 - **More ceremony.** `!` in type names, `exists` to open a brand, `var` on whatever you lend exclusively, explicit capabilities. It is visible on purpose, and it is more to write.
 - **Contracts aren't checked.** `unsafe` marks where a human must be sure. Nothing verifies that the promise is kept. In safe code the checker guarantees that every linear value is used exactly once on every path that returns, that a lend ends with the call or match arm it was made for, and that the signatures a library writes, including a capability required for shared mutable access, are enforced at every call; the `unsafe` layer underneath, and the C beneath that, rest on contracts the library states.
 - **It's young.** Linux and macOS only, no package manager, no 1.0, and breaking changes ahead. The [repository](https://github.com/kursionlabs/kursal) tracks what is supported today.

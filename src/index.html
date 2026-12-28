@@ -100,7 +100,7 @@ fn caller() -&gt; u32 {
 <section class="x-section shell">
   <div><h2>What's the catch?</h2></div>
   <div class="x-body">
-    <p>The rules are small and the signatures are not. Spelling out brands and capabilities is more to write than a borrow, and the author decides when a guarantee is worth stating. <code>@</code> lends a variable for one call and a lend can't be stored or returned, so structures that point at each other go through arenas and brands.</p>
+    <p>The rules are small and the signatures are not. Spelling out brands and capabilities is more to write than a borrow, and the author decides when a guarantee is worth stating. <code>@</code> lends a variable for one call and a lend can't be stored or returned, so structures that point at each other go through branded references.</p>
     <p>The checker cannot tell you that a patch is right. It enforces the protocols a library wrote. <code>unsafe</code> code and the C beneath it rest on contracts that are stated and not checked, and protocols still need careful design. kursal has no 1.0 and breaking changes are expected; the <a href="https://github.com/kursionlabs/kursal/blob/main/STATUS.md">status page</a> says what works today.</p>
     <p><a href="/why/">The case for it, what you give up, and how it compares →</a></p>
   </div>
