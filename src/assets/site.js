@@ -77,6 +77,16 @@ document.querySelectorAll('[data-ledger]').forEach((ledger) => {
       ? '<span class="c-status">✓ Accepted</span> <span class="c-explain">' + esc(c.why) + '</span>'
       : '<span class="c-status">✗ Rejected</span> <span class="c-explain">' + esc(c.why) + '</span><code class="c-msg">' + esc(c.message) + '</code>';
   };
-  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.case)));
+  const copy = root.querySelector('.c-copy');
+  let current = cases[0];
+  const showCase = show;
+  buttons.forEach((b) => b.addEventListener('click', () => { current = cases.find((x) => x.id === b.dataset.case); showCase(b.dataset.case); }));
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', () => navigator.clipboard.writeText(current.program).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1200); }));
+  }
+  /* On a narrow screen the library is closed by default, so the experiment comes first. */
+  const lib = document.querySelector('.c-lib');
+  if (lib && window.matchMedia('(max-width: 62rem)').matches) lib.open = false;
   show('read');
 })();

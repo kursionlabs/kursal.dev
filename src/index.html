@@ -8,18 +8,19 @@ description = "kursal is an experimental systems language that compiles to C. It
 <section class="x-hero shell">
   <p class="x-label">Experimental systems language</p>
   <h1>Less is more.</h1>
-  <p class="x-lede">The compiler has no notion of capabilities, readers or writers. <strong>Linear types</strong> and <strong>branding</strong> are the only primitives, and <strong>encapsulation</strong> holds them together. Ownership, sharing and synchronization are libraries, and the compiler enforces whatever protocol a library writes.</p>
-  <p class="x-for">For people who like to see how far a few ideas go. No lifetime annotations, no lifetime inference.</p>
+  <p class="x-question-line">How little does a systems language need to know to make memory safety possible?</p>
+  <p class="x-lede"><strong>kursal</strong> explores that question with <strong>linearity</strong> and <strong>branding</strong>. Together with <strong>encapsulation</strong>, they let you express ownership, sharing and synchronization in ordinary types and functions.</p>
+  <p class="x-lede">The compiler knows nothing about the reader-writer protocol below. A library defines it, and the type checker enforces it. No lifetime annotations. No lifetime inference.</p>
   <p class="x-actions"><a class="h-button h-primary" href="/guide/">Start the guide →</a><a class="h-button" href="/start/#build-from-source">Build from source ↗</a></p>
   <p class="x-quiet">Compiles to C · Self-hosted · Open source · Linux and macOS · Breaking changes expected</p>
 </section>
 
 <section id="try" class="c-demo shell">
   <h2>Try to break a capability</h2>
-  <p class="c-intro">This is the library: a token <code>Tag!</code> for authority over a domain <code>'k</code>, held at one node <code>'p</code> of a tree of readers. The writer is the root. It is ordinary kursal in the standard library's <a href="https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur"><code>core::cap</code></a>, shortened here. Pick something a caller might try.</p>
+  <p class="c-intro">The library is ordinary kursal in the standard library's <a href="https://github.com/kursionlabs/kursal/blob/main/lib/core/cap.kur"><code>core::cap</code></a>: a token <code>Tag!</code> for authority over a domain <code>'k</code>, held at one node <code>'p</code> of a tree of readers, with the writer at the root. Pick something a caller might try.</p>
   <div class="c-grid">
-    <div class="c-lib">
-      <p class="c-cap">The library <small>core::cap, excerpt</small></p>
+    <details class="c-lib" open>
+      <summary class="c-cap">How the library works <small>core::cap, excerpt</small></summary>
 <pre class="c-code"><code>forall 'k, 'p.
 struct Tag! {
     marker: Brand['k],
@@ -29,33 +30,36 @@ struct Tag! {
 forall 'k.
 type Exclusive! = Tag!['k, 'k];
 
+// Two readers, each with a node brand minted fresh.
 forall 'k, 'p.
 exposed impl Tag!['k, 'p] {
     fn split(self) -&gt; exists 'a, 'b.
         (Tag!['k, 'a], Tag!['k, 'b],
-         Split!['k, 'p, 'a, 'b]) {
-        let { marker, node: parent } = self;
-        let exists 'a. left: Brand['a] = fresh();
-        let exists 'b. right: Brand['b] = fresh();
-        pack 'a, 'b.
-            (Tag!.{ marker, node: left },
-             Tag!.{ marker, node: right },
-             Split!.{ marker, parent, left, right })
-    }
-}</code></pre>
+         Split!['k, 'p, 'a, 'b]) { ... }
+}
+
+// Any node of the tree may read.
+forall 'k, 'p.
+instance Read[Tag!['k, 'p] -&gt; 'k] { ... }
+
+// Only the root may write: its node brand is 'k itself.
+forall 'k.
+instance Mutate[Tag!['k, 'k] -&gt; (), 'k] { ... }</code></pre>
       <ul class="c-parts">
         <li><strong>Linear.</strong> <code>Tag!</code> is used once, so <code>split</code> consumes the writer.</li>
-        <li><strong>Branded.</strong> A writer is <code>Tag!['k, 'k]</code>. Each reader's <code>'p</code> is minted fresh by <code>split</code>.</li>
+        <li><strong>Branded.</strong> A reader's <code>'p</code> is fresh, so it never equals <code>'k</code> and <code>Mutate</code> has no instance for it.</li>
         <li><strong>Encapsulated.</strong> Outside <code>core</code> nobody can build or open a <code>Tag!</code>.</li>
       </ul>
-    </div>
+    </details>
     <div class="c-try" id="cap" aria-label="Capability demo">
-      <p class="c-cap">A caller <small>of std::arena, which gates every access by a capability</small></p>
+      <div class="c-head"><p class="c-cap">A caller <small>of std::arena, which gates every access by a capability</small></p><button type="button" class="c-copy" title="Copy program" hidden>Copy</button></div>
       <div class="c-choices" role="group" aria-label="What the caller tries">
         <button type="button" data-case="read" aria-pressed="true">Read through both readers</button>
+        <button type="button" data-case="rejoin" aria-pressed="false">Write after joining the readers</button>
         <button type="button" data-case="write" aria-pressed="false">Write through a reader</button>
         <button type="button" data-case="spare" aria-pressed="false">Write after splitting</button>
         <button type="button" data-case="dispose" aria-pressed="false">Dispose while readers are out</button>
+        <button type="button" data-case="reverse" aria-pressed="false">Return the readers in reverse order</button>
         <button type="button" data-case="other" aria-pressed="false">Read with another arena's capability</button>
         <button type="button" data-case="forge" aria-pressed="false">Forge a capability</button>
       </div>
@@ -71,7 +75,7 @@ fn caller() -&gt; u32 {
     arena.dispose(tag);
     sum
 }</code></pre>
-        <div class="c-result" id="cap-result" aria-live="polite" aria-atomic="true"><span class="c-status">✓ Accepted</span> <span class="c-explain">Both readers read at once. The writer comes back only when the split is joined.</span></div>
+        <div class="c-result" id="cap-result" aria-live="polite" aria-atomic="true"><span class="c-status">✓ Accepted</span> <span class="c-explain">Both readers can read independently. The writer comes back only when the split is joined.</span></div>
       </div>
       <p class="c-meta">Every verdict here was produced by <code>kursal lower</code>, at main <span id="cap-rev">main</span>. <a href="/guide/readers/">Build this step by step →</a></p>
     </div>
@@ -85,7 +89,7 @@ fn caller() -&gt; u32 {
     <a href="/guide/graph/"><strong>A cyclic graph</strong><span>Many edges point at one node. Changing a node asks for the graph's exclusive capability, and the node and capability must share a brand.</span><i>→</i></a>
     <a href="https://github.com/kursionlabs/kable/blob/main/lib/sync/lib.kur"><strong>Kable's locks</strong><span>A lock hands the task the capability it needs to change shared state, and no other way to reach it.</span><i>↗</i></a>
     <a href="https://github.com/kursionlabs/kable/blob/main/lib/runtime/lib.kur"><strong>Kable's scopes</strong><span>A job cannot be dropped, so every job is collected before its scope closes, and a job belongs to the scope that collects it.</span><i>↗</i></a>
-    <a href="/guide/resource/"><strong>Your own resource</strong><span>Wrap a heap counter once behind a module, and every safe caller is correct.</span><i>→</i></a>
+    <a href="/guide/resource/"><strong>Your own resource</strong><span>Wrap a heap counter once behind a module. Callers reach it only through the capability the module hands out.</span><i>→</i></a>
   </div>
 </section>
 

@@ -5,8 +5,16 @@ window.CAP = {
    "label": "Read through both readers",
    "program": "use std::arena::Arena!;\n\nfn caller() -> u32 {\n    var exists 'k. (tag, arena) = Arena!::new();\n    let a = arena.@alloc(@tag, 10u32);\n    let exists 'l, 'r. (left, right, split) = tag.split();\n    let sum = a.copy(&left) + a.copy(&right);\n    let tag = split.discharge((left, right));\n    arena.dispose(tag);\n    sum\n}\n",
    "accepted": true,
-   "why": "Both readers read at once. The writer comes back only when the split is joined.",
+   "why": "Both readers can read independently. The writer comes back only when the split is joined.",
    "line": 7
+  },
+  {
+   "id": "rejoin",
+   "label": "Write after joining the readers",
+   "program": "use std::arena::Arena!;\n\nfn caller() -> u32 {\n    var exists 'k. (tag, arena) = Arena!::new();\n    let a = arena.@alloc(@tag, 10u32);\n    let exists 'l, 'r. (left, right, split) = tag.split();\n    let sum = a.copy(&left) + a.copy(&right);\n    var tag = split.discharge((left, right));\n    a.set(@tag, 11u32);\n    arena.dispose(tag);\n    sum\n}\n",
+   "accepted": true,
+   "why": "Joining the readers returns the writer. Permission is recovered through an ordinary function.",
+   "line": 9
   },
   {
    "id": "write",
@@ -36,6 +44,15 @@ window.CAP = {
    "message": "value 'tag' has been moved or is only partially available"
   },
   {
+   "id": "reverse",
+   "label": "Return the readers in reverse order",
+   "program": "use std::arena::Arena!;\n\nfn caller() -> u32 {\n    var exists 'k. (tag, arena) = Arena!::new();\n    let a = arena.@alloc(@tag, 10u32);\n    let exists 'l, 'r. (left, right, split) = tag.split();\n    let sum = a.copy(&left) + a.copy(&right);\n    let tag = split.discharge((right, left));\n    arena.dispose(tag);\n    sum\n}\n",
+   "accepted": false,
+   "why": "Both readers are consumed once and both belong to this arena, so linearity cannot tell this from the right program. Their brands can.",
+   "line": 8,
+   "message": "brand mismatch: (Tag!['k, 'l], Tag!['k, 'r]) and (Tag!['k, 'r], Tag!['k, 'l]); 'l was opened at 6:5, 'r at 6:5"
+  },
+  {
    "id": "other",
    "label": "Read with another arena's capability",
    "program": "use std::arena::Arena!;\n\nfn caller() -> u32 {\n    var exists 'k. (tag, arena) = Arena!::new();\n    let a = arena.@alloc(@tag, 10u32);\n    var exists 'm. (other_tag, other) = Arena!::new();\n    let sum = a.copy(&other_tag);\n    arena.dispose(tag);\n    other.dispose(other_tag);\n    sum\n}\n",
@@ -54,5 +71,5 @@ window.CAP = {
    "message": "the shape of core::cap::Tag! is not exposed here"
   }
  ],
- "revision": "4608c69"
+ "revision": "636693b"
 };
